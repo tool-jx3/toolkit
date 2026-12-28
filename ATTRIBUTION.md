@@ -104,6 +104,7 @@
 [mourner](https://github.com/mourner) 與
 [coduri](https://github.com/coduri) 與
 [カード・盤面デザイナー（Shadowgenic）](https://shadowgenic.booth.pm/items/9530512) 與
+[アイコンリングメーカー（灯ノ影シグレ）](https://tools.hinokage-shigure.com/icon-ring/) 與
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
@@ -402,6 +403,7 @@
 | `divination` | 卜卦與擲筊 | （本站原創） | —（新收錄，沒有舊版） |
 | `time-poll` | 約團時段 | （本站原創） | —（新收錄，沒有舊版） |
 | `flat-avatar` | 扁平風頭像 | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（可自由使用、不可重新散布；只參考畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `icon-ring` | 頭像外框合成 | [アイコンリングメーカー（灯ノ影シグレ）](https://tools.hinokage-shigure.com/icon-ring/)（未標示授權；只參考功能，程式、外框、圖案與說明都是本站自己做的） | —（新收錄，沒有舊版） |
 | `chara-totem` | 角色圖騰徽記 | [VoxCat／符号化角色几何主义](https://x.com/VoxcatAI/status/2136474689996472378)（貼文沒有寫授權；只參考「同樣粗的線加平塗色塊、少數幾種顏色」的畫風，零件、範例角色、配色與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
 | `scenario-desk` | 劇本主持台 | 主持台：[CuEdit](https://usuitouge.booth.pm/items/9269233)（うすい；不可重新散布，只參考功能）；資訊卡片：[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`scenario-snippet-builder`） | 主持台：—（新收錄，沒有舊版）；資訊卡片：`83fd605` |
 | `book-shelf` | 跑團藏書 | [書島 BookIsle](https://book-isle.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
@@ -732,6 +734,8 @@
 `limbus-mirror`（鏡牢攻略查詢，2026-12-28，使用者貼了介紹網站的貼文，要「參考後做一個自己的繁體中文版本」，詞彙用自己的 limbus-translate）：功能參考 [Kareido_if 的貼文](https://x.com/Kareido_if/status/2136733961510596703)（只看了貼文，沒有開那個網站）與幾個開源專案：[EnderWolf50/lc-helper](https://github.com/EnderWolf50/lc-helper)、[eldritchtools/limbus-mirror-dungeon-resource](https://github.com/eldritchtools/limbus-mirror-dungeon-resource)，只看有哪些功能，沒有用它們的程式與圖。名稱與說明是 [tool-jx3/limbus-translate](https://github.com/tool-jx3/limbus-translate) 的繁中譯文（CC BY-NC-SA 4.0），搜尋用的另一套中文名稱來自 [LocalizeLimbusCompany](https://github.com/LocalizeLimbusCompany/LocalizeLimbusCompany)（CC BY-NC-SA 4.0）；所以 `web/src/tools/limbus-mirror/data/` **繼承 CC BY-NC-SA 4.0**，只放在這個工具的資料夾，授權全文與改了什麼在該資料夾的 `UPSTREAM_LICENSE`。價格、樓層、配方、判定、傷害倍率這些遊戲的事實整理自 [EnderWolf50/maalc-resource](https://github.com/EnderWolf50/maalc-resource)、[monthofjune/limbus_data](https://github.com/monthofjune/limbus_data)、[xmilex-git/limbus-vault](https://github.com/xmilex-git/limbus-vault)（事實取自 Namuwiki 與 limbuscompany.wiki.gg）與 [limbuscompany.tools](https://www.limbuscompany.tools/)，句子由本站重寫。遊戲原文的著作權屬於 Project Moon；沒有收遊戲的圖片、標誌、字型與聲音，畫面上註明是非官方的玩家工具。程式是本站自己寫的（MIT）。
 
 `chara-totem`（角色圖騰徽記，2026-12-26，使用者貼了一則貼文）：畫風參考 [VoxCat 的「符号化角色几何主义」](https://x.com/VoxcatAI/status/2136474689996472378)（一段畫圖 AI 的提示詞與三張範例圖）。貼文沒有寫授權，所以提示詞的文字與範例圖都沒有收進本站，也沒有照著描；貼文裡屬於作者的貓耳記號與簽名沒有放。臉、髮型、衣服、武器、能力、背景與底部的零件是本站用座標與算式一個一個畫的，20 個範例角色、配色與工具產生的提示詞也是本站自己寫的。底部的圖案用本站共用的紋樣，形狀的合併、扣掉與推移用 [clipper2-ts](https://github.com/countertype/clipper2-ts)（BSL-1.0）。
+
+`icon-ring`（頭像外框合成，2026-12-28，使用者貼了一則[貼文](https://x.com/HinokageShigure/status/2137187052110418227)）：功能參考灯ノ影シグレ 的「[アイコンリングメーカー](https://tools.hinokage-shigure.com/icon-ring/)」，把配布的外框圖和自己的頭像疊起來的網頁。原作沒有標示授權，所以只參考有哪些功能與數值範圍：量外框的洞、挖空單色背景的做法是本站另外寫的，畫面、文字與圖沒有沿用。原作沒有內建外框；站內的 28 個範本、21 種環、排法與配色是本站自己畫的，圖案用本站共用的小圖案與剪紙。
 
 `pixel-icon`（像素圖示，2026-12-24，使用者貼了一則介紹的貼文）：畫風參考 [intobrand 的 Sugar Pixel](https://intobrand.design/icons/sugar-pixel)（100 個 28 × 28 的像素圖示，加上教 AI 畫同一種風格的說明檔）。它的[授權](https://intobrand.design/license)可以免費商用、不用標註，但不可以把圖示組或其中一大部分放進別的素材包、圖庫再散布，所以原作的圖示、說明檔都沒有收進本站，也沒有照著描。390 個圖示是本站用程式一個一個畫的，參考的只有「28 格、一格寬的深色外框、每種顏色三階明暗加一點高光」這個一般的畫法；配色、給 AI 的提示詞也是本站自己寫的。
 

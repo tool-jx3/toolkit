@@ -1608,6 +1608,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'icon-ring',
+    name: '頭像外框合成',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'アイコンリングメーカー（灯ノ影シグレ）',
+      url: 'https://tools.hinokage-shigure.com/icon-ring/',
+    },
+  },
+  {
     id: 'chara-totem',
     name: '角色圖騰徽記',
     group: 'G3',

@@ -103,6 +103,7 @@
 [mourner](https://github.com/mourner) 與
 [coduri](https://github.com/coduri) 與
 [カード・盤面デザイナー（Shadowgenic）](https://shadowgenic.booth.pm/items/9530512) 與
+[アイコンリングメーカー（灯ノ影シグレ）](https://tools.hinokage-shigure.com/icon-ring/) 與
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
@@ -172,7 +173,7 @@
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
 [それもうあった？](https://existed.tools.niwatoliver.dev/) 與
-[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 310 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 311 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -387,6 +388,7 @@
 | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | 角色去問神明、找算命師時按一下就有結果：擲筊（連續三次聖筊會幫忙數）、三枚銅錢起卦的六十四卦（變爻與之後的卦）、盧恩符文一到五顆；附給劇情用的白話意思，也能指定結果，做成圖給玩家看 |
 | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | 喬團不用註冊：列出可以的日期與時段，傳一個連結給玩家勾可以、也許、不行，玩家把拿到的一段文字貼回群組，整段貼進來就算出哪天人最齊；可以標「少了他不開團」，畫成熱度表。沒有伺服器，資料只在那段文字裡 |
 | [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | 選零件組成一張沒有線稿的扁平風圓形頭像：大眼睛、網點漸層、貼紙白邊；臉、眼睛、嘴、瀏海、後髮、帽子、獸耳與角、眼鏡與面具、耳環、衣服、翅膀與尾巴、手勢、貼圖加起來三百多種，12 組配色、每個顏色都能改，可以拖曳構圖、放貼圖與自己的圖、隨機抽，存成透明的 PNG 或 SVG |
+| [頭像外框合成](https://tool-jx3.github.io/toolkit/tools/icon-ring/) | 把收到的頭像外框（直播的回禮、委託的外框、活動配布）套在自己的頭像上：拖曳、滾輪與兩指縮放、旋轉、翻面；中間是白底這類單色的外框會自動挖空，頭像照量到的洞自動裁圓。沒有外框圖時用站內的：28 個範本、21 種環（珍珠、蕾絲、荊棘、鎖鏈、魔法陣、鐘面、齒輪、霓虹…）、60 多種圖案、8 種排法、18 組配色，可以加名字、隨機配一個。一次放 12 張頭像，整團一起套好打包；400～2048 px、圓形或正方形，也能只存外框 |
 | [角色圖騰徽記](https://tool-jx3.github.io/toolkit/tools/chara-totem/) | 幾何圖騰風格的角色徽記：線一樣粗、只用四種顏色，像現代的標誌也像徽章。側臉或正面，選眼睛、瀏海、後面的頭髮、挑染、頭上與臉上的東西、衣服、武器與物品、身體周圍的能力、人物後面的圓環、底部的紋樣（圖案或一個字）；20 個範例角色、24 組配色，隨機抽的時候可以鎖住想留的部分；直式海報、角色卡、方形、圓形徽章四種尺寸，底可以是單色、貼紙白邊或透明；存成 PNG、JPEG、WebP、SVG，留下來的整組打包；附照現在的樣子寫好的畫圖 AI 提示詞 |
 | [劇本主持台](https://tool-jx3.github.io/toolkit/tools/scenario-desk/) | 寫劇本、主持時邊讀邊送：頁面分層與流程圖，富文字、注音、表格、圖片，全文搜尋與取代；要唸給玩家的段落做成卡片，按一下就複製到 CCFOLIA 貼上，或用 Webhook 直接送到 Discord，送過的打勾；能匯入 PDF、Word、網頁與文字檔，匯出 CCFOLIA 劇本文字、網頁、PDF 與備份。也能只貼上劇本，選一段就做成場景、探索地點、資料、技能成功等 12 種資訊卡片，複製成固定格式的文字，或整批放進主持台 |
 | [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | 規則書、擴充、劇本與小說漫畫的書架：打書名或 ISBN 就知道有沒有買過、買在哪裡，用鏡頭掃條碼一本接一本加，也能一次加整套或貼上試算表；列出系列缺哪幾集、想買的清單、借給誰、買了兩次的；篩選好的書單可以用連結分享（不含價格與備註），匯出書架圖與 CSV |
@@ -739,6 +741,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `divination` | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | （本站原創） |
 | `time-poll` | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | （本站原創） |
 | `flat-avatar` | [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（只參考畫風） |
+| `icon-ring` | [頭像外框合成](https://tool-jx3.github.io/toolkit/tools/icon-ring/) | [アイコンリングメーカー（灯ノ影シグレ）](https://tools.hinokage-shigure.com/icon-ring/)（只參考功能） |
 | `chara-totem` | [角色圖騰徽記](https://tool-jx3.github.io/toolkit/tools/chara-totem/) | [VoxCat／符号化角色几何主义](https://x.com/VoxcatAI/status/2136474689996472378)（只參考畫風，零件自己畫） |
 | `scenario-desk` | [劇本主持台](https://tool-jx3.github.io/toolkit/tools/scenario-desk/) | 主持台：[CuEdit](https://usuitouge.booth.pm/items/9269233)；資訊卡片：[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `book-shelf` | [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | [書島 BookIsle](https://book-isle.com/) |
