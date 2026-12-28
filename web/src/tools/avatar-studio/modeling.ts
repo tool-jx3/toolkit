@@ -161,7 +161,7 @@ class Materials {
     this.prints = look && new Prints(look, parts);
   }
   private async texture(p: Paint): Promise<number | null> {
-    const map = p.map;
+    const map = p.baked ?? p.map;
     return map ? this.picture(map, map.image as HTMLCanvasElement, map.wrapS) : null;
   }
   private async picture(id: unknown, image: HTMLCanvasElement, wrapS = 1001): Promise<number> {

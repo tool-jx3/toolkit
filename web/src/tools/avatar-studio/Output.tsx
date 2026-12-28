@@ -1,6 +1,7 @@
 /** 匯出：圖片、表情差分、動圖、3D 檔 */
 import { ExternalLink, Pause, Play } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { GAITS, gaitAt, gaitName, SPEED } from '@/core/doll/gaits';
 import { motionOf } from '@/core/doll/motions';
 import { keepThings } from '@/core/mine/shelf';
 import { getTool, hrefToToolId } from '@/registry';
@@ -10,6 +11,7 @@ import {
   ExportPanel,
   type ExportPanelProps,
   type ExportSettings,
+  Field,
   Notice,
   Section,
   Segmented,
@@ -42,7 +44,7 @@ import {
 } from './model';
 import { MOODS } from './moods';
 import { getStudio, type OutputKind, patchView, useView } from './session';
-import { MOTION_HINT, MOTION_LABEL, OUTPUT_LABEL, S } from './strings';
+import { GAIT_LABEL, MOTION_HINT, MOTION_LABEL, OUTPUT_LABEL, S } from './strings';
 import type { Studio } from './studio';
 import { FACES } from './thin';
 import { useTrack } from './tracks';
@@ -201,12 +203,40 @@ const motionOptions = (track: AvatarDoc['track']) => [
   },
   {
     label: '人自己動',
-    options: DOLL_MOTIONS.map((id) => ({ value: `doll:${id}` as const, label: motionOf(id).name })),
+    options: [
+      { value: 'gait' as const, label: GAIT_LABEL },
+      ...DOLL_MOTIONS.map((id) => ({ value: `doll:${id}` as const, label: motionOf(id).name })),
+    ],
   },
   ...(track
     ? [{ label: '送來的動作', options: [{ value: 'own' as const, label: track.name }] }]
     : []),
 ];
+/** 走多快：六種步伐按一下就到，中間的速度也可以 */
+function PaceFields({ set }: { set: (v: AvatarDoc, pace: number) => void }) {
+  const pace = tool.use((d) => d.pace);
+  return (
+    <>
+      <Field label="步伐" hint="腳踩著的時候不會打滑，跑得越快身體越往前傾，頭髮和衣服往後飄。">
+        <Chips
+          aria-label="步伐"
+          items={GAITS.map((g) => ({ value: String(g.speed), label: g.name }))}
+          value={String(GAITS.find((g) => g.name === gaitName(pace))?.speed)}
+          onPick={(v) => tool.edit((d) => set(d, Number(v)))}
+        />
+      </Field>
+      <F.Slide
+        label="速度"
+        min={SPEED.min}
+        max={SPEED.max}
+        step={0.05}
+        unit="公尺／秒"
+        get={(v) => v.pace}
+        set={set}
+      />
+    </>
+  );
+}
 function MotionOut() {
   const track = useTrack();
   const d = tool.use((v) => v);
@@ -226,6 +256,7 @@ function MotionOut() {
           set={(v, x) => {
             const id = dollOf(x);
             if (id) v.seconds = motionOf(id).seconds;
+            else if (x === 'gait') v.seconds = gaitAt(v.pace).cycle;
             v.motion = x;
           }}
           options={motionOptions(d.track)}
@@ -233,17 +264,26 @@ function MotionOut() {
         {track === 'missing' && d.motion === 'own' ? (
           <Notice tone="warning">送來的動作不見了，請再送一次。</Notice>
         ) : null}
-        <F.Slide
-          label="一圈多久"
-          min={0.5}
-          max={30}
-          step={0.1}
-          unit="秒"
-          get={(v) => v.seconds}
-          set={(v, x) => {
-            v.seconds = x;
-          }}
-        />
+        {d.motion === 'gait' ? (
+          <PaceFields
+            set={(v, x) => {
+              v.pace = x;
+              v.seconds = gaitAt(x).cycle;
+            }}
+          />
+        ) : (
+          <F.Slide
+            label="一圈多久"
+            min={0.5}
+            max={30}
+            step={0.1}
+            unit="秒"
+            get={(v) => v.seconds}
+            set={(v, x) => {
+              v.seconds = x;
+            }}
+          />
+        )}
         <p className="m-0 text-sm text-muted">
           還要別的動作：
           <ToolLink id="gym-motion" />
@@ -303,6 +343,14 @@ function MakingOut() {
           }}
           options={motionOptions(d.track)}
         />
+        {d.making.motion === 'gait' ? (
+          <PaceFields
+            set={(v, x) => {
+              v.pace = x;
+              if (v.motion === 'gait') v.seconds = gaitAt(x).cycle;
+            }}
+          />
+        ) : null}
         {track === 'missing' && d.making.motion === 'own' ? (
           <Notice tone="warning">送來的動作不見了，請再送一次。</Notice>
         ) : null}

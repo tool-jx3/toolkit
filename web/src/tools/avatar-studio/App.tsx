@@ -16,7 +16,6 @@ import {
   IconButton,
   Notice,
   Section,
-  Segmented,
   Select,
   Tabs,
   Toggle,
@@ -40,6 +39,7 @@ import {
   GEAR_SLOTS,
   type GearSlot,
   HAIR_LIMITS,
+  SHINES,
 } from './avatar';
 import {
   BUILDS,
@@ -57,6 +57,7 @@ import {
 import { mixHex, tint } from './color';
 import { BROW_KINDS, type Expression, EYE_SHAPES, LASHES, MARKS, MOUTHS, NOSES } from './face';
 import { EARS, HEAD_KEYS } from './head';
+import { KITS } from './kit';
 import { BodySizes, BodySource, FACE_SIZES, SizeSlides, useBodyKind } from './LoadBody';
 import { OwnPieces } from './LoadPieces';
 import { type AvatarDoc, MAX_KEPT, poseFrom, stanceOf, tool } from './model';
@@ -70,6 +71,7 @@ import { AHOGES, BACKS_HAIR, BEARDS, FRONTS, type HairStyle, SIDES_HAIR, TAILS }
 import * as L from './strings';
 import { IRISES, PATTERNS } from './textures';
 import { EntryThumb, thumbUrl } from './thumbs';
+import { GLEAMS } from './toon';
 import { assets, takeTrack } from './tracks';
 import {
   BOTTOMS,
@@ -106,6 +108,7 @@ const partOf =
     },
   });
 const self = partOf((a) => a);
+const shine = partOf((a) => a.shine);
 const hue = partOf((a) => a.hue);
 const bodyOf = partOf((a) => a.body);
 const headOf = partOf((a) => a.head);
@@ -497,6 +500,14 @@ function FaceTab() {
             }
           />
         )}
+        {own ? null : (
+          <F.Seg
+            label="眼神光"
+            hint="轉動角色時，亮點會跟著看的角度移動。"
+            {...self('gleam')}
+            options={opts(GLEAMS, L.GLEAM_LABEL)}
+          />
+        )}
         {own && ownEyes ? null : (
           <>
             <Swatches
@@ -746,6 +757,8 @@ function HairTab() {
         </Section>
       ))}
       <Section title="質感" persistKey={K('hair-feel')}>
+        <F.Seg label="光圈" {...shine('kind')} options={opts(SHINES, L.SHINE_LABEL)} />
+        <F.Slide label="光圈多亮" min={0} max={100} unit="%" {...shine('power')} />
         {(
           [
             'volume',
@@ -927,6 +940,26 @@ function SmallPart({ slot }: { slot: keyof typeof SMALL }) {
     />
   );
 }
+function KitPart() {
+  const kit = tool.use((d) => d.now.outfit.kit);
+  return (
+    <div className="grid gap-2">
+      <Chips
+        aria-label="機能配件"
+        size="md"
+        values={kit}
+        items={KITS.map((value) => ({ value, label: L.KIT_LABEL[value] }))}
+        onPick={(v) =>
+          tool.edit((d) => {
+            const on = d.now.outfit.kit;
+            d.now.outfit.kit = KITS.filter((k) => (k === v) !== on.includes(k));
+          })
+        }
+      />
+      <p className="m-0 text-sm text-muted">可以好幾樣一起戴。腰帶在「腰間」選「機能腰帶」。</p>
+    </div>
+  );
+}
 function FabricPart({ slot }: { slot: ClothSlot }) {
   const c = tool.use((d) => d.now.cloth[slot]);
   const joined = tool.use(
@@ -981,11 +1014,12 @@ function WearTab() {
           ))}
         </div>
       </Section>
-      <Segmented<ClothSlot>
+      <Chips
         aria-label="哪一件"
+        size="md"
         value={slot}
-        onValueChange={(v) => patchView({ slot: v })}
-        options={CLOTH_SLOTS.map((value) => ({ value, label: L.SLOT_LABEL[value] }))}
+        onPick={(v) => patchView({ slot: v as ClothSlot })}
+        items={CLOTH_SLOTS.map((value) => ({ value, label: L.SLOT_LABEL[value] }))}
       />
       {off ? (
         <Notice
@@ -1013,6 +1047,8 @@ function WearTab() {
           <BottomPart />
         ) : slot === 'outer' ? (
           <OuterPart />
+        ) : slot === 'kit' ? (
+          <KitPart />
         ) : (
           <SmallPart slot={slot} />
         )}

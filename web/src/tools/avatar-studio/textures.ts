@@ -1,4 +1,5 @@
 /** 貼圖：虹膜、腮紅、頭髮的漸層、衣服的花紋。全部當場用畫布畫。 */
+
 import {
   CanvasTexture,
   LinearFilter,
@@ -9,6 +10,7 @@ import {
 } from 'three';
 import { luma, mixHex, rgb, tint } from './color';
 import { ROOT_PART } from './hair';
+import type { Gleam } from './toon';
 
 type Ctx = CanvasRenderingContext2D;
 export function canvasOf(w: number, h: number, draw: (c: Ctx) => void): HTMLCanvasElement {
@@ -59,6 +61,7 @@ export const IRISES = [
   'swirl',
   'dull',
   'glow',
+  'layer',
 ] as const;
 export type IrisKind = (typeof IRISES)[number];
 
@@ -79,13 +82,56 @@ const star = (
   }
   c.closePath();
 };
+/** 眼睛裡的亮點畫在圖上（存 3D 檔、縮圖用；畫面上是 toon.ts 畫的，位置一樣） */
+function paintGleam(c: Ctx, R: number, kind: Gleam): void {
+  const at = (x: number, y: number): [number, number] => [R * (1 + x), R * (1 - y)];
+  const oval = (x: number, y: number, a: number, b: number, alpha = 1, turn = 0) => {
+    c.globalAlpha = alpha;
+    c.beginPath();
+    c.ellipse(...at(x, y), R * a, R * b, turn, 0, Math.PI * 2);
+    c.fill();
+  };
+  const spark = (x: number, y: number, r: number) => {
+    const [px, py] = at(x, y);
+    c.globalAlpha = 1;
+    c.beginPath();
+    c.moveTo(px, py - R * r);
+    for (const [dx, dy] of [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ] as const)
+      c.quadraticCurveTo(px, py, px + dx * R * r, py + dy * R * r);
+    c.closePath();
+    c.fill();
+  };
+  c.fillStyle = '#ffffff';
+  if (kind === 'dot') {
+    oval(-0.38, 0.4, 0.23, 0.29, 1, 0.35);
+    oval(0.38, -0.36, 0.1, 0.12, 1, 0.2);
+    oval(0.3, 0.38, 0.06, 0.07, 0.6);
+  } else if (kind === 'star') {
+    spark(-0.36, 0.36, 0.52);
+    oval(-0.36, 0.36, 0.15, 0.17);
+    spark(0.42, -0.38, 0.3);
+    oval(0.12, -0.62, 0.07, 0.06, 0.85);
+  } else {
+    oval(-0.36, 0.4, 0.3, 0.24);
+    oval(-0.02, 0.62, 0.09, 0.07);
+    oval(0.46, -0.3, 0.13, 0.15, 0.85);
+    oval(0.2, -0.6, 0.09, 0.08, 0.9);
+    oval(-0.16, -0.66, 0.06, 0.05, 0.7);
+  }
+  c.globalAlpha = 1;
+}
 export function paintIris(
   c: Ctx,
   S: number,
   kind: IrisKind,
   top: string,
   low: string,
-  shine: boolean,
+  shine: Gleam | null,
   pupil: number,
 ): void {
   const R = S / 2;
@@ -102,8 +148,27 @@ export function paintIris(
   g.addColorStop(1, low);
   c.fillStyle = g;
   c.fillRect(0, 0, S, S);
+  if (kind === 'layer') {
+    /* 像賽璐珞上色：一層一層、交界清楚，越下面越亮 */
+    const bow = (y: number, bend: number, color: string) => {
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(0, S * (y - bend));
+      c.quadraticCurveTo(R, S * (y + bend), S, S * (y - bend));
+      c.lineTo(S, S);
+      c.lineTo(0, S);
+      c.closePath();
+      c.fill();
+    };
+    c.fillStyle = tint(top, 0.5, 1.15);
+    c.fillRect(0, 0, S, S);
+    bow(0.3, 0.02, tint(top, 0.82, 1.12));
+    bow(0.52, 0.05, mixHex(top, low, 0.6));
+    bow(0.7, 0.07, mixHex(low, '#ffffff', 0.22));
+    bow(0.86, 0.07, mixHex(low, '#ffffff', 0.55));
+  }
   /* 下半部的光：像透過玻璃 */
-  if (kind !== 'dull' && kind !== 'deep') {
+  if (kind !== 'dull' && kind !== 'deep' && kind !== 'layer') {
     const b = c.createRadialGradient(R, S * 0.86, 0, R, S * 0.86, R * 0.95);
     b.addColorStop(0, mixHex(low, '#ffffff', 0.62));
     b.addColorStop(0.5, `${mixHex(low, '#ffffff', 0.3)}aa`);
@@ -187,31 +252,19 @@ export function paintIris(
   t.addColorStop(1, `${tint(top, 0.3, 1.2)}00`);
   c.fillStyle = t;
   c.fillRect(0, 0, S, S * 0.5);
-  if (shine) {
-    c.fillStyle = '#ffffff';
-    c.beginPath();
-    c.ellipse(R * 0.62, R * 0.6, R * 0.23, R * 0.29, 0.35, 0, Math.PI * 2);
-    c.fill();
-    c.beginPath();
-    c.ellipse(R * 1.38, R * 1.36, R * 0.1, R * 0.12, 0.2, 0, Math.PI * 2);
-    c.fill();
-    c.globalAlpha = 0.6;
-    c.beginPath();
-    c.ellipse(R * 1.3, R * 0.62, R * 0.06, R * 0.07, 0, 0, Math.PI * 2);
-    c.fill();
-  }
+  if (shine) paintGleam(c, R, shine);
   c.restore();
 }
 export const irisTexture = (
   kind: IrisKind,
   top: string,
   low: string,
-  shine: boolean,
+  shine: Gleam | null,
   pupil: number,
 ): Texture =>
   keepTexture(
     `iris,${kind},${top},${low},${shine},${pupil.toFixed(2)}`,
-    () => canvasOf(256, 256, (c) => paintIris(c, 256, kind, top, low, shine, pupil)),
+    () => canvasOf(512, 512, (c) => paintIris(c, 512, kind, top, low, shine, pupil)),
     true,
   );
 

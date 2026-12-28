@@ -232,8 +232,10 @@ export function createStage(canvas: HTMLCanvasElement) {
   };
   const worldSun = new Vector3(0, 0, 1);
 
+  const hooks: { before: ((eye: Vector3) => void) | null } = { before: null };
   const render = () => {
     camera.updateMatrixWorld();
+    hooks.before?.(camera.position);
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     shared.uSun.value.copy(worldSun).transformDirection(camera.matrixWorldInverse);
     shared.uView.value.set(view.size.width, view.size.height);
@@ -268,6 +270,8 @@ export function createStage(canvas: HTMLCanvasElement) {
 
   return {
     view,
+    /** 每次畫之前（給鏡頭的位置） */
+    hooks,
     camera,
     controls,
     root,

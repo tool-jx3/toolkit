@@ -30,6 +30,7 @@ import {
   type Tone,
   type V3,
 } from './cloth';
+import type { Kit } from './kit';
 import { type Geo, mirrorGeo, outside, puff, turned, withNormals } from './mesh';
 import { bowGeo, put } from './shapes';
 
@@ -100,6 +101,7 @@ export const OUTERS = [
   'cardigan',
   'coat',
   'trench',
+  'drop',
   'hoodie',
   'bolero',
   'vest',
@@ -139,6 +141,7 @@ export const WAISTS = [
   'backbow',
   'chain',
   'pouch',
+  'utility',
 ] as const;
 export const HEMS = ['plain', 'line', 'double', 'frill', 'lace'] as const;
 export type Sleeve = (typeof SLEEVES)[number];
@@ -197,6 +200,8 @@ export interface Outfit {
   gloves: Glove;
   tie: Tie;
   waist: Waist;
+  /** 機能風配件：可以好幾樣一起戴 */
+  kit: Kit[];
 }
 export const plainOutfit = (): Outfit => ({
   top: {
@@ -220,6 +225,7 @@ export const plainOutfit = (): Outfit => ({
   gloves: 'none',
   tie: 'none',
   waist: 'none',
+  kit: [],
 });
 
 const never = -99;
@@ -236,11 +242,14 @@ interface BodiceOptions {
   sleeve: Sleeve;
   sleeveLength: number;
   sleeveFit: number;
-  neck: Neck;
+  /** slip＝滑到上臂的外套 */
+  neck: Neck | 'slip';
   /** 前面打開多寬（0＝不打開） */
   open: number;
   /** 打開的地方從哪個高度開始變成 V */
   openTop?: number;
+  /** 最多打開幾公分（單邊） */
+  openMost?: number;
 }
 export interface Bodice {
   geo: Geo;
@@ -352,6 +361,12 @@ function sleeveHoops(
   }
 }
 
+/** 落肩外套的上緣：背後往下垂，往手臂外側稍微高一點 */
+const slipEdge = (shoulder: number, x: number, z: number): number => {
+  const ax = Math.abs(x);
+  const back = Math.max(0, 1 - (ax / 17) ** 2) * ease(2, -8, z);
+  return shoulder - 9 - back * 3.4 + Math.max(0, ax - 17) * 0.12;
+};
 export function bodice(t: Tailor, o: BodiceOptions): Bodice {
   const { rig, fig } = t;
   const low = Math.min(o.hemY - 3, t.hipY - 6);
@@ -410,6 +425,8 @@ export function bodice(t: Tailor, o: BodiceOptions): Bodice {
         return y - (ny - 2.4 + Math.max(0, ax - 8.5) * 1.6);
       case 'high':
         return y - (ny + 6.6 - z * 0.12) - Math.max(0, ax - 9) * 1.5;
+      case 'slip':
+        return y - slipEdge(rig.m.rest.armL.y, x, z);
       case 'off':
         return y - (rig.m.rest.armL.y - 4.4 - (z > 0 ? 0.6 : 0));
       default:
@@ -421,7 +438,9 @@ export function bodice(t: Tailor, o: BodiceOptions): Bodice {
         if (z < 0) return never;
         const v = o.openTop === undefined ? 0 : Math.max(0, y - o.openTop) * 0.42;
         return (
-          Math.min(7.2, o.open * 0.5 + v) + Math.max(0, t.waistY - y) * 0.02 * o.open - Math.abs(x)
+          Math.min(o.openMost ?? 7.2, o.open * 0.5 + v) +
+          Math.max(0, t.waistY - y) * 0.02 * o.open -
+          Math.abs(x)
         );
       }
     : () => never;
@@ -1708,7 +1727,7 @@ export function makeOuter(
   const sl = o.sleeveLength;
   const build = (
     opt: Partial<BodiceOptions> & { hemY: number },
-    more: { hem?: Hem; collar?: Collar; swing?: number } = {},
+    more: { hem?: Hem; collar?: Collar; swing?: number; folds?: number } = {},
   ) => {
     const b = bodice(t, {
       loose,
@@ -1723,6 +1742,7 @@ export function makeOuter(
       ...opt,
     });
     const long = opt.hemY < t.hipY - 4;
+    if (more.folds) b.geo = pleated(b.geo, t.waistY - 4, opt.hemY, more.folds);
     const bind = long ? t.dress(more.swing ?? 0.8) : t.bind.body;
     trimmed(t, b, more.hem ?? 'plain', opt.hemY, 'outer', {
       bind,
@@ -1733,7 +1753,8 @@ export function makeOuter(
     });
     if (more.collar) collarOf(t, more.collar, b, 'v', 'sub', 'trim');
     /* 外套底下的東西鼓出來也一起藏起來（裙子的褶、裡面的袖子） */
-    t.covers(under(b, 2.2, -4.5));
+    /* 滑下來的外套上緣離身體很遠，從縫裡看得到裡面：藏得少一點 */
+    t.covers(under(b, opt.neck === 'slip' ? 9 : 2.2, -4.5));
     t.covers(
       (x, y, z) =>
         y > opt.hemY + 0.4 &&
@@ -1786,6 +1807,23 @@ export function makeOuter(
         thick: 0.3,
       });
       frontOf(t, 'double', b.field, t.neckY - 16, down(22), 'trim', 'metal');
+      break;
+    }
+    case 'drop': {
+      const wide = lerp(6, 13, o.open / 100);
+      const b = build(
+        {
+          hemY: down(74),
+          flare: 5 + spread,
+          sleeveFit: 40 + o.fit * 0.5,
+          neck: 'slip',
+          open: wide * 2,
+          openTop: undefined,
+          openMost: wide,
+        },
+        { hem: 'line', swing: 0.7, folds: 2.2 },
+      );
+      slipCollar(t, b, wide);
       break;
     }
     case 'lab':
@@ -1882,6 +1920,60 @@ export function makeOuter(
       break;
   }
   return t.out;
+}
+/** 長下襬的直摺：腰以下慢慢鼓起來，前面兩片再垂低一點 */
+function pleated(g: Geo, top: number, low: number, deep: number): Geo {
+  const p = g.position.slice();
+  for (let i = 0; i < p.length; i += 3) {
+    const [x, y, z] = [p[i], p[i + 1], p[i + 2]] as V3;
+    /* 兩隻手的袖子不動 */
+    const k = ease(top, low, y) * (1 - ease(20, 26, Math.hypot(x, z) - (top - y) * 0.2));
+    if (k <= 0) continue;
+    const a = Math.atan2(x, z);
+    const r = Math.max(1, Math.hypot(x, z));
+    const out = 1 + ((Math.cos(a * 11) + Math.cos(a * 5 + 0.8) * 0.6) * deep * k) / r;
+    p[i] = x * out;
+    p[i + 1] = y - k * 7 * Math.max(0, Math.cos(a));
+    p[i + 2] = z * out;
+  }
+  return withNormals({ ...g, position: p });
+}
+/** 落肩外套的領子：沿著上緣繞過兩隻手臂與背後，立起來再往外翻 */
+function slipCollar(t: Tailor, b: Bodice, wide: number): void {
+  const shoulder = t.rig.m.rest.armL.y;
+  const y0 = shoulder - 9;
+  const face = t.front(b.field, wide + 0.4, y0);
+  const from = Math.atan2(face[0], face[2]);
+  /* 立起來多高、往外多少 */
+  const fold: readonly (readonly [number, number])[] = [
+    [-0.6, 0.35],
+    [2, 0.7],
+    [3.7, 1.2],
+    [4.1, 2.1],
+    [3.2, 3],
+    [0.8, 3.7],
+    [-2.6, 4.1],
+  ];
+  const g = sheet(fold.length - 1, 110, (v, u) => {
+    const a = lerp(from, Math.PI * 2 - from, u);
+    const [sx, sz] = [Math.sin(a), Math.cos(a)];
+    let r = 44;
+    for (let i = 0; i < 60; i++) {
+      const d = b.field(sx * r, slipEdge(shoulder, sx * r, sz * r), sz * r);
+      if (d < 0.05) break;
+      r -= Math.max(0.03, d * 0.8);
+      if (r < 1) break;
+    }
+    const [up, out] = fold[Math.round(v * (fold.length - 1))] as readonly [number, number];
+    /* 兩端收小 */
+    const end = 0.45 + 0.55 * ease(0, 0.07, Math.min(u, 1 - u));
+    return [
+      sx * (r + out * end),
+      slipEdge(shoulder, sx * r, sz * r) + up * end,
+      sz * (r + out * end),
+    ];
+  });
+  t.add('collar', g, { tone: 'sub', bind: t.bind.body, thick: 0.4 });
 }
 /** 羅紋的袖口與下襬 */
 function rib(t: Tailor, b: Bodice, hemY: number, high: number): void {
@@ -2525,6 +2617,7 @@ export function makeWaist(
     belt: [y - 1.6, y + 1.6],
     pouch: [y - 1.6, y + 1.6],
     backbow: [y - 1.8, y + 1.8],
+    utility: [y - 2.3, y + 2.3],
   };
   const hide = span[kind];
   if (hide) t.covers((x, yy, z) => yy > hide[0] + 0.5 && yy < hide[1] - 0.5 && f(x, yy, z) < 4);
@@ -2580,6 +2673,66 @@ export function makeWaist(
             { tone: 'main', bind: t.bind.body, double: false },
           );
         }
+      break;
+    }
+    case 'utility': {
+      /* 機能腰帶：織帶、方扣、垂下來的帶尾、一側的扁包 */
+      t.add('belt', t.belt(f, y - 2.3, y + 2.3, 0.45, { rows: 3 }), { bind, thick: 0.45 });
+      t.add('webbing', t.belt(f, y - 0.8, y + 0.8, 0.8), { tone: 'trim', bind, thick: 0.2 });
+      const g: Field = (x, yy, z) => f(x, yy, z) - 0.8;
+      const box = (x0: number, x1: number, a: number, b: number, lift: number) =>
+        t.patch(g, 4, 6, (v, u) => [lerp(x0, x1, u), lerp(b, a, v)], lift);
+      t.add('buckle', box(-3.2, 3.2, y - 1.9, y + 1.9, 0.5), { tone: 'metal', bind, thick: 0.5 });
+      t.add('buckle', box(-1.3, 1.3, y - 1.1, y + 1.1, 0.85), { tone: 'sub', bind, thick: 0.3 });
+      const p = front(5.4, y, 1.7);
+      const hang = {
+        bind: t.skirt(0.8),
+        sway: (_x: number, yy: number) => Math.max(0, (y - yy) / 40),
+      };
+      const strip = (v0: number, v1: number) =>
+        sheet(
+          10,
+          2,
+          (v, u) => {
+            const k = lerp(v0, v1, v);
+            return [
+              p[0] + (u - 0.5) * 2.2 + k * 1.6,
+              p[1] + 1 - k * 21,
+              p[2] + 0.4 + k * 3.4 + Math.sin(k * 5) * 0.4,
+            ];
+          },
+          { flip: true },
+        );
+      t.add('strap', strip(0, 0.94), { tone: 'trim', ...hang, thick: 0.25 });
+      t.add('strap', strip(0.92, 1), { tone: 'metal', ...hang, thick: 0.35 });
+      const q = t.snap(f, [-13, y - 4.4, 3], 1.7);
+      const pouch = (dy: number, high: number, grow: number) =>
+        t.mesh(
+          [
+            t.solid(
+              {
+                f: (x, yy, z) => {
+                  const [a, b, c] = [
+                    Math.abs(x - q[0]) - 1.3 - grow,
+                    Math.abs(yy - q[1] - dy) - high,
+                    Math.abs(z - q[2]) - 3.4 - grow,
+                  ];
+                  return (
+                    Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) +
+                    Math.min(0, Math.max(a, b, c)) -
+                    0.5
+                  );
+                },
+                at: [q[0], q[1] + dy, q[2]],
+                r: 7,
+              },
+              0,
+            ),
+          ],
+          0.5,
+        );
+      t.add('pouch', pouch(0, 3.4, 0), { bind: t.bind.body, double: false });
+      t.add('pouch', pouch(2.7, 1, 0.25), { tone: 'sub', bind: t.bind.body, double: false });
       break;
     }
     case 'wide':

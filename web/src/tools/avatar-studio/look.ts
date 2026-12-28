@@ -58,9 +58,13 @@ export const seatOf = (rig: Rig): HeadSeat => {
 const paints = new Map<string, Paint>();
 /** 一樣的顏色用同一份，畫面才知道不用重做 */
 function paint(p: Paint): Paint {
-  const key = JSON.stringify({ ...p, map: (p.map?.userData.key as string) ?? null });
+  const key = JSON.stringify({
+    ...p,
+    map: (p.map?.userData.key as string) ?? null,
+    baked: (p.baked?.userData.key as string) ?? null,
+  });
   const hit = paints.get(key);
-  if (hit && hit.map === p.map) return hit;
+  if (hit && hit.map === p.map && hit.baked === p.baked) return hit;
   if (paints.size > 600) paints.clear();
   paints.set(key, p);
   return p;
@@ -85,7 +89,14 @@ const floating = (id: string, g: Geo): Geo =>
     : id === 'sweat'
       ? warp(g, (px, y, z) => [px - 1.8, y - 2.4, z + 3])
       : g;
-export function headParts(a: Avatar, rig: Rig, x: Expression, loaded?: AnimeFace): Part[] {
+/** aside：鏡頭在臉的哪一邊（−1～1），側面時眼睛和嘴巴要移一點；存檔用 0 */
+export function headParts(
+  a: Avatar,
+  rig: Rig,
+  x: Expression,
+  loaded?: AnimeFace,
+  aside = 0,
+): Part[] {
   if (loaded) return loadedHead(a, rig, x, loaded);
   const h = headModel(a.head);
   const seat = seatOf(rig);
@@ -115,7 +126,7 @@ export function headParts(a: Avatar, rig: Rig, x: Expression, loaded?: AnimeFace
     );
   }
   const inks = inkOf(a, x);
-  for (const l of faceLayers(a.face, h, x))
+  for (const l of faceLayers(a.face, h, x, aside))
     add(
       l.id,
       floating(l.id, l.geo),
@@ -249,7 +260,11 @@ function inkOf(a: Avatar, x: Expression): Record<Ink, Omit<Paint, 'stuff'>> {
   const c = a.hue;
   const iris = (top: string, low: string) => ({
     color: '#ffffff',
-    map: irisTexture(a.iris, top, low, x.shine, x.pupil),
+    map: irisTexture(a.iris, top, low, null, x.pupil),
+    ...(x.shine && {
+      gleam: a.gleam,
+      baked: irisTexture(a.iris, top, low, a.gleam, x.pupil),
+    }),
   });
   const blush = Math.min(1, a.face.blush / 100 + x.blush);
   return {
@@ -409,7 +424,13 @@ export function hairParts(a: Avatar, rig: Rig, none = false): HairBuild {
   /* 只染髮根：從髮根往下一小段是另一個顏色 */
   const root = a.dye.kind === 'root' ? a.dye.color : '';
   const map = hairTexture({ main: a.hue.hair, tip: a.hue.tip, from: a.hue.fade, root });
-  const base = paint({ color: map ? '#ffffff' : a.hue.hair, stuff: 'hair', gloss: 0.55, map });
+  /* 光圈的樣子：柔柔的一圈，或像手繪動畫一塊一塊的 */
+  const shine: Pick<Paint, 'gloss' | 'halo'> = { gloss: (a.shine.power / 100) * 1.1 };
+  if (a.shine.kind === 'cut')
+    shine.halo = [seat.at[0], seat.at[1] + 8.2 * seat.k, seat.at[2] - 0.6 * seat.k, seat.k].map(
+      (v) => Math.round(v * 100) / 100,
+    ) as [number, number, number, number];
+  const base = paint({ color: map ? '#ffffff' : a.hue.hair, stuff: 'hair', ...shine, map });
   /* 用漸層時底色是白的，描邊的顏色要另外給 */
   const main = map ? paint({ ...base, ink: a.hue.hair }) : base;
   const parts: Part[] = [];
@@ -458,7 +479,7 @@ export function hairParts(a: Avatar, rig: Rig, none = false): HairBuild {
             ? paint({ color: m.color.slice(4) || a.hue.band, stuff: 'cloth' })
             : m.color === 'beard'
               ? paint({ color: a.hue.beard || a.hue.hair, stuff: 'hair', gloss: 0.4 })
-              : paint({ color: m.color, stuff: 'hair', gloss: 0.55 }),
+              : paint({ color: m.color, stuff: 'hair', ...shine }),
     });
   }
   parts.push(...loose);

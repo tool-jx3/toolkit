@@ -315,6 +315,7 @@ export const exportModel = (
       more.push({ label: '會搖的', value: v.chains ? `${v.chains} 串` : '沒有' });
       r = v;
     } else {
+      studio.straight();
       const parts = studio.stage.parts().filter((p) => p.id !== 'pick');
       r = await makeGlb(
         parts,

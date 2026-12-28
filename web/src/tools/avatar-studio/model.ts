@@ -1,5 +1,6 @@
 /** 文件：角色、表情、姿勢、畫面、留下來的角色 */
 import { figureOf, type Figure as Stance } from '@/core/doll/doc';
+import { SPEED } from '@/core/doll/gaits';
 import { castEntry, poseOf } from '@/core/doll/library';
 import { MOTIONS as MOTION_LIST, type MotionId } from '@/core/doll/motions';
 import { STANDARD } from '@/core/doll/skeleton';
@@ -32,10 +33,12 @@ export type CameraMotion = (typeof CAMERA_MOTIONS)[number];
 export const DOLL_MOTIONS = MOTION_LIST.map((m) => m.id).filter(
   (id) => id !== 'breathe' && id !== 'spin',
 );
-export type Motion = CameraMotion | `doll:${MotionId}` | 'own';
+/** gait＝往前走、往前跑，速度另外調 */
+export type Motion = CameraMotion | `doll:${MotionId}` | 'gait' | 'own';
 const MOTIONS: readonly Motion[] = [
   ...CAMERA_MOTIONS,
   ...DOLL_MOTIONS.map((id): Motion => `doll:${id}`),
+  'gait',
   'own',
 ];
 /** 動作庫的那一個 */
@@ -73,6 +76,8 @@ export interface AvatarDoc {
   scene: Scene;
   motion: Motion;
   seconds: number;
+  /** 走多快（公尺／秒） */
+  pace: number;
   /** 建模過程短片：前面幾步幾秒、最後動幾秒、動什麼、要不要寫字 */
   making: { build: number; dance: number; motion: Motion; words: boolean };
   /** 別的工具送來的一段動作（內容在資產庫） */
@@ -125,6 +130,7 @@ export const initialDoc = (): AvatarDoc => ({
   scene: plainScene(),
   motion: 'idle',
   seconds: 3,
+  pace: 1.45,
   making: { build: 7, dance: 5, motion: 'doll:step', words: true },
   track: null,
   set: ['calm', 'happy', 'angry', 'sad', 'surprise', 'shy'],
@@ -170,6 +176,7 @@ export function normalize(raw: unknown): AvatarDoc {
     },
     motion: motion === 'own' && !track ? f.motion : motion,
     seconds: asNumber(d.seconds, f.seconds, 0.5, 30),
+    pace: asNumber(d.pace, f.pace, SPEED.min, SPEED.max),
     making: {
       build: asNumber(film.build, f.making.build, 3, 20),
       dance: asNumber(film.dance, f.making.dance, 1, 20),

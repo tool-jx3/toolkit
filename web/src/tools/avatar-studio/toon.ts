@@ -10,11 +10,15 @@ import {
   UniformsUtils,
   type Vector2,
   Vector3,
+  Vector4,
 } from 'three';
 import { type AnimePaint, animeMaterial, lookNow } from './anime/skin';
 import { bending } from './bend';
 import { lineOf, type RGB, rgb, type Stuff, shadeOf } from './color';
 
+/** 眼睛裡的亮點：圓點、星芒、水潤（很多小點） */
+export const GLEAMS = ['dot', 'star', 'drops'] as const;
+export type Gleam = (typeof GLEAMS)[number];
 export interface Paint {
   color: string;
   stuff: Stuff;
@@ -33,6 +37,12 @@ export interface Paint {
   order?: number;
   /** 頭髮的光圈（0～1） */
   gloss?: number;
+  /** 光圈畫成一塊一塊、邊緣像筆刷的鋸齒：頭的中心（公分）與大小 */
+  halo?: readonly [x: number, y: number, z: number, k: number];
+  /** 眼睛裡的亮點：看的角度變了會跟著移動 */
+  gleam?: Gleam;
+  /** 存成 3D 檔時用的圖：亮點畫在圖上 */
+  baked?: Texture | null;
   /** 貼圖透明的地方切掉（載入的衣服、頭髮） */
   cut?: boolean;
   /** 貼圖是半透明的（紗） */
@@ -59,6 +69,9 @@ varying vec2 vUv2;
 varying vec3 vN;
 varying vec3 vV;
 varying vec3 vObj;
+#ifdef EYE
+varying vec2 vSlant;
+#endif
 void main() {
   vUv2 = uv;
   #include <beginnormal_vertex>
@@ -74,6 +87,15 @@ void main() {
   #include <shadowmap_vertex>
   vN = normalize(transformedNormal);
   vV = -mvPosition.xyz;
+  #ifdef EYE
+    /* 鏡頭在臉的哪一邊：和頭的左右、上下比 */
+    mat3 turn = mat3(modelViewMatrix);
+    #ifdef USE_SKINNING
+      turn = turn * mat3(skinMatrix);
+    #endif
+    vec3 to = normalize(vV);
+    vSlant = vec2(dot(to, normalize(turn[0])), dot(to, normalize(turn[1])));
+  #endif
 }`;
 /** 頭髮與裙擺輕輕地飄：sway 是 0（根部）～1（尾端），uWind＝強度、相位、方向 */
 const WIND = /* glsl */ `
@@ -104,10 +126,59 @@ varying vec2 vUv2;
 varying vec3 vN;
 varying vec3 vV;
 varying vec3 vObj;
+#ifdef HALO
+uniform vec4 uHalo;
+float rough(float v) { return fract(sin(v * 91.7 + 4.1) * 4375.85); }
+/** 一束一束的尖角：0～1 */
+float spikes(float a, float n, float seed) {
+  float v = a * n;
+  float i = floor(v);
+  return (1.0 - abs(fract(v) * 2.0 - 1.0)) * (0.25 + 0.75 * rough(mod(i, n) + seed));
+}
+#endif
+#ifdef EYE
+varying vec2 vSlant;
+float fill(float d) { return clamp(0.5 - d / max(fwidth(d), 1e-4), 0.0, 1.0); }
+float oval(vec2 p, vec2 size) { return (length(p / size) - 1.0) * min(size.x, size.y); }
+/** 四角星：r 是尖端多長 */
+float spark(vec2 p, float r) {
+  p = abs(p) / r;
+  return (sqrt(p.x) + sqrt(p.y) - 1.0) * r * 0.5;
+}
+/** 眼睛裡的亮點；p 的範圍是 −1～1，y 往上 */
+float gleam(vec2 p, vec2 slant) {
+  /* 眼睛外面是一層透明的圓頂：亮點是圓頂上的反光，往和視角相反的方向跑 */
+  vec2 q = p - slant * vec2(0.34, 0.26);
+  float flare = 0.5 + 0.5 * sin(slant.x * 5.2 + slant.y * 3.1 + 0.6);
+  #if EYE == 0
+    float c = cos(0.35), s = sin(0.35);
+    vec2 a = q - vec2(-0.38, 0.4);
+    float v = fill(oval(vec2(a.x * c - a.y * s, a.x * s + a.y * c), vec2(0.23, 0.29)));
+    v = max(v, fill(oval(p - vec2(0.38, -0.36), vec2(0.1, 0.12))));
+    return max(v, 0.6 * fill(oval(p - vec2(0.3, 0.38), vec2(0.06, 0.07))));
+  #elif EYE == 1
+    float v = max(fill(spark(q - vec2(-0.36, 0.36), 0.52)), fill(oval(q - vec2(-0.36, 0.36), vec2(0.15, 0.17))));
+    v = max(v, fill(spark(p - vec2(0.42, -0.38), mix(0.16, 0.36, flare))));
+    return max(v, 0.85 * fill(oval(p - vec2(0.12, -0.62), vec2(0.07, 0.06))));
+  #else
+    float v = fill(oval(q - vec2(-0.36, 0.4), vec2(0.3, 0.24)));
+    v = max(v, fill(oval(q - vec2(-0.02, 0.62), vec2(0.09, 0.07))));
+    v = max(v, (0.55 + 0.45 * flare) * fill(oval(p - vec2(0.46, -0.3), vec2(0.13, 0.15))));
+    v = max(v, 0.9 * fill(oval(p - vec2(0.2, -0.6), vec2(0.09, 0.08))));
+    return max(v, 0.7 * fill(oval(p - vec2(-0.16, -0.66), vec2(0.06, 0.05))));
+  #endif
+}
+#endif
 void main() {
   vec4 base = vec4(uColor, uAlpha);
+  vec2 at = vUv2;
+  #ifdef EYE
+    /* 瞳孔在圓頂後面，比外圈深一點 */
+    vec2 eye = vUv2 * 2.0 - 1.0;
+    at -= vSlant * vec2(0.07, 0.05) * max(0.0, 1.0 - dot(eye, eye));
+  #endif
   #ifdef HAS_MAP
-    vec4 t = texture2D(uMap, vUv2);
+    vec4 t = texture2D(uMap, at);
     base.rgb *= t.rgb;
     base.a *= t.a;
     #ifdef CUT
@@ -115,6 +186,9 @@ void main() {
       base.a = 1.0;
     #endif
     if (base.a < 0.004) discard;
+  #endif
+  #ifdef EYE
+    base.rgb = mix(base.rgb, vec3(1.0), gleam(eye, vSlant));
   #endif
   #ifndef IS_FLAT
     vec3 n = normalize(vN);
@@ -156,6 +230,23 @@ void main() {
       vec3 h = normalize(uSun + v);
       c += vec3(0.1, 0.095, 0.09) * pow(max(0.0, dot(n, h)), 22.0) * k;
     #endif
+    #ifdef HALO
+    {
+      vec3 h = (vObj - uHalo.xyz) / uHalo.w;
+      float turn = atan(h.x, h.z) / 6.2831853 + 0.5;
+      /* 看的高度變了，光圈跟著上下滑一點 */
+      vec3 up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+      float high = atan(h.y, length(h.xz)) - 0.12 * dot(v, up);
+      float low = 0.56 - 0.2 * spikes(turn, 34.0, 1.0) - 0.07 * spikes(turn, 83.0, 5.0);
+      float top = 0.68 + 0.12 * spikes(turn, 47.0, 9.0) + 0.05 * spikes(turn, 97.0, 3.0);
+      /* 不是整圈：一塊一塊斷開 */
+      float gap = 0.5 + 0.5 * sin(turn * 44.0 + 1.7 * sin(turn * 25.0));
+      float d = max(max(low - high, high - top), (0.22 - gap) * 0.35);
+      float e = max(fwidth(d), 0.004);
+      float g = clamp(0.5 - d / e, 0.0, 1.0) * (0.45 + 0.55 * k);
+      c = mix(c, min(vec3(1.0), c * 1.22 + 0.17), g * min(1.0, uGloss * 1.5));
+    }
+    #else
     if (uGloss > 0.0) {
       vec3 up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
       float ring = dot(n, normalize(up * 0.9 + v * 0.75));
@@ -163,6 +254,7 @@ void main() {
       float g = smoothstep(0.90, 0.955, ring + zig) * (0.35 + 0.65 * k);
       c = mix(c, min(vec3(1.0), c * 1.18 + 0.2), g * uGloss);
     }
+    #endif
     float rim = pow(1.0 - max(0.0, dot(n, v)), 3.2) * smoothstep(-0.1, 0.6, dot(n, uSun));
     c += rim * uTone.z * (0.4 + 0.6 * k);
     base.rgb = c;
@@ -244,6 +336,8 @@ export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
   if (p.soft) defines.SOFT = '';
   if (p.double) defines.DOUBLE_SIDED = '';
   if (p.stuff === 'hair') defines.HAIR = '';
+  if (p.gleam) defines.EYE = String(GLEAMS.indexOf(p.gleam));
+  if (p.halo) defines.HALO = '';
   if (p.receive !== false && !p.flat) defines.RECEIVE = '';
   const m = new ShaderMaterial({
     vertexShader: WIND + bending(VERTEX),
@@ -267,6 +361,7 @@ export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
   if (p.solid) m.shadowSide = DoubleSide;
   Object.assign(m.uniforms, shared);
   if (p.map) m.uniforms.uMap = { value: p.map };
+  if (p.halo) m.uniforms.uHalo = { value: new Vector4(...p.halo) };
   /* 影子也照貼圖切 */
   if (p.map && p.cut) Object.assign(m, { map: p.map, alphaTest: 0.5 });
   if (p.order) {

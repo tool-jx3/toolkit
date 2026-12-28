@@ -259,7 +259,7 @@ function curveOf(points: readonly P2[]): Curve {
   };
 }
 
-export const LASHES = ['simple', 'wing', 'long', 'doll', 'heavy', 'soft'] as const;
+export const LASHES = ['simple', 'wing', 'long', 'doll', 'heavy', 'soft', 'ink'] as const;
 export type LashKind = (typeof LASHES)[number];
 export const BROW_KINDS = [
   'soft',
@@ -559,9 +559,12 @@ function lidsOf(f: Face, open: number, joy: number): Lids {
 }
 
 const LIFT = 0.035;
+/** 整個轉到側面時，眼睛、嘴巴往旁邊移幾公分 */
+const SLIDE = { eye: 0.95, mouth: 1.3 } as const;
 /** 眼睛附近的一整組（左邊；右邊把 x 反過來） */
-function eyeLayers(f: Face, h: HeadModel, x: Expression, side: 1 | -1): Layer[] {
-  const p = eyePlace(f, h);
+function eyeLayers(f: Face, h: HeadModel, x: Expression, side: 1 | -1, near: number): Layer[] {
+  const front = eyePlace(f, h);
+  const p = { ...front, x: front.x + near * SLIDE.eye };
   const open = side === 1 ? x.openL : x.openR;
   const lids = lidsOf(f, open, x.joy);
   const [ct, st] = [Math.cos(p.tilt), Math.sin(p.tilt)];
@@ -597,7 +600,7 @@ function eyeLayers(f: Face, h: HeadModel, x: Expression, side: 1 | -1): Layer[] 
 
   /* 虹膜：一圈一圈的點，超出眼瞼的夾回眼瞼上 */
   const size = f.iris / 100;
-  const [rx, ry] = [0.62 * size, (0.8 * size * p.a) / p.b];
+  const [rx, ry] = [0.62 * size * (1 - 0.12 * near), (0.8 * size * p.a) / p.b];
   const gx = clamp(x.gazeX, -1, 1) * 0.3 * side - 0.03;
   const gy = clamp(x.gazeY, -1, 1) * 0.24 + 0.02;
   add('iris', side === 1 ? 'irisL' : 'irisR', 2, (g) => {
@@ -637,12 +640,21 @@ function eyeLayers(f: Face, h: HeadModel, x: Expression, side: 1 | -1): Layer[] 
   /* 睫毛 */
   const k = f.lash;
   const heavy =
-    (f.lashSize / 100) * { simple: 0.72, wing: 1, long: 1, doll: 1.12, heavy: 1.5, soft: 0.8 }[k];
+    (f.lashSize / 100) *
+    { simple: 0.72, wing: 1, long: 1, doll: 1.12, heavy: 1.5, soft: 0.8, ink: 1.45 }[k];
   const shut = 1 - Math.min(1, lids.open);
   add('lash', 'lash', 5, (g) => {
     const thick = (u: number) => heavy * (0.075 + 0.165 * ease(-1, 0.75, u)) * (1 - 0.32 * shut);
     /* 眼角外面再拉出去一點 */
-    const tail = { simple: 0.1, wing: 0.3, long: 0.26, doll: 0.22, heavy: 0.36, soft: 0.14 }[k];
+    const tail = {
+      simple: 0.1,
+      wing: 0.3,
+      long: 0.26,
+      doll: 0.22,
+      heavy: 0.36,
+      soft: 0.14,
+      ink: 0.4,
+    }[k];
     const end = 1 + tail;
     const slope = lids.up(1) - lids.up(0.9);
     const base: Curve = (u) =>
@@ -663,6 +675,7 @@ function eyeLayers(f: Face, h: HeadModel, x: Expression, side: 1 | -1): Layer[] 
       long: [0.5, 0.74, 0.94],
       doll: [-0.55, -0.1, 0.35, 0.7, 0.95],
       heavy: [0.35, 0.62, 0.84, 1],
+      ink: [0.66, 0.92],
     }[k];
     for (const r of roots) {
       const len = heavy * (0.2 + 0.2 * Math.max(0, r));
@@ -790,7 +803,7 @@ function fixWinding(g: Geo): Geo {
   return { ...g, index };
 }
 
-function mouthLayers(f: Face, h: HeadModel, x: Expression): Layer[] {
+function mouthLayers(f: Face, h: HeadModel, x: Expression, aside: number): Layer[] {
   const m = mouthPlace(f, h);
   const w = m.w * x.width * mix(1, 0.52, x.round);
   const o = clamp(x.open, 0, 1.2) * (0.62 + 0.38 * (f.mouthSize / 100));
@@ -806,7 +819,7 @@ function mouthLayers(f: Face, h: HeadModel, x: Expression): Layer[] {
   const dome: Curve = (u) => Math.max(0, 1 - Math.abs(u) ** mix(2.6, 2, x.round)) ** 0.62;
   const up: Curve = (u) => mid(u) + o * mix(0.16, 0.75, x.round) * dome(u);
   const low: Curve = (u) => mid(u) - o * mix(1.42, 0.95, x.round) * dome(u);
-  const X = (t: number) => (t * 2 - 1) * w;
+  const X = (t: number) => (t * 2 - 1) * w + aside * SLIDE.mouth;
   const at = (c: Curve) => (t: number) => m.y + c(t * 2 - 1);
   const out: Layer[] = [];
   const add = (id: string, ink: Ink, order: number, draw: (g: Paper) => void) => {
@@ -839,12 +852,13 @@ function mouthLayers(f: Face, h: HeadModel, x: Expression): Layer[] {
     if (f.fang)
       for (const s of [1, -1]) {
         const c = s * 0.5;
+        const at = X((c + 1) / 2);
         const y = m.y + up(c) + 0.015;
         const l = 0.24 + 0.1 * Math.min(1, o);
         g.poly([
-          [c * w - 0.12, y],
-          [c * w, y - l],
-          [c * w + 0.12, y],
+          [at - 0.12, y],
+          [at, y - l],
+          [at + 0.12, y],
         ]);
       }
   });
@@ -1187,10 +1201,14 @@ function markLayers(f: Face, h: HeadModel, x: Expression): Layer[] {
   return out;
 }
 
-export const faceLayers = (f: Face, h: HeadModel, x: Expression): Layer[] => [
-  ...eyeLayers(f, h, x, 1),
-  ...eyeLayers(f, h, x, -1),
-  ...mouthLayers(f, h, x),
+/**
+ * aside：鏡頭繞到哪一邊（−1～1，正的＝看著角色的左臉），0 是正面。
+ * 正面畫對的臉，轉到側面眼睛和嘴巴會擠在邊緣，所以跟著往看得到的那一邊移一點，和漫畫家畫側臉一樣。
+ */
+export const faceLayers = (f: Face, h: HeadModel, x: Expression, aside = 0): Layer[] => [
+  ...eyeLayers(f, h, x, 1, Math.max(0, aside)),
+  ...eyeLayers(f, h, x, -1, Math.max(0, -aside)),
+  ...mouthLayers(f, h, x, aside),
   ...markLayers(f, h, x),
 ];
 
