@@ -29,6 +29,8 @@ import {
 } from './gear';
 import type { Lock, LockEdit, V3 } from './hair';
 import { EARS, type EarKind, type HeadShape, plainHead } from './head';
+import type { HairOrder } from './pieces/hair';
+import { PIN_AT, type Pin, type WearOrder } from './pieces/wear';
 import {
   AHOGES,
   BACKS_HAIR,
@@ -136,9 +138,30 @@ export const plainLoaded = (): LoadedBody => ({
   ownSkin: true,
   ownEyes: false,
 });
+/** 載入的髮型檔（檔案在使用者的瀏覽器裡，這裡只記用哪一個、怎麼調） */
+export interface OwnHair extends HairOrder {
+  file: string;
+  name: string;
+  parts: string[];
+  /** 換成「髮色」那個顏色 */
+  dye: boolean;
+  /** 內建的頭髮也留著 */
+  both: boolean;
+}
+/** 載入的服裝檔 */
+export interface OwnWear extends WearOrder {
+  name: string;
+  /** 換成這個顏色；'' ＝檔案原本的 */
+  dye: string;
+  /** 穿上時脫掉內建的哪幾件 */
+  off: ClothSlot[];
+}
+export const MAX_OWN = 6;
+export const plainPin = (): Pin => ({ at: 'chest', size: 30, x: 0, y: 0, z: 0, turn: 0 });
 export interface Avatar {
   name: string;
   loaded: LoadedBody;
+  own: { hair: OwnHair | null; wear: OwnWear[] };
   body: Figure;
   head: HeadShape;
   ear: EarKind;
@@ -180,6 +203,7 @@ const gear = (a: string, b: string): Gear => ({ kind: 'none', a, b, size: 100 })
 export const plainAvatar = (): Avatar => ({
   name: '',
   loaded: plainLoaded(),
+  own: { hair: null, wear: [] },
   body: plainBody(),
   head: plainHead(),
   ear: 'human',
@@ -268,6 +292,14 @@ export const FACE_LIMITS = {
   blush: [0, 100],
   shadow: [0, 100],
 } as const satisfies Partial<Record<keyof Face, Range>>;
+/** 載入的檔案能調多少 */
+export const OWN_LIMITS = {
+  size: [60, 160],
+  move: [-10, 10],
+  fit: [70, 150],
+  pin: [3, 200],
+  place: [-60, 60],
+} as const satisfies Record<string, Range>;
 export const HAIR_LIMITS = {
   frontLength: [50, 160],
   sideLength: [30, 200],
@@ -363,6 +395,73 @@ export function expressionOf(raw: unknown): Expression {
     mouth: asOneOf(r.mouth, MOUTHS, NEUTRAL.mouth),
   };
 }
+const idOf = (v: unknown): string => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : '');
+const idsOf = (v: unknown): string[] =>
+  [...new Set(asArray(v).map(idOf).filter(Boolean))].slice(0, 200);
+function ownHairOf(raw: unknown): OwnHair | null {
+  const r = asRecord(raw);
+  const file = idOf(r.file);
+  if (!file) return null;
+  return {
+    file,
+    name: asText(r.name, '髮型', 80),
+    parts: idsOf(r.parts),
+    size: asNumber(r.size, 100, ...OWN_LIMITS.size),
+    up: asNumber(r.up, 0, ...OWN_LIMITS.move),
+    forward: asNumber(r.forward, 0, ...OWN_LIMITS.move),
+    bangs: asNumber(r.bangs, 0, 0, 100),
+    turn: asNumber(r.turn, 0, -180, 180),
+    dye: asBool(r.dye, false),
+    both: asBool(r.both, false),
+  };
+}
+function ownWearOf(raw: unknown): OwnWear[] {
+  const r = asRecord(raw);
+  const file = idOf(r.file);
+  if (!file) return [];
+  const p = asRecord(r.pin);
+  const f = plainPin();
+  return [
+    {
+      file,
+      name: asText(r.name, '服裝', 80),
+      parts: idsOf(r.parts),
+      fit: asNumber(r.fit, 100, ...OWN_LIMITS.fit),
+      up: asNumber(r.up, 0, ...OWN_LIMITS.move),
+      dye: hexOr(r.dye ?? '', ''),
+      off: CLOTH_SLOTS.filter((s) => asArray(r.off).includes(s)),
+      pin: {
+        at: asOneOf(p.at, PIN_AT, f.at),
+        size: asNumber(p.size, f.size, ...OWN_LIMITS.pin),
+        x: asNumber(p.x, 0, ...OWN_LIMITS.place),
+        y: asNumber(p.y, 0, ...OWN_LIMITS.place),
+        z: asNumber(p.z, 0, ...OWN_LIMITS.place),
+        turn: asNumber(p.turn, 0, -180, 180),
+      },
+    },
+  ];
+}
+/** 穿了載入的衣服以後，內建的還穿著哪些；ready＝這個檔案打開了 */
+export function wornOutfit(
+  a: Pick<Avatar, 'outfit' | 'own'>,
+  ready: (file: string) => boolean,
+): Outfit {
+  const off = new Set(a.own.wear.filter((w) => ready(w.file)).flatMap((w) => w.off));
+  if (!off.size) return a.outfit;
+  const o = a.outfit;
+  const small = <T>(s: ClothSlot, v: T): T | 'none' => (off.has(s) ? 'none' : v);
+  return {
+    ...o,
+    top: off.has('top') ? { ...o.top, on: false } : o.top,
+    bottom: off.has('bottom') ? { ...o.bottom, kind: 'none', joined: false } : o.bottom,
+    outer: off.has('outer') ? { ...o.outer, kind: 'none' } : o.outer,
+    socks: small('socks', o.socks),
+    shoes: small('shoes', o.shoes),
+    gloves: small('gloves', o.gloves),
+    tie: small('tie', o.tie),
+    waist: small('waist', o.waist),
+  };
+}
 export function avatarOf(raw: unknown): Avatar {
   const d = asRecord(raw);
   const f = plainAvatar();
@@ -376,6 +475,7 @@ export function avatarOf(raw: unknown): Avatar {
   ].map(asRecord) as [Rec, Rec, Rec, Rec, Rec, Rec];
   const [top, bottom, outer] = [out.top, out.bottom, out.outer].map(asRecord) as [Rec, Rec, Rec];
   const own = asRecord(d.loaded);
+  const files = asRecord(d.own);
   const o = f.outfit;
   const pct = (v: unknown, base: number, a = 0, b = 100) => asNumber(v, base, a, b);
   return {
@@ -385,6 +485,10 @@ export function avatarOf(raw: unknown): Avatar {
       sizes: sizesOf(own.sizes),
       ownSkin: asBool(own.ownSkin, true),
       ownEyes: asBool(own.ownEyes, false),
+    },
+    own: {
+      hair: ownHairOf(files.hair),
+      wear: asArray(files.wear).slice(0, MAX_OWN).flatMap(ownWearOf),
     },
     body: { ...f.body, ...numbers(d.body, f.body, BODY_LIMITS) },
     head: {

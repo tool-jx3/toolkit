@@ -28,6 +28,9 @@ import {
 import { applyEdit, type HairMesh, hairMeshes, type Lock, type V3 } from './hair';
 import { CHIN_ROW, earGeo, type HeadModel, headFor, headModel } from './head';
 import { type Geo, outside, warp } from './mesh';
+import { fitHair } from './pieces/hair';
+import { paintOf } from './pieces/looks';
+import { looksOf, rawOf } from './pieces/now';
 import { B, only, type Rig, type Skin, skinOf, type Weights } from './rig';
 import type { Part } from './stage';
 import { capGeo, strandsOf } from './strands';
@@ -243,6 +246,8 @@ export interface HairBuild {
   meshes: (HairMesh & { id: string })[];
   seat: HeadSeat;
   head: HeadModel;
+  /** 載入的頭髮是哪幾塊（存 VRM 時要會搖） */
+  loose: Part[];
 }
 export function locksOf(a: Avatar, rig: Rig): Lock[] {
   const head = headFor(a.head, rig.body.mold);
@@ -313,9 +318,33 @@ export function locksOf(a: Avatar, rig: Rig): Lock[] {
     return q ? [q] : [];
   });
 }
-export function hairParts(a: Avatar, rig: Rig, bald = false): HairBuild {
+/** 載入的頭髮；檔案還沒打開就先用內建的 */
+function loadedHair(a: Avatar, rig: Rig, head: HeadModel, seat: HeadSeat): Part[] {
+  const own = a.own.hair;
+  const raw = own && rawOf(own.file);
+  const looks = own && looksOf(own.file);
+  if (!own || !raw || !looks) return [];
+  return fitHair(raw, own, head, seat, eyePlace(a.face, head).y, hangWeights(rig, seat)).flatMap(
+    ({ part, geo, skin, sway }) => {
+      const look = looks[part];
+      if (!look) return [];
+      return [
+        {
+          id: `hair-own-${part}`,
+          geo,
+          skin,
+          sway,
+          paint: paint(paintOf(look, own.dye ? a.hue.hair : '')),
+        },
+      ];
+    },
+  );
+}
+export function hairParts(a: Avatar, rig: Rig, none = false): HairBuild {
   const head = headFor(a.head, rig.body.mold);
   const seat = seatOf(rig);
+  const loose = none ? [] : loadedHair(a, rig, head, seat);
+  const bald = none || (loose.length > 0 && !a.own.hair?.both);
   const map = hairTexture({ root: a.hue.hair, tip: a.hue.tip, from: a.hue.fade });
   const base = paint({ color: map ? '#ffffff' : a.hue.hair, stuff: 'hair', gloss: 0.55, map });
   /* 用漸層時底色是白的，描邊的顏色要另外給 */
@@ -330,7 +359,8 @@ export function hairParts(a: Avatar, rig: Rig, bald = false): HairBuild {
       paint: paint({ color: tint(a.hue.hair, 0.93), stuff: 'hair', line: 0 }),
     });
   }
-  const locks = bald ? [] : locksOf(a, rig);
+  /* 戴了載入的頭髮：鬍子還是用內建的 */
+  const locks = none ? [] : locksOf(a, rig).filter((l) => !bald || l.id.startsWith('beard'));
   const meshes = hairMeshes(locks, head).map((m) => ({ ...m, id: `hair-${m.color ?? 'main'}` }));
   const hold = hangingSkin(rig, seat);
   for (const m of meshes) {
@@ -350,7 +380,8 @@ export function hairParts(a: Avatar, rig: Rig, bald = false): HairBuild {
               : paint({ color: m.color, stuff: 'hair', gloss: 0.55 }),
     });
   }
-  return { parts, locks, meshes, seat, head };
+  parts.push(...loose);
+  return { parts, locks, meshes, seat, head, loose };
 }
 /** 很長的頭髮：脖子以下慢慢改成跟著身體，低頭、轉頭時才不會整片甩過去 */
 const hangingSkin = (rig: Rig, seat: HeadSeat) => {
@@ -491,6 +522,18 @@ export function wearParts(a: Avatar, w: Wardrobe): Part[] {
         }),
       });
     }
+  }
+  for (const p of w.own) {
+    const look = looksOf(p.file)?.[p.part];
+    if (!look) continue;
+    const dye = a.own.wear.find((v) => v.file === p.file)?.dye ?? '';
+    out.push({
+      id: `own:${p.file}:${p.part}`,
+      geo: p.geo,
+      skin: p.skin,
+      sway: p.sway,
+      paint: paint(paintOf(look, dye)),
+    });
   }
   return out;
 }

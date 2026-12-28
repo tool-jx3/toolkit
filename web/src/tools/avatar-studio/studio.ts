@@ -19,6 +19,7 @@ import {
   wearParts,
 } from './look';
 import { type AvatarDoc, aspectOf, dollOf, type Motion, type Scene } from './model';
+import { looksOf } from './pieces/now';
 import { matricesOf, standFor } from './posing';
 import { B, type Rig, rigOf, type Weights } from './rig';
 import { type AvatarStage, type Camera3, createStage } from './stage';
@@ -79,7 +80,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
     if (!worn) return;
     const pose = acting ? { ...d.pose, ...acting, held: d.pose.held } : d.pose;
     const { body, outfit } = worn.order;
-    stand = standFor(pose, body, outfit.shoes, breath, !!acting);
+    stand = standFor(pose, body, outfit.shoes, breath, !!acting, worn.wardrobe.sole);
     matrices = matricesOf(stand, pose, body);
     stage.pose(rigOf(body), matrices);
   };
@@ -104,7 +105,9 @@ export function createStudio(canvas: HTMLCanvasElement) {
     const n = d.now;
     const { body, outfit } = worn.order;
     const w = worn.wardrobe;
-    once('wear', [w, n.cloth, n.hue, n.loaded], () => stage.set('wear', wearParts(a, w)));
+    once('wear', [w, n.cloth, n.hue, n.loaded, n.own.wear], () =>
+      stage.set('wear', wearParts(a, w)),
+    );
     once(
       'head',
       [body, n.head, n.ear, n.face, n.iris, n.hue, n.loaded, n.gear.ears.kind, d.x],
@@ -112,7 +115,19 @@ export function createStudio(canvas: HTMLCanvasElement) {
     );
     once(
       'hair',
-      [body, outfit.top, outfit.outer, n.head, n.hair, n.edits, n.extra, n.hue, n.gear.hat.kind],
+      [
+        body,
+        outfit.top,
+        outfit.outer,
+        n.head,
+        n.hair,
+        n.edits,
+        n.extra,
+        n.hue,
+        n.gear.hat.kind,
+        n.own.hair,
+        n.own.hair && looksOf(n.own.hair.file),
+      ],
       () => {
         hair = hairParts(a, rig);
         stage.set('hair', hair.parts);
@@ -124,7 +139,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
     once('held', [body, d.pose.held, d.pose.propColor], () =>
       stage.set('held', propParts(rig, d.pose.held, d.pose.propColor)),
     );
-    once('pose', [body, outfit.shoes, d.pose], () => {
+    once('pose', [body, outfit.shoes, w.sole, d.pose], () => {
       place(d);
       bounds();
     });

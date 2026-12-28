@@ -109,6 +109,88 @@ export function hairSprings(h: HairBuild, first: number): HairSpring {
   return { chains, of };
 }
 
+/**
+ * 載入的頭髮：看不出一縷一縷，從耳朵的高度往下分成十二個方向，每個方向一串。
+ * center＝頭的中心；太短的方向不搖。
+ */
+export function looseSprings(
+  points: Float32Array,
+  center: V3,
+  first: number,
+): { chains: Chain[]; bind: (x: number, y: number, z: number, was: Weights) => Weights } | null {
+  const N = 12;
+  const top = center[1] - 1;
+  const turn = (x: number, z: number) =>
+    ((Math.atan2(x - center[0], z - center[2]) / (Math.PI * 2)) * N + N) % N;
+  const low = new Array<number>(N).fill(top);
+  for (let i = 0; i < points.length; i += 3) {
+    const v = Math.round(turn(points[i] as number, points[i + 2] as number)) % N;
+    low[v] = Math.min(low[v] as number, points[i + 1] as number);
+  }
+  const chains: Chain[] = [];
+  /** 每個方向：第幾串、多長、幾節；短的沒有 */
+  const of = low.map((y, v) => {
+    const drop = top - y;
+    if (drop < 9) return null;
+    const count = Math.min(10, Math.max(3, Math.round(drop / 6) + 1));
+    const rows = Array.from({ length: count }, () => [0, 0, 0]);
+    for (let i = 0; i < points.length; i += 3) {
+      const [px, py, pz] = [points[i], points[i + 1], points[i + 2]] as V3;
+      if (py > top + 2 || Math.round(turn(px, pz)) % N !== v) continue;
+      const row = rows[
+        Math.min(count - 1, Math.max(0, Math.round(((top - py) / drop) * (count - 1))))
+      ] as number[];
+      row[0] = (row[0] as number) + px;
+      row[1] = (row[1] as number) + pz;
+      row[2] = (row[2] as number) + 1;
+    }
+    const a = (v / N) * Math.PI * 2;
+    let at = [center[0] + Math.sin(a) * 9, center[2] + Math.cos(a) * 9];
+    const joints = rows.map(([x, z, n], j): V3 => {
+      if (n) at = [(x as number) / n, (z as number) / n];
+      return [at[0] as number, top - (drop * j) / (count - 1), at[1] as number];
+    });
+    chains.push({
+      name: `Hair${String(chains.length + 1).padStart(2, '0')}`,
+      bone: B.head,
+      joints,
+      stiffness: drop > 22 ? 0.9 : 1.6,
+      drag: 0.4,
+      gravity: drop > 22 ? 0.12 : 0,
+      radius: 1.2,
+      against: 'head',
+    });
+    return { chain: first + chains.length - 1, drop, count };
+  });
+  if (!chains.length) return null;
+  return {
+    chains,
+    bind(x, y, z, was) {
+      if (y >= top) return was;
+      const v = turn(x, z);
+      const f = v - Math.floor(v);
+      const out: Weights = [];
+      let kept = 0;
+      for (const [i, w] of [
+        [Math.floor(v) % N, 1 - f],
+        [(Math.floor(v) + 1) % N, f],
+      ] as const) {
+        const c = of[i];
+        if (!c || w <= 0) {
+          kept += w;
+          continue;
+        }
+        const s = (top - y) / c.drop;
+        const k = Math.min(1, s / 0.15);
+        kept += w * (1 - k);
+        for (const [b, u] of onChain(c.chain, c.count, Math.min(1, s))) out.push([b, u * w * k]);
+      }
+      if (kept > 1e-3) for (const [b, u] of was) out.push([b, u * kept]);
+      return out;
+    },
+  };
+}
+
 /** 裙子：一圈八串。回傳的函式給每一點的權重；swing＝往下多少開始搖 */
 export function skirtSprings(
   points: Float32Array,

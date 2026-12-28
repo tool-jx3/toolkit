@@ -29,6 +29,7 @@ import {
   type Chain,
   chainJoint,
   hairSprings,
+  looseSprings,
   onChain,
   skirtSprings,
   tailSpring,
@@ -181,7 +182,7 @@ class Materials {
     const base = print ? [1, 1, 1] : rgb(p.color);
     const factor = print?.base ?? lin(base);
     const alpha = p.alpha ?? 1;
-    const clear = alpha < 1 || !!p.map?.userData.clear;
+    const clear = alpha < 1 || !!p.see || !!p.map?.userData.clear;
     const extensions: Json = {};
     if (this.toon) extensions.VRMC_materials_mtoon = this.mtoon(p, base, clear, index, print);
     if (p.flat || this.toon) extensions.KHR_materials_unlit = {};
@@ -194,7 +195,9 @@ class Materials {
         roughnessFactor: p.stuff === 'metal' ? 0.45 : 0.9,
       },
       ...(bumps === null ? {} : { normalTexture: { index: bumps } }),
-      alphaMode: clear ? 'BLEND' : 'OPAQUE',
+      ...(p.cut && !clear
+        ? { alphaMode: 'MASK', alphaCutoff: 0.5 }
+        : { alphaMode: clear ? 'BLEND' : 'OPAQUE' }),
       doubleSided: !!p.double,
       ...(p.glow ? { emissiveFactor: lin(base) } : {}),
       ...(Object.keys(extensions).length ? { extensions } : {}),
@@ -290,12 +293,25 @@ function shape(
   }
   return { attributes, indices: g.indices(index, points), points, faces: index.length / 3 };
 }
-/** 用了載入的人體：出處和利用條件跟著檔案走（作者的條款要求） */
-const ROOT = (own: boolean, extra: Json = {}): Json => ({
+/** 載入的髮型、服裝檔自己寫的出處與條件 */
+export interface Source {
+  name: string;
+  authors: readonly string[];
+  notes: readonly string[];
+  url: string;
+}
+const creditsOf = (anime: boolean, sources: readonly Source[]): string[] => [
+  ...(anime ? [ANIME_BODY.credit.replaceAll('\n', ' ')] : []),
+  ...sources.map((s) =>
+    [s.name, s.authors.join('、'), s.notes.join('；'), s.url].filter(Boolean).join('，'),
+  ),
+];
+/** 用了載入的人體、髮型、服裝：出處和利用條件跟著檔案走（作者的條款要求） */
+const ROOT = (credits: readonly string[], extra: Json = {}): Json => ({
   asset: {
     version: '2.0',
     generator: 'TRPG Toolkit',
-    ...(own ? { copyright: ANIME_BODY.credit.replaceAll('\n', ' ') } : {}),
+    ...(credits.length ? { copyright: credits.join(' / ') } : {}),
   },
   scene: 0,
   ...extra,
@@ -307,6 +323,7 @@ export async function makeGlb(
   rig: Rig,
   now: readonly Matrix4[],
   name: string,
+  sources: readonly Source[] = [],
 ): Promise<ModelStats> {
   const g = new GltfWriter();
   const mats = new Materials(g, null, parts);
@@ -328,7 +345,7 @@ export async function makeGlb(
   g.add('scenes', { nodes: [0] });
   const own = parts.some((p) => p.paint.anime);
   return {
-    bytes: g.finish(ROOT(own, { extensionsUsed: ['KHR_materials_unlit'] })),
+    bytes: g.finish(ROOT(creditsOf(own, sources), { extensionsUsed: ['KHR_materials_unlit'] })),
     points,
     faces,
   };
@@ -437,6 +454,8 @@ interface VrmInfo {
   author: string;
   /** 封面（正方形的 PNG） */
   cover: Uint8Array | null;
+  /** 用了哪些載入的髮型、服裝 */
+  sources?: readonly Source[];
 }
 export async function makeVrm(
   a0: Avatar,
@@ -457,7 +476,7 @@ export async function makeVrm(
     hip: [0, 0],
     lift: 0,
   } as ReturnType<typeof stanceOf>;
-  const stand = standFor(pose, a.body, a.outfit.shoes);
+  const stand = standFor(pose, a.body, a.outfit.shoes, 0, false, wardrobe.sole);
   const now = matricesOf(stand, pose, a.body);
   const m = skinned(rig, now);
 
@@ -500,6 +519,58 @@ export async function makeVrm(
       );
     });
   });
+  if (hair.loose.length) {
+    const { seat, head } = hair;
+    const middle = head.center.map((v, i) => v * seat.k + (seat.at[i] as number)) as [
+      number,
+      number,
+      number,
+    ];
+    const s = looseSprings(joined(hair.loose.map((p) => p.geo.position)), middle, chains.length);
+    if (s) {
+      chains.push(...s.chains);
+      for (const p of hair.loose) {
+        const was = original(p);
+        const v = p.geo.position;
+        bind.set(p, (i) =>
+          s.bind(v[i * 3] as number, v[i * 3 + 1] as number, v[i * 3 + 2] as number, was(i)),
+        );
+      }
+    }
+  }
+  /* 載入的裙子：只有會飄的那幾點跟著搖 */
+  const flows = wear.filter((p) => p.id.startsWith('own:') && p.sway?.some((v) => v > 0.05));
+  if (flows.length) {
+    const points: number[] = [];
+    for (const p of flows)
+      p.sway?.forEach((v, i) => {
+        if (v > 0.05) points.push(...p.geo.position.subarray(i * 3, i * 3 + 3));
+      });
+    const s = skirtSprings(Float32Array.from(points), rig.place.hips.p.y, chains.length);
+    if (s) {
+      chains.push(...s.chains);
+      for (const p of flows) {
+        const was = original(p);
+        const v = p.geo.position;
+        bind.set(p, (i) => {
+          /* 從腰往下慢慢換成會搖的，接起來的地方才不會裂開；大腿那一段多半跟著腿，抬腿時才不會戳出來 */
+          const down = rig.place.thighL.p.y - (v[i * 3 + 1] as number);
+          const k = Math.min(1, (p.sway?.[i] ?? 0) / 0.25) * Math.min(1, Math.max(0.3, down / 55));
+          if (k <= 0) return was(i);
+          const flow = s.bind(
+            v[i * 3] as number,
+            v[i * 3 + 1] as number,
+            v[i * 3 + 2] as number,
+            was(i),
+          );
+          return [
+            ...flow.map(([b, w]) => [b, w * k] as [number, number]),
+            ...was(i).map(([b, w]) => [b, w * (1 - k)] as [number, number]),
+          ];
+        });
+      }
+    }
+  }
   if (SKIRTS.includes(a.outfit.bottom.kind)) {
     const ids = new Set(
       wardrobe.clothes.filter((c) => c.slot === 'bottom').flatMap((c) => c.parts.map((p) => p.id)),
@@ -795,6 +866,11 @@ export async function makeVrm(
     m[B.head] as Matrix4,
   );
   const look = { inputMaxValue: 60, outputScale: 1 };
+  const sources = info.sources ?? [];
+  const credits = creditsOf(!!own, sources);
+  /* 裡面有別人做的東西 */
+  const borrowed = credits.length > 0;
+  const terms = own ? ANIME_BODY.terms : sources.find((s) => s.url)?.url;
 
   const extensions: Json = {
     VRMC_vrm: {
@@ -802,23 +878,23 @@ export async function makeVrm(
       meta: {
         name: info.name,
         version: '1.0',
-        authors: [info.author || '（沒有填寫）', ...(own ? [ANIME_BODY.name] : [])],
+        authors: [
+          info.author || '（沒有填寫）',
+          ...(own ? [ANIME_BODY.name] : []),
+          ...sources.flatMap((s) => (s.authors.length ? s.authors : [s.name])),
+        ],
         licenseUrl: 'https://vrm.dev/licenses/1.0/',
-        avatarPermission: own ? 'onlyAuthor' : 'everyone',
+        avatarPermission: borrowed ? 'onlyAuthor' : 'everyone',
         allowExcessivelyViolentUsage: false,
         allowExcessivelySexualUsage: false,
         commercialUsage: 'corporation',
         allowPoliticalOrReligiousUsage: false,
         allowAntisocialOrHateUsage: false,
-        creditNotation: own ? 'required' : 'unnecessary',
-        allowRedistribution: !own,
-        modification: own ? 'allowModification' : 'allowModificationRedistribution',
-        ...(own
-          ? {
-              copyrightInformation: ANIME_BODY.credit.replaceAll('\n', ' '),
-              otherLicenseUrl: ANIME_BODY.terms,
-            }
-          : {}),
+        creditNotation: borrowed ? 'required' : 'unnecessary',
+        allowRedistribution: !borrowed,
+        modification: borrowed ? 'allowModification' : 'allowModificationRedistribution',
+        ...(borrowed ? { copyrightInformation: credits.join(' / ') } : {}),
+        ...(terms ? { otherLicenseUrl: terms } : {}),
         ...(info.cover ? { thumbnailImage: g.image(info.cover, 'thumbnail') } : {}),
       },
       humanoid: {
@@ -865,7 +941,7 @@ export async function makeVrm(
     };
   return {
     bytes: g.finish(
-      ROOT(!!own, {
+      ROOT(credits, {
         extensionsUsed: [
           'KHR_materials_unlit',
           'VRMC_vrm',

@@ -32,6 +32,10 @@ export interface Paint {
   order?: number;
   /** 頭髮的光圈（0～1） */
   gloss?: number;
+  /** 貼圖透明的地方切掉（載入的衣服、頭髮） */
+  cut?: boolean;
+  /** 貼圖是半透明的（紗） */
+  see?: boolean;
   /** 自己發光（光環、魔法） */
   glow?: number;
   cast?: boolean;
@@ -103,6 +107,10 @@ void main() {
     vec4 t = texture2D(uMap, vUv2);
     base.rgb *= t.rgb;
     base.a *= t.a;
+    #ifdef CUT
+      if (base.a < 0.5) discard;
+      base.a = 1.0;
+    #endif
     if (base.a < 0.004) discard;
   #endif
   #ifndef IS_FLAT
@@ -149,10 +157,12 @@ const LINE_VERTEX = /* glsl */ `
 #include <common>
 #include <skinning_pars_vertex>
 attribute float sway;
+varying vec2 vUv2;
 uniform vec4 uWind;
 uniform vec4 uLine; // 粗細（公分）、最細、最粗（畫面高度的千分之幾）、畫面高度
 uniform vec2 uView;
 void main() {
+  vUv2 = uv;
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
@@ -173,7 +183,14 @@ void main() {
 const LINE_FRAGMENT = /* glsl */ `
 uniform vec3 uColor;
 uniform float uGray;
+varying vec2 vUv2;
+#ifdef CUT
+uniform sampler2D uMap;
+#endif
 void main() {
+  #ifdef CUT
+    if (texture2D(uMap, vUv2).a < 0.5) discard;
+  #endif
   gl_FragColor = vec4(mix(uColor, vec3(dot(uColor, vec3(0.299, 0.587, 0.114))), uGray), 1.0);
 }`;
 
@@ -198,9 +215,10 @@ export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
   const dark = shadeOf(p.color, p.stuff);
   const shade = base.map((v, i) => (v > 0.004 ? (dark[i] as number) / v : 1)) as RGB;
   const alpha = p.alpha ?? 1;
-  const clear = alpha < 1 || !!p.map?.userData.clear;
+  const clear = alpha < 1 || !!p.see || !!p.map?.userData.clear;
   const defines: Record<string, string> = {};
   if (p.map) defines.HAS_MAP = '';
+  if (p.cut) defines.CUT = '';
   if (p.flat) defines.IS_FLAT = '';
   if (p.double) defines.DOUBLE_SIDED = '';
   if (p.stuff === 'hair') defines.HAIR = '';
@@ -227,6 +245,8 @@ export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
   if (p.solid) m.shadowSide = DoubleSide;
   Object.assign(m.uniforms, shared);
   if (p.map) m.uniforms.uMap = { value: p.map };
+  /* 影子也照貼圖切 */
+  if (p.map && p.cut) Object.assign(m, { map: p.map, alphaTest: 0.5 });
   if (p.order) {
     m.polygonOffset = true;
     m.polygonOffsetFactor = -p.order;
@@ -239,9 +259,11 @@ export function lineMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
     vertexShader: WIND + LINE_VERTEX,
     fragmentShader: LINE_FRAGMENT,
     side: BackSide,
+    defines: p.map && p.cut ? { CUT: '' } : {},
     uniforms: { uColor: { value: v3(lineOf(p.ink ?? p.color, p.stuff)) } },
   });
   Object.assign(m.uniforms, shared);
+  if (p.map && p.cut) m.uniforms.uMap = { value: p.map };
   return m;
 }
 export type { Color };

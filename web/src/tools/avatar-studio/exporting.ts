@@ -8,8 +8,9 @@ import { encodeMovie, findMoviePlan } from '@/core/video';
 import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
 import type { MakeSpin } from '@/ui/SpinPageButton';
 import { type Aspect, type AvatarDoc, aspectOf } from './model';
-import { makeGlb, makeVrm } from './modeling';
+import { makeGlb, makeVrm, type Source } from './modeling';
 import { faceOf, moodOf } from './moods';
+import { wornPieces } from './pieces/shelf';
 import { matricesOf } from './posing';
 import { lease } from './session';
 import { motionName, S } from './strings';
@@ -226,6 +227,14 @@ export const exportMotion = (
     };
   });
 
+/** 用了哪些載入的髮型、服裝檔：出處與條件要寫進檔案 */
+const sourcesOf = (d: AvatarDoc): Source[] =>
+  wornPieces(d.now).map((p) => ({
+    name: p.name,
+    authors: p.terms?.authors ?? [],
+    notes: p.terms?.notes ?? [],
+    url: p.terms?.url ?? '',
+  }));
 export const exportModel = (
   studio: Studio,
   d: AvatarDoc,
@@ -251,12 +260,19 @@ export const exportModel = (
         name: d.now.name.trim() || S.file,
         author: d.author.trim(),
         cover,
+        sources: sourcesOf(d),
       });
       more.push({ label: '會搖的', value: v.chains ? `${v.chains} 串` : '沒有' });
       r = v;
     } else {
       const parts = studio.stage.parts().filter((p) => p.id !== 'pick');
-      r = await makeGlb(parts, rig, matricesOf(studio.stand, d.pose, worn.order.body), name);
+      r = await makeGlb(
+        parts,
+        rig,
+        matricesOf(studio.stand, d.pose, worn.order.body),
+        name,
+        sourcesOf(d),
+      );
     }
     throwIfAborted(signal);
     return {

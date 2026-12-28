@@ -5,12 +5,15 @@ import { canUseWorker, type WorkerHandle, wrapWorker } from '@/core/worker';
 import { setModelFile } from './anime/person';
 import { dressUp, type Order, type Wardrobe } from './dress';
 import type { DressApi } from './dress.worker';
+import type { Raw } from './pieces/raw';
 
 export type { Order };
 export interface Dresser {
   want(o: Order): void;
   /** 換人體模型檔（使用者載入的）；null＝拿掉 */
   model(bytes: Uint8Array | null): Promise<void>;
+  /** 使用者載入的服裝檔；null＝拿掉 */
+  piece(id: string, raw: Raw | null): Promise<void>;
   dispose(): void;
 }
 const spawn = (): WorkerHandle<DressApi> | null => {
@@ -82,6 +85,10 @@ export function createDresser(
       last = null;
       if (worker) await worker.api.model(bytes);
       else setModelFile(bytes);
+    },
+    /* 沒有背景時用畫面這邊的同一份 */
+    async piece(id, raw) {
+      if (worker) await worker.api.piece(id, raw);
     },
     dispose() {
       dead = true;

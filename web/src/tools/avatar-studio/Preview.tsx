@@ -1,12 +1,15 @@
 /** 預覽：設定變了就換掉該換的；衣服在背景做，先粗後細。 */
 import { Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
-import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, IconButton, Notice, Segmented } from '@/ui';
 import { Viewport3D } from '@/ui/Viewport3D';
 import { findSaved, modelBytes, modelFailed, openSaved, useModel } from './anime/file';
+import { wornOutfit } from './avatar';
 import { createDresser, type Dresser } from './client';
 import { HairTools } from './HairTools';
 import { aspectOf, tool } from './model';
+import { rawOf } from './pieces/now';
+import { findPieces, openPiece, useShelf } from './pieces/shelf';
 import { getStudio, lease, type Mode, patchView, setStudio, useView, viewNow } from './session';
 import type { Camera3 } from './stage';
 import { S, SHOT_LABEL } from './strings';
@@ -174,17 +177,56 @@ export function Preview() {
       dresser.current?.model(modelBytes()).catch(modelFailed);
   }, [state]);
   const anime = loaded.on && state === 'ready' ? loaded.sizes : null;
+  /* 載入的髮型與服裝：用到了才打開；打開好以前先照內建的 */
+  const { hair: ownHair, wear: ownWear } = d.now.own;
+  const files = useShelf((s) => s.state);
+  const used = [ownHair?.file, ...ownWear.map((w) => w.file)].filter((f) => f !== undefined);
+  const waiting = used.filter((f) => files[f] === 'saved').join();
+  const ready = ownWear
+    .filter((w) => files[w.file] === 'ready')
+    .map((w) => w.file)
+    .join();
+  const hairReady = !!ownHair && files[ownHair.file] === 'ready';
+  useEffect(() => {
+    void findPieces();
+  }, []);
+  useEffect(() => {
+    for (const f of waiting.split(',')) if (f) void openPiece(f);
+  }, [waiting]);
+  const sent = useRef(new Set<string>());
+  useEffect(() => {
+    const now = new Set(ready.split(',').filter(Boolean));
+    for (const f of now)
+      if (!sent.current.has(f)) {
+        sent.current.add(f);
+        dresser.current?.piece(f, rawOf(f)).catch(() => sent.current.delete(f));
+      }
+    /* 拿掉的檔案，背景那一份也放掉 */
+    for (const f of sent.current)
+      if (!files[f]) {
+        sent.current.delete(f);
+        dresser.current?.piece(f, null).catch(() => undefined);
+      }
+  }, [ready, files]);
+  const dressing = useMemo(() => {
+    const open = new Set(ready.split(','));
+    return {
+      outfit: wornOutfit({ outfit, own: { hair: null, wear: ownWear } }, (f) => open.has(f)),
+      own: ownWear.filter((w) => open.has(w.file)),
+    };
+  }, [outfit, ownWear, ready]);
   useEffect(() => {
     patchView({ busy: true });
-    const t = window.setTimeout(() => dresser.current?.want({ body, outfit, anime }), 30);
+    const t = window.setTimeout(() => dresser.current?.want({ body, anime, ...dressing }), 30);
     return () => window.clearTimeout(t);
-  }, [body, outfit, anime]);
+  }, [body, anime, dressing]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 載入的髮型打開了也要重畫
   useEffect(() => {
     const s = getStudio();
     if (!s) return;
     s.show(d);
     touch.current?.mark();
-  }, [d]);
+  }, [d, hairReady]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 換工具、換選到的頭髮時重畫圓點
   useEffect(() => touch.current?.mark(), [view.mode, view.tool, view.lock]);
   /* 換比例、換透視：照原本的取景重來 */

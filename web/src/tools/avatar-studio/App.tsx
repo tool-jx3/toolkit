@@ -58,6 +58,7 @@ import { mixHex, tint } from './color';
 import { BROW_KINDS, type Expression, EYE_SHAPES, LASHES, MARKS, MOUTHS, NOSES } from './face';
 import { EARS, HEAD_KEYS } from './head';
 import { BodySizes, BodySource, FACE_SIZES, SizeSlides, useLoadedBody } from './LoadBody';
+import { OwnPieces } from './LoadPieces';
 import { type AvatarDoc, MAX_KEPT, poseFrom, stanceOf, tool } from './model';
 import { faceOf, MOODS } from './moods';
 import { Output } from './Output';
@@ -617,9 +618,30 @@ function HairTab() {
   const twoTone = tool.use((d) => d.now.hue.hair !== d.now.hue.tip);
   const ownBeard = tool.use((d) => d.now.hue.beard !== '');
   const mode = useView((s) => s.data.mode);
+  const own = tool.use((d) => (d.now.own.hair && !d.now.own.hair.both ? d.now.own.hair.name : ''));
   return (
     <Col>
-      {mode === 'hair' ? null : (
+      <OwnPieces use="hair" />
+      {own ? (
+        <Notice
+          tone="info"
+          action={
+            <Button
+              size="sm"
+              onClick={() =>
+                tool.edit((d) => {
+                  d.now.own.hair = null;
+                })
+              }
+            >
+              換回內建的
+            </Button>
+          }
+        >
+          現在戴的是「{own}」，下面的髮型先不會出現。
+        </Notice>
+      ) : null}
+      {mode === 'hair' || own ? null : (
         <Notice tone="info">
           <span className="flex flex-wrap items-center gap-2">
             想一縷一縷改？
@@ -921,8 +943,10 @@ function FabricPart({ slot }: { slot: ClothSlot }) {
 }
 function WearTab() {
   const slot = useView((s) => s.data.slot);
+  const off = tool.use((d) => d.now.own.wear.some((w) => w.off.includes(slot)));
   return (
     <Col>
+      <OwnPieces use="wear" />
       <Section title="整身配色" persistKey={K('palette')} defaultOpen={false}>
         <div className="grid grid-cols-2 gap-2">
           {PALETTES.map((p) => (
@@ -950,6 +974,25 @@ function WearTab() {
         onValueChange={(v) => patchView({ slot: v })}
         options={CLOTH_SLOTS.map((value) => ({ value, label: L.SLOT_LABEL[value] }))}
       />
+      {off ? (
+        <Notice
+          tone="info"
+          action={
+            <Button
+              size="sm"
+              onClick={() =>
+                tool.edit((d) => {
+                  for (const w of d.now.own.wear) w.off = w.off.filter((o) => o !== slot);
+                })
+              }
+            >
+              穿回來
+            </Button>
+          }
+        >
+          穿了載入的衣服，內建的{L.SLOT_LABEL[slot]}先脫掉了。
+        </Notice>
+      ) : null}
       <Section title={`${L.SLOT_LABEL[slot]}的款式`} fixed>
         {slot === 'top' ? (
           <TopPart />
