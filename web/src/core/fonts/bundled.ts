@@ -14,6 +14,16 @@
  */
 import bulkheadUrl from './files/bulkhead/TKBulkhead.ttf?url';
 import cubic11Url from './files/cubic-11/Cubic_11.woff2?url';
+import dotsDiamondUrl from './files/dots-diamond/TKDotsDiamond.ttf?url';
+import dotsHeartUrl from './files/dots-heart/TKDotsHeart.ttf?url';
+import dotsRoundUrl from './files/dots-round/TKDotsRound.ttf?url';
+import dotsRoundBoldUrl from './files/dots-round-bold/TKDotsRoundBold.ttf?url';
+import dotsRoundThinUrl from './files/dots-round-thin/TKDotsRoundThin.ttf?url';
+import dotsStarUrl from './files/dots-star/TKDotsStar.ttf?url';
+import dotsTallUrl from './files/dots-tall/TKDotsTall.ttf?url';
+import dotsTallBoldUrl from './files/dots-tall-bold/TKDotsTallBold.ttf?url';
+import dotsWideUrl from './files/dots-wide/TKDotsWide.ttf?url';
+import dotsWideBoldUrl from './files/dots-wide-bold/TKDotsWideBold.ttf?url';
 import drybrushUrl from './files/drybrush/TKDrybrush.ttf?url';
 import fusion10Url from './files/fusion-pixel-10px/fusion-pixel-10px-proportional-tc.woff2?url';
 import fuxiePreviewUrl from './files/fuxie/preview.woff2?url';
@@ -85,6 +95,106 @@ export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
     label: SITE_FONTS.drybrush.label,
     url: drybrushUrl,
     bytes: 93_832,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-round-thin': {
+    id: 'dots-round-thin',
+    family: SITE_FONTS['dots-round-thin'].family,
+    label: SITE_FONTS['dots-round-thin'].label,
+    url: dotsRoundThinUrl,
+    bytes: 62_356,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-round': {
+    id: 'dots-round',
+    family: SITE_FONTS['dots-round'].family,
+    label: SITE_FONTS['dots-round'].label,
+    url: dotsRoundUrl,
+    bytes: 62_316,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-round-bold': {
+    id: 'dots-round-bold',
+    family: SITE_FONTS['dots-round-bold'].family,
+    label: SITE_FONTS['dots-round-bold'].label,
+    url: dotsRoundBoldUrl,
+    bytes: 94_940,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-tall': {
+    id: 'dots-tall',
+    family: SITE_FONTS['dots-tall'].family,
+    label: SITE_FONTS['dots-tall'].label,
+    url: dotsTallUrl,
+    bytes: 67_772,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-tall-bold': {
+    id: 'dots-tall-bold',
+    family: SITE_FONTS['dots-tall-bold'].family,
+    label: SITE_FONTS['dots-tall-bold'].label,
+    url: dotsTallBoldUrl,
+    bytes: 78_016,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-wide': {
+    id: 'dots-wide',
+    family: SITE_FONTS['dots-wide'].family,
+    label: SITE_FONTS['dots-wide'].label,
+    url: dotsWideUrl,
+    bytes: 67_772,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-wide-bold': {
+    id: 'dots-wide-bold',
+    family: SITE_FONTS['dots-wide-bold'].family,
+    label: SITE_FONTS['dots-wide-bold'].label,
+    url: dotsWideBoldUrl,
+    bytes: 88_504,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-diamond': {
+    id: 'dots-diamond',
+    family: SITE_FONTS['dots-diamond'].family,
+    label: SITE_FONTS['dots-diamond'].label,
+    url: dotsDiamondUrl,
+    bytes: 23_416,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-star': {
+    id: 'dots-star',
+    family: SITE_FONTS['dots-star'].family,
+    label: SITE_FONTS['dots-star'].label,
+    url: dotsStarUrl,
+    bytes: 39_820,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  'dots-heart': {
+    id: 'dots-heart',
+    family: SITE_FONTS['dots-heart'].family,
+    label: SITE_FONTS['dots-heart'].label,
+    url: dotsHeartUrl,
+    bytes: 45_308,
     heavy: true,
     license: 'MIT',
     source: 'https://github.com/tool-jx3/toolkit',
