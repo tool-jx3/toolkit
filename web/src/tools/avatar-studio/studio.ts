@@ -21,6 +21,7 @@ import {
 import { type AvatarDoc, aspectOf, dollOf, type Motion, type Scene } from './model';
 import { looksOf } from './pieces/now';
 import { matricesOf, standFor } from './posing';
+import { useReal } from './real/store';
 import { B, type Rig, rigOf, type Weights } from './rig';
 import { type AvatarStage, type Camera3, createStage } from './stage';
 import { trackNow } from './tracks';
@@ -105,12 +106,14 @@ export function createStudio(canvas: HTMLCanvasElement) {
     const n = d.now;
     const { body, outfit } = worn.order;
     const w = worn.wardrobe;
-    once('wear', [w, n.cloth, n.hue, n.loaded, n.own.wear], () =>
+    /* 寫實人體的皮膚圖讀好了要重新上色 */
+    const real = n.loaded.on && n.loaded.kind === 'real' ? useReal.getState().pictures : 0;
+    once('wear', [w, n.cloth, n.hue, n.loaded, n.own.wear, real], () =>
       stage.set('wear', wearParts(a, w)),
     );
     once(
       'head',
-      [body, n.head, n.ear, n.face, n.iris, n.hue, n.loaded, n.gear.ears.kind, d.x],
+      [body, n.head, n.ear, n.face, n.iris, n.hue, n.loaded, n.gear.ears.kind, d.x, real],
       () => face(a, rig, d.x),
     );
     once(

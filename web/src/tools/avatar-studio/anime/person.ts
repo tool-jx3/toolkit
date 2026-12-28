@@ -86,6 +86,42 @@ function weigh(c: Common): Skin {
   }
   return { bones, weights };
 }
+/** 手掌另外挑出來：手套照它做 */
+export function handsOf(geo: Geo, skin: Skin): Record<Side, Geo> {
+  const { position, normal, uv, index } = geo;
+  const count = position.length / 3;
+  const inHand = (side: Side) => {
+    const base = boneOf(`hand${side}`);
+    const first = boneOf(`thumb0${side}`);
+    return Uint8Array.from({ length: count }, (_, i) => {
+      let w = 0;
+      for (let j = 0; j < 4; j++) {
+        const b = skin.bones[i * 4 + j] as number;
+        if (b === base || (b >= first && b < first + 15)) w += skin.weights[i * 4 + j] as number;
+      }
+      return w > 0.35 ? 1 : 0;
+    });
+  };
+  const handOf = (side: Side): Geo => {
+    const yes = inHand(side);
+    const list: number[] = [];
+    for (let t = 0; t < index.length; t += 3)
+      if (yes[index[t] as number] && yes[index[t + 1] as number] && yes[index[t + 2] as number])
+        list.push(index[t] as number, index[t + 1] as number, index[t + 2] as number);
+    /* 只留手上的點：手套照它做 */
+    const used = [...new Set(list)];
+    const at = new Map(used.map((v, i) => [v, i]));
+    const pick = (a: Float32Array, w: number) =>
+      Float32Array.from(used.flatMap((v) => [...a.subarray(v * w, v * w + w)]));
+    return {
+      position: pick(position, 3),
+      normal: pick(normal, 3),
+      uv: pick(uv, 2),
+      index: Uint32Array.from(list, (v) => at.get(v) as number),
+    };
+  };
+  return { L: handOf('L'), R: handOf('R') };
+}
 /** 別的地方直接讀的身材數字（配件、口袋、領子的大小）換成差不多的 */
 export function figureFrom(m: Molded['mold'], hand: number): Figure {
   const { trunk, arm, metrics } = m;
@@ -133,40 +169,10 @@ export function animeBody(sizes: Sizes): AnimeBody | null {
   const part = c.parts.find((p) => p.name === 'body') as Common['parts'][number];
   const index = c.triangles.slice(part.from * 3, part.to * 3);
   const geo: Geo = { position, normal, uv: c.uv, index, tangent, shade };
-  const inHand = (side: Side) => {
-    const base = boneOf(`hand${side}`);
-    const first = boneOf(`thumb0${side}`);
-    return Uint8Array.from({ length: c.count }, (_, i) => {
-      let w = 0;
-      for (let j = 0; j < 4; j++) {
-        const b = skin.bones[i * 4 + j] as number;
-        if (b === base || (b >= first && b < first + 15)) w += skin.weights[i * 4 + j] as number;
-      }
-      return w > 0.35 ? 1 : 0;
-    });
-  };
-  const handOf = (side: Side): Geo => {
-    const yes = inHand(side);
-    const list: number[] = [];
-    for (let t = 0; t < index.length; t += 3)
-      if (yes[index[t] as number] && yes[index[t + 1] as number] && yes[index[t + 2] as number])
-        list.push(index[t] as number, index[t + 1] as number, index[t + 2] as number);
-    /* 只留手上的點：手套照它做 */
-    const used = [...new Set(list)];
-    const at = new Map(used.map((v, i) => [v, i]));
-    const pick = (a: Float32Array, w: number) =>
-      Float32Array.from(used.flatMap((v) => [...a.subarray(v * w, v * w + w)]));
-    return {
-      position: pick(position, 3),
-      normal: pick(normal, 3),
-      uv: pick(c.uv, 2),
-      index: Uint32Array.from(list, (v) => at.get(v) as number),
-    };
-  };
   const out: AnimeBody = {
     figure,
     body: { geo, skin },
-    hands: { L: handOf('L'), R: handOf('R') },
+    hands: handsOf(geo, skin),
     face: faceOfPerson(c, person, { position, normal, tangent, shade, skin, unit, id }),
   };
   if (made.size > 2) made.clear();

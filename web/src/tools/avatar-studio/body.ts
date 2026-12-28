@@ -22,6 +22,7 @@ import {
   union,
 } from '@/core/sdf';
 import {
+  crestShape,
   type Girth,
   girthShape,
   hoopAt,
@@ -113,8 +114,10 @@ export function bustShape(r: Rig, f: Figure, by = 0): Shape | null {
 export function yokeShape(r: Rig, f: Figure, by = 0): Shape {
   const y = r.m.rest.neck.y;
   const [a] = armRadii(f);
-  return union(
-    SIDES.map((s) => {
+  const crest = f.mold?.crest && crestShape(f.mold.crest, by + 0.35);
+  return union([
+    ...(crest ? [crest] : []),
+    ...SIDES.map((s) => {
       const p = r.place[`arm${s}`].p;
       return stick(
         [signOf(s) * 3.6, y - 2.6, p.z - 1],
@@ -123,7 +126,7 @@ export function yokeShape(r: Rig, f: Figure, by = 0): Shape {
         a * (f.mold ? 0.72 : 0.98) + by,
       );
     }),
-  );
+  ]);
 }
 export const neckShape = (r: Rig, f: Figure, by = 0): Shape => {
   if (f.mold) return girthShape(f.mold.neck, by);

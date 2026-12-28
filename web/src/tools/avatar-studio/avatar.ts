@@ -31,6 +31,7 @@ import type { Lock, LockEdit, V3 } from './hair';
 import { EARS, type EarKind, type HeadShape, plainHead } from './head';
 import type { HairOrder } from './pieces/hair';
 import { PIN_AT, type Pin, type WearOrder } from './pieces/wear';
+import { plainReal, type RealSizes, realOf } from './real/sizes';
 import {
   AHOGES,
   BACKS_HAIR,
@@ -124,9 +125,19 @@ export interface Hues {
   suit: string;
   metal: string;
 }
-/** 用載入的動漫人體當身體（模型檔在使用者的瀏覽器裡，這裡只記尺寸） */
+/** 寫實人體的眉毛、睫毛（素材包裡的編號） */
+export const REAL_BROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `brow${i}`);
+export const REAL_LASHES = ['none', 'lash1', 'lash2'] as const;
+export interface RealBody {
+  sizes: RealSizes;
+  brow: string;
+  lash: string;
+}
+/** 不用內建的身體：動漫人體（模型檔在使用者的瀏覽器裡，這裡只記尺寸）或寫實人體 */
 export interface LoadedBody {
   on: boolean;
+  kind: 'anime' | 'real';
+  real: RealBody;
   sizes: Sizes;
   /** 皮膚、眼睛用模型原本的顏色 */
   ownSkin: boolean;
@@ -134,6 +145,8 @@ export interface LoadedBody {
 }
 export const plainLoaded = (): LoadedBody => ({
   on: false,
+  kind: 'anime',
+  real: { sizes: plainReal(), brow: 'brow1', lash: 'lash1' },
   sizes: plainSizes(),
   ownSkin: true,
   ownEyes: false,
@@ -475,6 +488,7 @@ export function avatarOf(raw: unknown): Avatar {
   ].map(asRecord) as [Rec, Rec, Rec, Rec, Rec, Rec];
   const [top, bottom, outer] = [out.top, out.bottom, out.outer].map(asRecord) as [Rec, Rec, Rec];
   const own = asRecord(d.loaded);
+  const real = asRecord(own.real);
   const files = asRecord(d.own);
   const o = f.outfit;
   const pct = (v: unknown, base: number, a = 0, b = 100) => asNumber(v, base, a, b);
@@ -482,6 +496,12 @@ export function avatarOf(raw: unknown): Avatar {
     name: asText(d.name, '', 24),
     loaded: {
       on: asBool(own.on, false),
+      kind: own.kind === 'real' ? 'real' : 'anime',
+      real: {
+        sizes: realOf(real.sizes),
+        brow: asOneOf(real.brow, ['none', ...REAL_BROWS], 'brow1'),
+        lash: asOneOf(real.lash, REAL_LASHES, 'lash1'),
+      },
       sizes: sizesOf(own.sizes),
       ownSkin: asBool(own.ownSkin, true),
       ownEyes: asBool(own.ownEyes, false),

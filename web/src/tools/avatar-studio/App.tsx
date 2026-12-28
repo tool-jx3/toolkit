@@ -57,12 +57,13 @@ import {
 import { mixHex, tint } from './color';
 import { BROW_KINDS, type Expression, EYE_SHAPES, LASHES, MARKS, MOUTHS, NOSES } from './face';
 import { EARS, HEAD_KEYS } from './head';
-import { BodySizes, BodySource, FACE_SIZES, SizeSlides, useLoadedBody } from './LoadBody';
+import { BodySizes, BodySource, FACE_SIZES, SizeSlides, useBodyKind } from './LoadBody';
 import { OwnPieces } from './LoadPieces';
 import { type AvatarDoc, MAX_KEPT, poseFrom, stanceOf, tool } from './model';
 import { faceOf, MOODS } from './moods';
 import { Output } from './Output';
 import { aim, HOME, Preview } from './Preview';
+import { RealBodyPart, RealFacePart } from './RealBody';
 import { getStudio, patchView, type TabId, useView, viewNow } from './session';
 import { AHOGES, BACKS_HAIR, BEARDS, FRONTS, type HairStyle, SIDES_HAIR, TAILS } from './strands';
 import * as L from './strings';
@@ -270,12 +271,14 @@ function BodyTab() {
   const body = tool.use((d) => d.now.body);
   const skin = tool.use((d) => d.now.hue.skin);
   const same = BUILDS.find((b) => JSON.stringify(b.body) === JSON.stringify(body));
-  const own = useLoadedBody();
+  const kind = useBodyKind();
+  const own = kind !== 'plain';
   const ownSkin = tool.use((d) => d.now.loaded.ownSkin);
   return (
     <Col>
       <BodySource />
-      {own ? <BodySizes /> : null}
+      {kind === 'anime' ? <BodySizes /> : null}
+      {kind === 'real' ? <RealBodyPart /> : null}
       {own ? null : (
         <Section title="體型" persistKey={K('build')}>
           <Chips
@@ -312,7 +315,7 @@ function BodyTab() {
       <Section title="皮膚" persistKey={K('skin')}>
         {own ? (
           <F.Switch
-            label="用模型原本的膚色"
+            label={kind === 'real' ? '膚色跟著長相' : '用模型原本的膚色'}
             get={(d) => d.now.loaded.ownSkin}
             set={(d, v) => {
               d.now.loaded.ownSkin = v;
@@ -415,7 +418,8 @@ function FaceTab() {
   const eye = tool.use((d) => d.now.hue.eyeTop);
   const eyeKind = tool.use((d) => d.now.face.eye);
   const iris = tool.use((d) => d.now.iris);
-  const own = useLoadedBody();
+  const kind = useBodyKind();
+  const own = kind !== 'plain';
   const ownEyes = tool.use((d) => d.now.loaded.ownEyes);
   return (
     <Col>
@@ -448,11 +452,13 @@ function FaceTab() {
           </Section>
         ))}
       </Section>
-      {own ? (
+      {kind === 'real' ? <RealFacePart /> : null}
+      {kind === 'anime' ? (
         <Section title="臉型與五官" persistKey={K('own-face')}>
           <SizeSlides keys={FACE_SIZES} unit="公釐" step={0.5} />
         </Section>
-      ) : (
+      ) : null}
+      {own ? null : (
         <Section title="眼睛" persistKey={K('eye')}>
           <ImageChoice
             label="眼型"
@@ -470,8 +476,8 @@ function FaceTab() {
       <Section title={own ? '眼睛的顏色' : '瞳孔與眼睛的顏色'} persistKey={K('iris')}>
         {own ? (
           <F.Switch
-            label="用模型原本的顏色"
-            hint="眼睛、睫毛、眉毛一起。"
+            label={kind === 'real' ? '自然的深棕色眼睛' : '用模型原本的顏色'}
+            hint={kind === 'real' ? undefined : '眼睛、睫毛、眉毛一起。'}
             get={(d) => d.now.loaded.ownEyes}
             set={(d, v) => {
               d.now.loaded.ownEyes = v;
@@ -506,7 +512,7 @@ function FaceTab() {
             <F.Color label="下面的顏色" {...hue('eyeLow')} />
           </>
         )}
-        {own && !ownEyes ? (
+        {own && (kind === 'real' || !ownEyes) ? (
           <>
             <F.Color label={L.HUE_LABEL.lash as string} {...hue('lash')} />
             <F.Color label={L.HUE_LABEL.brow as string} {...hue('brow')} />

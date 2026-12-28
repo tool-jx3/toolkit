@@ -10,6 +10,7 @@ import { HairTools } from './HairTools';
 import { aspectOf, tool } from './model';
 import { rawOf } from './pieces/now';
 import { findPieces, openPiece, useShelf } from './pieces/shelf';
+import { openReal, realBytes, useReal } from './real/store';
 import { getStudio, lease, type Mode, patchView, setStudio, useView, viewNow } from './session';
 import type { Camera3 } from './stage';
 import { S, SHOT_LABEL } from './strings';
@@ -170,13 +171,23 @@ export function Preview() {
     void findSaved();
   }, []);
   useEffect(() => {
-    if (loaded.on && state === 'saved') void openSaved();
-  }, [loaded.on, state]);
+    if (loaded.on && loaded.kind === 'anime' && state === 'saved') void openSaved();
+  }, [loaded.on, loaded.kind, state]);
+  /* 寫實人體：用到了才下載 */
+  const wantReal = loaded.on && loaded.kind === 'real';
+  const realState = useReal((s) => s.state);
+  const pictures = useReal((s) => s.pictures);
+  useEffect(() => {
+    if (wantReal && realState === 'none') void openReal();
+    if (wantReal && realState === 'ready')
+      dresser.current?.real(realBytes()).catch(() => undefined);
+  }, [wantReal, realState]);
   useEffect(() => {
     if (state === 'ready' || state === 'none')
       dresser.current?.model(modelBytes()).catch(modelFailed);
   }, [state]);
-  const anime = loaded.on && state === 'ready' ? loaded.sizes : null;
+  const anime = loaded.on && loaded.kind === 'anime' && state === 'ready' ? loaded.sizes : null;
+  const real = wantReal && realState === 'ready' ? loaded.real : null;
   /* 載入的髮型與服裝：用到了才打開；打開好以前先照內建的 */
   const { hair: ownHair, wear: ownWear } = d.now.own;
   const files = useShelf((s) => s.state);
@@ -217,16 +228,19 @@ export function Preview() {
   }, [outfit, ownWear, ready]);
   useEffect(() => {
     patchView({ busy: true });
-    const t = window.setTimeout(() => dresser.current?.want({ body, anime, ...dressing }), 30);
+    const t = window.setTimeout(
+      () => dresser.current?.want({ body, anime, real, ...dressing }),
+      30,
+    );
     return () => window.clearTimeout(t);
-  }, [body, anime, dressing]);
+  }, [body, anime, real, dressing]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 載入的髮型打開了也要重畫
   useEffect(() => {
     const s = getStudio();
     if (!s) return;
     s.show(d);
     touch.current?.mark();
-  }, [d, hairReady]);
+  }, [d, hairReady, pictures]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 換工具、換選到的頭髮時重畫圓點
   useEffect(() => touch.current?.mark(), [view.mode, view.tool, view.lock]);
   /* 換比例、換透視：照原本的取景重來 */

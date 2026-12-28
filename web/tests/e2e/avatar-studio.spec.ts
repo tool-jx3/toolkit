@@ -1,6 +1,8 @@
 /** 立體捏角色：現成角色、隨機、留下來、換零件、弄頭髮、拖姿勢、表情、匯出、送姿勢、視覺回歸 */
+import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
+import { RealTable } from '../../src/tools/avatar-studio/real/table';
 import { bytesOf, download, nextStep, openTool, visualTests } from './docToolHelpers';
 
 const ID = 'avatar-studio';
@@ -521,6 +523,83 @@ test('載入髮型檔與服裝檔：讀得到出處、戴上穿上、重新整�
   await expect(button(page, '穿上')).toHaveCount(0);
   await tab(page, '頭髮');
   await expect(button(page, '戴著')).toHaveCount(0);
+  await ready(page);
+  expect(errors).toEqual([]);
+});
+
+test('寫實人體：現成的樣子、滑桿、隨機的臉、從照片對臉型、存成 VRM', async ({ page }) => {
+  /* 不下載認臉的模型：直接給標準的人的特徵點 */
+  const data = 'src/tools/avatar-studio/real/data';
+  const { points } = new RealTable(new Uint8Array(readFileSync(`${data}/body.bin`)));
+  const spots = JSON.parse(readFileSync(`${data}/landmarks.json`, 'utf8')) as number[][];
+  const face = spots.map(([a = 0, b = 0, c = 0, wa = 0, wb = 0]) => {
+    const [x, y, z] = [0, 1, 2].map(
+      (k) =>
+        (points[a * 3 + k] as number) * wa +
+        (points[b * 3 + k] as number) * wb +
+        (points[c * 3 + k] as number) * (1 - wa - wb),
+    ) as [number, number, number];
+    return { x: 0.5 + x * 2, y: 3.5 - y * 2, z: -z * 2 };
+  });
+  await page.addInitScript((f) => {
+    (window as unknown as { __avatarFaces: unknown }).__avatarFaces = [f];
+  }, face);
+  const errors = await open(page);
+  await tab(page, '身體');
+  await radio(page, '寫實人體');
+  const height = page.getByRole('slider', { name: '身高' });
+  await expect(height).toHaveAttribute('aria-valuemax', '210');
+  await ready(page);
+  await button(page, '壯漢').click();
+  await expect(height).toHaveAttribute('aria-valuenow', '186');
+  await expect(page.getByRole('slider', { name: '胸部大小' })).toHaveCount(0);
+  await ready(page);
+
+  await tab(page, '臉');
+  await button(page, '隨機一張臉').click();
+  await page.getByRole('textbox', { name: '找滑桿' }).fill('鼻子寬');
+  const nose = page.getByRole('slider', { name: '鼻子寬窄' });
+  await expect(nose).toBeVisible();
+  await button(page, '臉回到原本的樣子').click();
+  await expect(nose).toHaveAttribute('aria-valuenow', '0');
+  await page.getByRole('radio', { name: '濃密' }).click();
+  await ready(page);
+
+  await button(page, '從照片對臉型').click();
+  const dialog = page.getByRole('dialog', { name: '從照片對臉型' });
+  await expect(dialog.getByRole('button', { name: '用這張臉' })).toBeDisabled();
+  await dialog.locator('input[type=file]').setInputFiles({
+    name: '臉.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAT0lEQVR42u3PQQkAAAgEsItvFCMZxwi+hcEKLNP1WgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQELgskLYHhMbXTsgAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await expect(dialog.getByRole('img', { name: '對出來的臉' })).toHaveAttribute(
+    'data-drawn',
+    'true',
+    { timeout: 20_000 },
+  );
+  await dialog.getByRole('button', { name: '用這張臉' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(nose).not.toHaveAttribute('aria-valuenow', '0');
+  await ready(page);
+
+  await output(page, '3D 檔');
+  const { bytes } = await save(page, '匯出 VRM');
+  const j = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+  /* CC0 的資料，不用附出處 */
+  expect(j.extensions.VRMC_vrm.meta.copyrightInformation ?? '').not.toContain('anime-body');
+  expect(j.extensions.VRMC_vrm.expressions.preset.happy.morphTargetBinds.length).toBeGreaterThan(0);
+
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await ready(page);
+  await tab(page, '身體');
+  await expect(page.getByRole('slider', { name: '身高' })).toHaveAttribute('aria-valuenow', '186');
+  await radio(page, '內建');
+  await expect(page.getByText('比例', { exact: true })).toBeVisible();
   await ready(page);
   expect(errors).toEqual([]);
 });

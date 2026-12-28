@@ -35,7 +35,7 @@ interface Placed {
 }
 
 /** 面的方向：周圍的三角形照面積平均 */
-function facing(p: ArrayLike<number>, tri: ArrayLike<number>, count: number): Float32Array {
+export function facing(p: ArrayLike<number>, tri: ArrayLike<number>, count: number): Float32Array {
   const out = new Float32Array(count * 3);
   for (let t = 0; t < tri.length; t += 3) {
     const [a, b, c] = [tri[t], tri[t + 1], tri[t + 2]] as [number, number, number];

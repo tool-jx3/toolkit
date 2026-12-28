@@ -14,12 +14,12 @@ import { lookNow } from './anime/skin';
 import { ANIME_BODY } from './anime/terms';
 import type { Avatar } from './avatar';
 import type { Order } from './client';
-import { lineOf, rgb, shadeOf } from './color';
+import { lineOf, rgb } from './color';
 import type { Wardrobe } from './dress';
 import { type Expression, eyePlace, NEUTRAL } from './face';
 import { GltfWriter, type Json } from './gltf';
 import { headFor } from './head';
-import { gearParts, hairParts, headParts, seatOf, wearParts } from './look';
+import { gearParts, hairParts, headParts, isReal, seatOf, wearParts } from './look';
 import { type Scene, stanceOf } from './model';
 import { MOODS } from './moods';
 import { matricesOf, standFor } from './posing';
@@ -35,7 +35,7 @@ import {
   tailSpring,
 } from './springs';
 import type { Part } from './stage';
-import type { Paint } from './toon';
+import { darkOf, type Paint } from './toon';
 
 const CM = 0.01;
 const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -56,7 +56,8 @@ interface Baked {
 /** 載入的人體的五官共用同一組點：各自只留用得到的 */
 const slim = new WeakMap<Part, Part>();
 function lean(part: Part): Part {
-  if (!part.paint.anime || part.paint.anime.part === 'body') return part;
+  const { anime, soft } = part.paint;
+  if (!soft && (!anime || anime.part === 'body')) return part;
   const hit = slim.get(part);
   if (hit) return hit;
   const { geo, skin } = part;
@@ -78,7 +79,7 @@ function lean(part: Part): Part {
   const position = pick(geo.position, 3);
   const normal = pick(geo.normal, 3);
   /* 臉的面轉向算影子的方向，影子才不會東一塊西一塊 */
-  if (shade && part.paint.anime.part !== 'eye')
+  if (shade && anime && anime.part !== 'eye')
     keep.forEach((i, at) => {
       const w = shade[i * 4 + 3] as number;
       for (let k = 0; k < 3; k++) {
@@ -215,12 +216,12 @@ class Materials {
     const s = this.toon as Scene;
     const dark = print
       ? print.shade.map((v, i) => v * (print.base[i] as number) ** (1 / 2.4))
-      : shadeOf(p.color, p.stuff);
+      : darkOf(p);
     const line = (p.line ?? 1) * (s.lineWidth / 100);
     const drawn = s.lines && line > 0 && !p.flat && !clear;
     const more = s.shade * 0.0028;
     const edge = (print?.border ?? 0.5) + more;
-    const soft = (0.012 + s.soft * 0.0016) * (print ? print.blur / 0.036 : 1);
+    const soft = p.soft ? 0.28 : (0.012 + s.soft * 0.0016) * (print ? print.blur / 0.036 : 1);
     return {
       specVersion: '1.0',
       transparentWithZWrite: false,
@@ -867,10 +868,12 @@ export async function makeVrm(
   );
   const look = { inputMaxValue: 60, outputScale: 1 };
   const sources = info.sources ?? [];
-  const credits = creditsOf(!!own, sources);
+  /* 寫實人體是 CC0，不用寫出處 */
+  const anime = !!own && !isReal(a);
+  const credits = creditsOf(anime, sources);
   /* 裡面有別人做的東西 */
   const borrowed = credits.length > 0;
-  const terms = own ? ANIME_BODY.terms : sources.find((s) => s.url)?.url;
+  const terms = anime ? ANIME_BODY.terms : sources.find((s) => s.url)?.url;
 
   const extensions: Json = {
     VRMC_vrm: {
@@ -880,7 +883,7 @@ export async function makeVrm(
         version: '1.0',
         authors: [
           info.author || '（沒有填寫）',
-          ...(own ? [ANIME_BODY.name] : []),
+          ...(anime ? [ANIME_BODY.name] : []),
           ...sources.flatMap((s) => (s.authors.length ? s.authors : [s.name])),
         ],
         licenseUrl: 'https://vrm.dev/licenses/1.0/',

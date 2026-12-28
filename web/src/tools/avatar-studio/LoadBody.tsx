@@ -18,15 +18,21 @@ import { dropFile, takeFile, useModel } from './anime/file';
 import { plainSizes, SIZE_LIMITS, type SizeKey } from './anime/sizes';
 import { ANIME_BODY } from './anime/terms';
 import { tool } from './model';
+import { RealState } from './RealBody';
+import { useReal } from './real/store';
 import { SIZE_LABEL } from './strings';
 
 const F = createDocFields(tool);
 const K = (k: string) => `avatar-studio:${k}`;
 /** 現在畫面上是不是載入的人體 */
-export function useLoadedBody(): boolean {
-  const on = tool.use((d) => d.now.loaded.on);
-  return useModel((s) => s.state === 'ready') && on;
+export type BodyKind = 'plain' | 'anime' | 'real';
+export function useBodyKind(): BodyKind {
+  const want = tool.use((d): BodyKind => (d.now.loaded.on ? d.now.loaded.kind : 'plain'));
+  const anime = useModel((s) => s.state === 'ready');
+  const real = useReal((s) => s.state === 'ready');
+  return (want === 'anime' && anime) || (want === 'real' && real) ? want : 'plain';
 }
+export const useLoadedBody = (): boolean => useBodyKind() === 'anime';
 
 export function CreditBox() {
   const toast = useToast();
@@ -99,6 +105,7 @@ function Steps() {
             if (f && (await takeFile(f)))
               tool.edit((d) => {
                 d.now.loaded.on = true;
+                d.now.loaded.kind = 'anime';
               });
           }}
         />
@@ -168,25 +175,29 @@ export function SizeSlides({
 
 /** 身體分頁最上面：用內建的還是載入的 */
 export function BodySource() {
-  const on = tool.use((d) => d.now.loaded.on);
+  const want = tool.use((d): BodyKind => (d.now.loaded.on ? d.now.loaded.kind : 'plain'));
+  const on = want === 'anime';
   const { state, note } = useModel();
   const confirm = useConfirm();
   return (
     <Section title="用哪個身體" persistKey={K('body-source')}>
-      <Segmented<'plain' | 'anime'>
+      <Segmented<BodyKind>
         aria-label="用哪個身體"
         fullWidth
-        value={on ? 'anime' : 'plain'}
+        value={want}
         onValueChange={(v) =>
           tool.edit((d) => {
-            d.now.loaded.on = v === 'anime';
+            d.now.loaded.on = v !== 'plain';
+            if (v !== 'plain') d.now.loaded.kind = v;
           })
         }
         options={[
           { value: 'plain', label: '內建' },
           { value: 'anime', label: '動漫人體' },
+          { value: 'real', label: '寫實人體' },
         ]}
       />
+      {want === 'real' ? <RealState /> : null}
       {on && state !== 'ready' ? <Steps /> : null}
       {on && state === 'ready' ? (
         <>
