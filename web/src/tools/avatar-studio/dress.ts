@@ -6,7 +6,17 @@ import type { Sizes } from './anime/sizes';
 import { type BodyMesh, type Figure, makeBody } from './body';
 import { type Cloth, type Covers, type Garment, Tailor } from './cloth';
 import type { Geo } from './mesh';
-import { binder, type Rig, rigOf, type Skin, skinOf } from './rig';
+import { rawOf } from './pieces/now';
+import {
+  coverTree,
+  type Flesh,
+  fleshOf,
+  hidden,
+  type WearOrder,
+  type WornPiece,
+  wearPiece,
+} from './pieces/wear';
+import { B, binder, type Rig, rigOf, type Skin, skinOf } from './rig';
 import {
   bootTop,
   makeBottom,
@@ -46,6 +56,8 @@ export interface Order {
   body: Figure;
   outfit: Outfit;
   anime?: Sizes | null;
+  /** 載入的服裝檔 */
+  own?: readonly WearOrder[];
 }
 export interface Wardrobe {
   /** 實際做出來的身材（載入的人體會換成量到的） */
@@ -53,6 +65,10 @@ export interface Wardrobe {
   face?: AnimeFace;
   skin: SkinPiece[];
   clothes: Dressed[];
+  /** 載入的衣服 */
+  own: WornPiece[];
+  /** 載入的鞋子鞋底有多厚（公分）：要站高一點才不會踩進地裡 */
+  sole: number;
 }
 
 /** 三個點都蓋住的三角形拿掉 */
@@ -61,12 +77,19 @@ interface Left {
   skin: Skin;
   sway?: Float32Array;
 }
-function cull(geo: Geo, skin: Skin, covers: readonly Covers[], sway?: Float32Array): Left {
-  if (!covers.length) return { geo, skin, sway };
+function cull(
+  geo: Geo,
+  skin: Skin,
+  covers: readonly Covers[],
+  sway?: Float32Array,
+  under?: Uint8Array | null,
+): Left {
+  if (!covers.length && !under) return { geo, skin, sway };
   const n = geo.position.length / 3;
-  const hide = new Uint8Array(n);
+  const hide = under ? under.slice() : new Uint8Array(n);
   const p = geo.position;
   for (let i = 0; i < n; i++) {
+    if (hide[i]) continue;
     const [x, y, z] = [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]] as [number, number, number];
     for (const c of covers)
       if (c(x, y, z)) {
@@ -161,6 +184,15 @@ const loadedBody = ({ figure, body, hands }: AnimeBody) => ({
   mesh: { hands },
   pieces: [{ id: 'body', ...body }] as SkinPiece[],
 });
+/** 載入的衣服照著推開的身體：皮膚與貼身的東西 */
+const fleshes = new WeakMap<readonly SkinPiece[], { key: string; flesh: Flesh }>();
+function fleshFor(pieces: readonly SkinPiece[], tight: readonly Cloth[], key: string): Flesh {
+  const hit = fleshes.get(pieces);
+  if (hit?.key === key) return hit.flesh;
+  const flesh = fleshOf([...pieces, ...tight]);
+  fleshes.set(pieces, { key, flesh });
+  return flesh;
+}
 export function dressUp(order: Order, coarse = false): Wardrobe {
   const o = order.outfit;
   const own = order.anime ? animeBody(order.anime) : null;
@@ -233,9 +265,33 @@ export function dressUp(order: Order, coarse = false): Wardrobe {
       );
   }
 
+  /* 載入的衣服穿在最外面 */
+  const tight = list.filter((v) => ['suit', 'socks', 'gloves'].includes(v.slot));
+  const loaded = (order.own ?? []).flatMap((w, i) => {
+    const raw = rawOf(w.file);
+    if (!raw) return [];
+    const flesh = fleshFor(
+      pieces,
+      tight.flatMap((v) => v.garment.parts),
+      `${o.socks},${o.gloves}`,
+    );
+    return wearPiece(raw, rig, w, flesh, i).map((piece) => ({
+      piece,
+      raw: raw.parts.find((p) => p.id === piece.part) as (typeof raw.parts)[number],
+    }));
+  });
+  const tree = loaded.length ? coverTree(loaded) : null;
+  const under = (g: Geo) => tree && hidden(g, tree);
+  const foot = new Set([B.footL, B.footR, B.toeL, B.toeR]);
+  let sole = 0;
+  for (const { piece } of loaded)
+    for (let i = 0; i < piece.sway.length; i++)
+      if (foot.has(piece.skin.bones[i * 4] as number))
+        sole = Math.max(sole, -(piece.geo.position[i * 3 + 1] as number));
+
   const all = list.flatMap((v) => v.garment.covers);
   const skin = pieces.flatMap((p) => {
-    const c = cull(p.geo, p.skin, all);
+    const c = cull(p.geo, p.skin, all, undefined, under(p.geo));
     return c.geo.index.length ? [{ id: p.id, geo: c.geo, skin: c.skin }] : [];
   });
   const clothes = list.map(({ slot, garment }, i): Dressed => {
@@ -247,12 +303,19 @@ export function dressUp(order: Order, coarse = false): Wardrobe {
     return {
       slot,
       parts: garment.parts.flatMap((p) => {
-        const c = cull(p.geo, p.skin, above, p.sway);
+        const c = cull(p.geo, p.skin, above, p.sway, under(p.geo));
         return c.geo.index.length
           ? [{ ...p, geo: c.geo, skin: c.skin, ...(c.sway ? { sway: c.sway } : {}) }]
           : [];
       }),
     };
   });
-  return { body: fig, ...(own ? { face: own.face } : {}), skin, clothes };
+  return {
+    body: fig,
+    ...(own ? { face: own.face } : {}),
+    skin,
+    clothes,
+    own: loaded.map((v) => v.piece),
+    sole: Math.min(12, sole),
+  };
 }

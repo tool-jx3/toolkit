@@ -163,7 +163,7 @@ export function createStage(canvas: HTMLCanvasElement) {
     mesh.bindMode = 'detached';
     mesh.bind(skeleton, new Matrix4());
     mesh.frustumCulled = false;
-    mesh.castShadow = p.paint.cast ?? (!p.paint.flat && (p.paint.alpha ?? 1) === 1);
+    mesh.castShadow = p.paint.cast ?? (!p.paint.flat && (p.paint.alpha ?? 1) === 1 && !p.paint.see);
     mesh.receiveShadow = true;
     mesh.renderOrder = p.paint.order ?? 0;
     mesh.name = p.id;

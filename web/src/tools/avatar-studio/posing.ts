@@ -50,6 +50,8 @@ export function standFor(
   breath = 0,
   /** 播動作的時候才留著走到哪裡、轉到哪一邊 */
   free = false,
+  /** 載入的鞋子鞋底多厚 */
+  sole = 0,
 ): Standing {
   const b = breathe(s, breath);
   return standing({
@@ -57,7 +59,7 @@ export function standFor(
     ...(free ? {} : { x: 0, z: 0, turn: 0 }),
     body: dollBody(body),
     joints: tiptoe(b.joints, heelOf(shoe)),
-    lift: b.lift + standOf(shoe) * rigOf(body).m.scale,
+    lift: b.lift + (standOf(shoe) + sole) * rigOf(body).m.scale,
   });
 }
 export const matricesOf = (st: Standing, s: Stance, body: Figure): Matrix4[] =>

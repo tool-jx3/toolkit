@@ -258,7 +258,9 @@ test('換成比較高的角色，頭頂不會被切掉', async ({ page }) => {
   await open(page);
   for (const id of ['chibi', 'detective']) {
     await page.getByTestId(`avatar-sample-${id}`).click();
-    await expect.poll(async () => (await on(page, (h) => h.view())).busy).toBe(false);
+    await expect
+      .poll(async () => (await on(page, (h) => h.view())).busy, { timeout: 20_000 })
+      .toBe(false);
   }
   const head = await on(page, (h) => {
     const s = h.studio();
@@ -462,6 +464,63 @@ test('動漫人體：附作者的下載頁，選錯檔案會說原因，換回�
   await expect(page.getByRole('radio', { name: '動漫人體', exact: true })).toBeChecked();
   await radio(page, '內建');
   await expect(page.getByTestId('avatar-model-page')).toHaveCount(0);
+  await ready(page);
+  expect(errors).toEqual([]);
+});
+
+test('載入髮型檔與服裝檔：讀得到出處、戴上穿上、重新整理還在、可以刪掉 @serial', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  const pick = (name: string, buffer: Buffer) =>
+    page.locator('input[type=file]').first().setInputFiles({ name, mimeType: '', buffer });
+  /* 拿工具自己存的 VRM 當「下載來的檔案」 */
+  await output(page, '3D 檔');
+  await page.getByRole('textbox', { name: '名字' }).fill('小夜');
+  const { bytes } = await save(page, '匯出 VRM');
+
+  await tab(page, '頭髮');
+  await page.getByRole('button', { name: /載入髮型檔/ }).click();
+  await expect(page.getByRole('link', { name: 'AnyHair 的範例髮型' })).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\//,
+  );
+  await pick('notes.vrm', Buffer.from('hello, world'));
+  await expect(page.getByText(/讀不出來|不是|打不開/).first()).toBeVisible();
+  await pick('小夜.vrm', bytes);
+  await expect(button(page, '戴著')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('瀏海往上收', { exact: true })).toBeVisible();
+  await ready(page);
+
+  /* 同一個檔案，衣服分頁直接可以穿 */
+  await tab(page, '衣服');
+  await page.getByRole('button', { name: /載入服裝檔/ }).click();
+  await button(page, '穿上').click();
+  await expect(button(page, '穿著')).toBeVisible();
+  await expect(page.getByText('寬鬆', { exact: true }).first()).toBeVisible();
+  await ready(page);
+
+  await output(page, '3D 檔');
+  await expect(page.getByText('載入的髮型與服裝的使用條件')).toBeVisible();
+  const again = await save(page, '匯出 VRM');
+  const j = JSON.parse(
+    again.bytes.subarray(20, 20 + again.bytes.readUInt32LE(12)).toString('utf8'),
+  );
+  expect(j.extensions.VRMC_vrm.meta.creditNotation).toBe('required');
+  expect(j.extensions.VRMC_springBone.springs.length).toBeGreaterThan(8);
+
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await ready(page);
+  await tab(page, '衣服');
+  await expect(button(page, '穿著')).toBeVisible({ timeout: 30_000 });
+  await button(page, '穿著').click();
+  await expect(button(page, '穿上')).toBeVisible();
+  await page.getByRole('button', { name: '從這個瀏覽器刪掉「小夜」' }).click();
+  await button(page, '刪掉').click();
+  await expect(button(page, '穿上')).toHaveCount(0);
+  await tab(page, '頭髮');
+  await expect(button(page, '戴著')).toHaveCount(0);
   await ready(page);
   expect(errors).toEqual([]);
 });

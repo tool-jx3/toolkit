@@ -1228,6 +1228,9 @@ export function roll(seed: number, a: Avatar, part: RollPart): Avatar {
   const pick = <T>(l: readonly T[]): T => l[Math.floor(r() * l.length)] as T;
   const range = (lo: number, hi: number) => Math.round(lo + (hi - lo) * r());
   const out = structuredClone(a);
+  /* 換一個髮型、一身衣服：載入的先拿下來，不然看不到換了什麼 */
+  if (part === 'all' || part === 'hair') out.own.hair = null;
+  if (part === 'all' || part === 'wear') out.own.wear = [];
   if (part === 'all') {
     const b = pick(
       BUILDS.filter((v) => !['strong', 'chibi', 'kid', 'soft'].includes(v.id) || r() < 0.4),

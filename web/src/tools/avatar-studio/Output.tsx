@@ -26,6 +26,7 @@ import {
   spinAround,
 } from './exporting';
 import { CreditBox, useLoadedBody } from './LoadBody';
+import { TermsLine, useWornPieces } from './LoadPieces';
 import {
   ASPECTS,
   CAMERA_MOTIONS,
@@ -258,6 +259,7 @@ function ModelOut() {
   const d = tool.use((v) => v);
   const busy = useView((s) => s.data.busy);
   const own = useLoadedBody();
+  const borrowed = useWornPieces().length > 0;
   const [set, setSet] = useState(start('vrm'));
   return (
     <>
@@ -335,7 +337,7 @@ function ModelOut() {
           ))}
         </div>
       </Section>
-      {own ? null : (
+      {own || borrowed ? null : (
         <Notice tone="info">
           用這個工具做的角色是你的，要改、要放進直播或遊戲都可以。VRM 檔裡寫的也是這樣。
         </Notice>
@@ -346,6 +348,7 @@ function ModelOut() {
 export function Output() {
   const kind = useView((s) => s.data.output);
   const own = useLoadedBody();
+  const pieces = useWornPieces();
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Segmented<OutputKind>
@@ -372,6 +375,22 @@ export function Output() {
               : '圖片和影片可以公開，要附上出處。'}
           </p>
           <CreditBox />
+        </Section>
+      ) : null}
+      {pieces.length ? (
+        <Section title="載入的髮型與服裝的使用條件" fixed>
+          <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-sm text-fg">
+            {pieces.map((p) => (
+              <li key={p.id}>
+                {p.name}：<TermsLine piece={p} />
+              </li>
+            ))}
+          </ul>
+          {kind === 'model' ? (
+            <p className="m-0 text-sm text-fg">
+              這個 3D 檔裡有別人做的模型，除非作者允許，不要放到別人能下載的地方。
+            </p>
+          ) : null}
         </Section>
       ) : null}
     </div>
