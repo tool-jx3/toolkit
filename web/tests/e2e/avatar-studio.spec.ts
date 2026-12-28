@@ -34,6 +34,8 @@ interface Doc {
   kept: unknown[];
   set: string[];
   seconds: number;
+  motion: string;
+  pace: number;
   making: Rec;
 }
 interface Cam {
