@@ -578,6 +578,15 @@ export async function makeVrm(
       );
     });
   });
+  /* 別在頭髮上的髮飾：跟著那一縷的那一節 */
+  for (const { part, lock, t } of hair.pinned) {
+    const spring = hs.of.get(lock);
+    if (!spring) continue;
+    const s = (t - spring.from) / (1 - spring.from || 1);
+    if (s <= 0) continue;
+    const count = (hs.chains[spring.chain] as Chain).joints.length;
+    bind.set(part, () => onChain(spring.chain, count, s * spring.reach));
+  }
   if (hair.loose.length) {
     const { seat, head } = hair;
     const middle = head.center.map((v, i) => v * seat.k + (seat.at[i] as number)) as [

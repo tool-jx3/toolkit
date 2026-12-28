@@ -23,16 +23,19 @@ import {
   pateOf,
   pinParts,
   tailParts,
+  trinketParts,
   wingParts,
 } from './gear';
-import { applyEdit, type HairMesh, hairMeshes, type Lock, type V3 } from './hair';
+import { applyEdit, type HairMesh, hairMeshes, type Lock, lockSpot, swayAt, type V3 } from './hair';
 import { CHIN_ROW, earGeo, type HeadModel, headFor, headModel } from './head';
-import { type Geo, outside, warp } from './mesh';
+import { type Geo, keep, outside, warp, withNormals } from './mesh';
 import { fitHair } from './pieces/hair';
 import { paintOf } from './pieces/looks';
 import { looksOf, rawOf } from './pieces/now';
 import { hairCard, irisReal, skinHex, skinTexture, whiteTexture } from './real/store';
 import { B, only, type Rig, type Skin, skinOf, type Weights } from './rig';
+import { colored, type Trinket, tied } from './salon';
+import { put } from './shapes';
 import type { Part } from './stage';
 import { capGeo, strandsOf } from './strands';
 import { fade, hairTexture, irisTexture, patternTexture, softDot } from './textures';
@@ -296,6 +299,8 @@ export interface HairBuild {
   head: HeadModel;
   /** 載入的頭髮是哪幾塊（存 VRM 時要會搖） */
   loose: Part[];
+  /** 別在頭髮上的髮飾：跟著哪一縷的哪裡 */
+  pinned: { part: Part; lock: string; t: number }[];
 }
 export function locksOf(a: Avatar, rig: Rig): Lock[] {
   const head = headFor(a.head, rig.body.mold);
@@ -338,7 +343,8 @@ export function locksOf(a: Avatar, rig: Rig): Lock[] {
     }
     return [(x - at[0]) / k, p[1], (z - at[2]) / k];
   };
-  const list = strandsOf(a.hair, { head, clear, mouth: mouthPlace(a.face, head) });
+  const scene = { head, clear, mouth: mouthPlace(a.face, head) };
+  const list = strandsOf(a.hair, scene);
   /* 帽子底下的頭髮壓扁 */
   const edge = hatEdge(a.gear.hat.kind);
   const press = (l: Lock): Lock | null => {
@@ -360,11 +366,16 @@ export function locksOf(a: Avatar, rig: Rig): Lock[] {
       }),
     };
   };
-  return [...list, ...a.extra].flatMap((l) => {
+  const edit = (l: Lock): Lock[] => {
     const e = applyEdit(l, a.edits[l.id]);
-    const q = e && press(e);
-    return q ? [q] : [];
-  });
+    return e ? [e] : [];
+  };
+  /* 先改一縷一縷的，再整頭染，再綁；綁好之後的也可以再梳、再剪 */
+  const cut = colored([...list, ...a.extra].flatMap(edit), a.dye, head, a.ties);
+  const done = tied(cut, a.ties, a.hair, scene).flatMap((l) =>
+    l.id.startsWith('tie:') ? edit(l) : [l],
+  );
+  return done.flatMap((l) => press(l) ?? []);
 }
 /** 載入的頭髮；檔案還沒打開就先用內建的 */
 function loadedHair(a: Avatar, rig: Rig, head: HeadModel, seat: HeadSeat): Part[] {
@@ -388,28 +399,50 @@ function loadedHair(a: Avatar, rig: Rig, head: HeadModel, seat: HeadSeat): Part[
     },
   );
 }
+/** 髮根染多長：1% 是幾公分 */
+const ROOT_CM = 0.4;
 export function hairParts(a: Avatar, rig: Rig, none = false): HairBuild {
   const head = headFor(a.head, rig.body.mold);
   const seat = seatOf(rig);
   const loose = none ? [] : loadedHair(a, rig, head, seat);
   const bald = none || (loose.length > 0 && !a.own.hair?.both);
-  const map = hairTexture({ root: a.hue.hair, tip: a.hue.tip, from: a.hue.fade });
+  /* 只染髮根：從髮根往下一小段是另一個顏色 */
+  const root = a.dye.kind === 'root' ? a.dye.color : '';
+  const map = hairTexture({ main: a.hue.hair, tip: a.hue.tip, from: a.hue.fade, root });
   const base = paint({ color: map ? '#ffffff' : a.hue.hair, stuff: 'hair', gloss: 0.55, map });
   /* 用漸層時底色是白的，描邊的顏色要另外給 */
   const main = map ? paint({ ...base, ink: a.hue.hair }) : base;
   const parts: Part[] = [];
   if (!bald) {
-    const cap = onHead(capGeo(head, a.hair, rig.body.mold?.crest ? 0.35 : 0), seat);
-    parts.push({
-      id: 'cap',
-      geo: cap,
-      skin: rigid(cap, B.head),
-      paint: paint({ color: tint(a.hue.hair, 0.93), stuff: 'hair', line: 0 }),
-    });
+    const whole = capGeo(head, a.hair, rig.body.mold?.crest ? 0.35 : 0);
+    const cover = (id: string, geo: Geo, color: string) => {
+      const cap = onHead(geo, seat);
+      parts.push({
+        id,
+        geo: cap,
+        skin: rigid(cap, B.head),
+        paint: paint({ color: tint(color, 0.93), stuff: 'hair', line: 0 }),
+      });
+    };
+    if (a.dye.kind === 'half') {
+      cover(
+        'cap',
+        keep(whole, (x) => x),
+        a.hue.hair,
+      );
+      cover(
+        'cap2',
+        keep(whole, (x) => -x),
+        a.dye.color,
+      );
+    } else cover('cap', whole, root || a.hue.hair);
   }
   /* 戴了載入的頭髮：鬍子還是用內建的 */
   const locks = none ? [] : locksOf(a, rig).filter((l) => !bald || l.id.startsWith('beard'));
-  const meshes = hairMeshes(locks, head).map((m) => ({ ...m, id: `hair-${m.color ?? 'main'}` }));
+  const meshes = hairMeshes(locks, head, root ? a.dye.amount * ROOT_CM : 0).map((m) => ({
+    ...m,
+    id: `hair-${m.color ?? 'main'}`,
+  }));
   const hold = hangingSkin(rig, seat);
   for (const m of meshes) {
     const g = onHead(m.geo, seat);
@@ -421,15 +454,75 @@ export function hairParts(a: Avatar, rig: Rig, none = false): HairBuild {
       paint:
         m.color === null
           ? main
-          : m.color === 'band'
-            ? paint({ color: a.hue.band, stuff: 'cloth' })
+          : m.color.startsWith('band')
+            ? paint({ color: m.color.slice(4) || a.hue.band, stuff: 'cloth' })
             : m.color === 'beard'
               ? paint({ color: a.hue.beard || a.hue.hair, stuff: 'hair', gloss: 0.4 })
               : paint({ color: m.color, stuff: 'hair', gloss: 0.55 }),
     });
   }
   parts.push(...loose);
-  return { parts, locks, meshes, seat, head, loose };
+  const pinned = none ? [] : trinketsOn(a, rig, locks, head, seat);
+  parts.push(...pinned.map((p) => p.part));
+  return { parts, locks, meshes, seat, head, loose, pinned };
+}
+/** 髮飾在哪裡、朝哪邊（頭的座標） */
+export function trinketSpot(
+  t: Pick<Trinket, 'lock' | 't' | 'at' | 'out'>,
+  locks: readonly Lock[],
+  head: HeadModel,
+): { p: V3; out: V3; lock: Lock | null } {
+  const lock = locks.find((l) => l.id === t.lock) ?? null;
+  if (!lock) return { p: t.at, out: Math.hypot(...t.out) > 0.1 ? t.out : [0, 0, -1], lock };
+  const { p, out } = lockSpot(lock, [...head.center] as V3, t.t);
+  const k = lock.thick * 0.4;
+  return { p: [p[0] + out[0] * k, p[1] + out[1] * k, p[2] + out[2] * k], out, lock };
+}
+function trinketsOn(
+  a: Avatar,
+  rig: Rig,
+  locks: readonly Lock[],
+  head: HeadModel,
+  seat: HeadSeat,
+): HairBuild['pinned'] {
+  const weights = hangWeights(rig, seat);
+  return a.trinkets.flatMap((t) => {
+    const { p, out, lock } = trinketSpot(t, locks, head);
+    const [yaw, pitch] = [
+      Math.atan2(out[0], out[2]),
+      -Math.asin(Math.max(-1, Math.min(1, out[1]))),
+    ];
+    const [c, s] = [Math.cos((t.turn * Math.PI) / 180), Math.sin((t.turn * Math.PI) / 180)];
+    const base = lock ? swayAt(lock, t.t) : 0;
+    /* 整個髮飾是硬的：都跟著別的那一點 */
+    const hold = weights(p[1] * seat.k + seat.at[1]);
+    return trinketParts(t.kind, t.size / 100).map((g) => {
+      const turn = (x: number, y: number, z: number): V3 => [x * c - y * s, x * s + y * c, z];
+      const place = (): Geo => {
+        if (!g.hang) return put(withNormals(warp(g.geo, turn)), p, yaw, pitch);
+        /* 往下垂的不跟著轉，從轉過以後的那一點垂下來；頭頂上的順著頭斜一點，才不會垂進頭裡 */
+        const [x, y, z] = turn(...g.hang);
+        const [cp, sp] = [Math.cos(pitch), Math.sin(pitch)];
+        const [y1, z1] = [y * cp - z * sp, y * sp + z * cp];
+        const [cy, sy] = [Math.cos(yaw), Math.sin(yaw)];
+        const from: V3 = [p[0] + x * cy + z1 * sy, p[1] + y1, p[2] - x * sy + z1 * cy];
+        return put(g.geo, from, yaw, Math.min(0, pitch) * 0.8);
+      };
+      const geo = onHead(place(), seat);
+      const n = geo.position.length / 3;
+      return {
+        lock: lock?.id ?? '',
+        t: t.t,
+        part: {
+          id: `trinket:${t.id}:${g.id}`,
+          geo,
+          skin: skinOf(geo.position, () => hold),
+          sway: Float32Array.from({ length: n }, (_, i) => base + (g.sway?.[i] ?? 0)),
+          paint: gearPaint(g, t.a, t.b, a.hue.metal),
+        },
+      };
+    });
+  });
 }
 /** 很長的頭髮：脖子以下慢慢改成跟著身體，低頭、轉頭時才不會整片甩過去 */
 const hangingSkin = (rig: Rig, seat: HeadSeat) => {
@@ -453,6 +546,18 @@ export const hangWeights = (rig: Rig, seat: HeadSeat): ((y: number) => Weights) 
 };
 
 /* ---------- 配件 ---------- */
+const gearPaint = (p: GearPart, a: string, b: string, metal: string): Paint =>
+  paint({
+    color: { a, b, metal, glass: '#dff1ff', dark: '#2f2c36', light: '#fbf8f2', shadow: '#5f8a55' }[
+      p.tone
+    ],
+    stuff: p.stuff ?? (p.tone === 'metal' ? 'metal' : 'cloth'),
+    double: p.double ?? true,
+    line: p.line ?? 1,
+    ...(p.glow ? { glow: p.glow, cast: false, receive: false } : {}),
+    ...(p.alpha !== undefined && p.alpha < 1 ? { alpha: p.alpha } : {}),
+    ...(p.flat ? { flat: true } : {}),
+  });
 export function gearParts(a: Avatar, rig: Rig): Part[] {
   const head = headFor(a.head, rig.body.mold);
   const seat = seatOf(rig);
@@ -462,32 +567,15 @@ export function gearParts(a: Avatar, rig: Rig): Part[] {
   const out: Part[] = [];
   const place = (slot: keyof typeof g, list: GearPart[]) => {
     const { a: main, b: second } = g[slot];
-    const tone: Record<GearPart['tone'], string> = {
-      a: main,
-      b: second,
-      metal: a.hue.metal,
-      glass: '#dff1ff',
-      dark: '#2f2c36',
-      light: '#fbf8f2',
-      shadow: '#5f8a55',
-    };
     list.forEach((p, i) => {
-      const made = p.flat || p.alpha ? p.geo : outside(p.geo);
+      const made = p.flat || p.alpha || p.aimed ? p.geo : outside(p.geo);
       const geo = p.bind && p.bind !== 'head' ? made : onHead(made, seat);
       out.push({
         id: `${slot}:${p.id}:${i}`,
         geo,
         skin: rigid(geo, B[p.bind ?? 'head']),
         ...(p.sway ? { sway: p.sway } : {}),
-        paint: paint({
-          color: tone[p.tone],
-          stuff: p.stuff ?? (p.tone === 'metal' ? 'metal' : 'cloth'),
-          double: p.double ?? true,
-          line: p.line ?? 1,
-          ...(p.glow ? { glow: p.glow, cast: false, receive: false } : {}),
-          ...(p.alpha !== undefined && p.alpha < 1 ? { alpha: p.alpha } : {}),
-          ...(p.flat ? { flat: true } : {}),
-        }),
+        paint: gearPaint(p, main, second, a.hue.metal),
       });
     });
   };

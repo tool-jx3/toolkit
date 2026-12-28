@@ -15,7 +15,7 @@ mkdirSync(out, { recursive: true });
 /** 在頁面裡跑：準備好 window.shots（工作清單）與 window.shoot(工作) */
 async function setup() {
   const from = (f) => import(`/tools/avatar-studio/${f}.ts`);
-  const [chars, model, moods, face, strands, textures, wear, avatar, studioMod, dress] =
+  const [chars, model, moods, face, strands, textures, wear, avatar, studioMod, dress, gearMod] =
     await Promise.all(
       [
         'characters',
@@ -28,6 +28,7 @@ async function setup() {
         'avatar',
         'studio',
         'dress',
+        'gear',
       ].map(from),
     );
   /* 素一點的模特兒：灰藍的衣服，零件本身用看得清楚的顏色 */
@@ -263,6 +264,36 @@ async function setup() {
           },
           own[v] ?? view,
         );
+  /* 別在頭髮上的髮飾：從旁邊近看 */
+  for (const v of gearMod.TRINKETS)
+    add(
+      'trinket',
+      v,
+      (a) => {
+        Object.assign(a.hair, { front: 'swept', back: 'long' });
+        a.trinkets = [
+          {
+            id: 'p0',
+            kind: v,
+            lock: '',
+            t: 0,
+            at: [11, 14, -2.5],
+            out: [0.96, 0.26, -0.1],
+            turn: 0,
+            size: 100,
+            a: { stick: '#4fa88a', comb: '#8a3b2f', pearl: '#fbf6ee' }[v] ?? '#e0566f',
+            b: v === 'daisy' ? '#f2c14e' : '#fbf3e4',
+            pair: '',
+          },
+        ];
+        if (v === 'daisy') a.trinkets[0].a = '#fffdf6';
+      },
+      v === 'ribbon'
+        ? ['face', 82, 6, 0.66, 2, 4]
+        : v === 'stick' || v === 'feather'
+          ? ['face', 82, 6, 0.6, -5, 5]
+          : ['face', 82, 6, 0.36, -3.4, 5.6],
+    );
   window.shots = list.map((s, i) => ({ i, kind: s.kind, id: s.id }));
 
   const canvas = document.createElement('canvas');

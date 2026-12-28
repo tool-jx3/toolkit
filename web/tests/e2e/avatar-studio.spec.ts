@@ -19,6 +19,9 @@ interface Doc {
     hair: Record<string, string | number>;
     edits: Record<string, Rec>;
     extra: Rec[];
+    ties: { kind: string; locks: string[]; pair: string; tight: number }[];
+    dye: Rec;
+    trinkets: { kind: string; lock: string; pair: string }[];
     outfit: { top: Rec; bottom: Rec; outer: Rec } & Record<string, unknown>;
     cloth: Record<string, Record<string, string>>;
     gear: Record<string, Record<string, string>>;
@@ -55,6 +58,7 @@ interface Hook {
     stage: {
       project(p: unknown): { x: number; y: number };
       getCamera(): Cam;
+      setCamera(c: Cam): void;
     };
     stand: {
       place: Record<string, { p: { clone(): { y: number; applyMatrix4(m: unknown): unknown } } }>;
@@ -195,6 +199,77 @@ test('在畫面上剪頭髮、染頭髮、選一縷，可以復原', async ({ pa
   expect(Object.values((await doc(page)).now.edits).some((e) => e.gone)).toBe(true);
   await button(page, '全部變回原本').click();
   expect((await doc(page)).now.edits).toEqual({});
+  expect(errors).toEqual([]);
+});
+
+test('美容院：綁、現成的綁法、剪齊、整頭染、別髮飾；重新開頁還在', async ({ page }) => {
+  const errors = await open(page);
+  await on(page, (h) => {
+    h.edit((d) => {
+      d.now.hair.back = 'long';
+      d.now.hair.tail = 'none';
+    });
+    h.patch({ mode: 'hair', tool: 'tie' });
+    h.aim('bust');
+  });
+  await ready(page);
+  const turn = () =>
+    on(page, (h) => {
+      const { stage } = h.studio();
+      stage.setCamera({ ...stage.getCamera(), yaw: 150 });
+    });
+  await turn();
+  await page.waitForTimeout(400);
+  const ties = async () => (await doc(page)).now.ties;
+  const pick = (group: string, name: string) =>
+    page.getByLabel(group).getByRole('button', { name, exact: true }).click();
+
+  /* 塗過頭髮再選綁法：左右一起 */
+  await drag(page, [0.5, 0.25], [0.55, 0.5]);
+  await pick('綁成', '三股辮');
+  await expect.poll(async () => (await ties()).length).toBe(2);
+  const [one, two] = await ties();
+  expect(one?.kind).toBe('braid');
+  expect(one?.pair).toBeTruthy();
+  expect(one?.locks.length).toBeGreaterThan(2);
+  expect(one?.locks.some((v) => two?.locks.includes(v))).toBe(false);
+  await ready(page);
+
+  /* 現成的綁法換掉自己綁的，只算一步 */
+  await button(page, '公主頭反穿').click();
+  await expect.poll(async () => (await ties()).map((t) => t.kind)).toEqual(['flip']);
+  await page.getByRole('button', { name: '復原' }).click();
+  expect(await ties()).toHaveLength(2);
+  await ready(page);
+
+  /* 別髮飾 */
+  await button(page, '別髮飾').click();
+  await radio(page, '櫻花');
+  await drag(page, [0.5, 0.3], [0.5, 0.3]);
+  await expect.poll(async () => (await doc(page)).now.trinkets[0]?.kind).toBe('sakura');
+  await ready(page);
+
+  /* 一刀剪齊 */
+  await button(page, '剪齊').click();
+  await drag(page, [0.08, 0.66], [0.92, 0.66]);
+  await expect
+    .poll(async () => Object.values((await doc(page)).now.edits).some((e) => e.blunt === true))
+    .toBe(true);
+  await nextStep(page);
+
+  /* 整頭染 */
+  await tab(page, '頭髮');
+  await button(page, '內層染').click();
+  const before = (await doc(page)).now;
+  expect(before.dye.kind).toBe('inner');
+  await ready(page);
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await ready(page);
+  const after = (await doc(page)).now;
+  expect(after.ties).toEqual(JSON.parse(JSON.stringify(before.ties)));
+  expect(after.trinkets).toEqual(JSON.parse(JSON.stringify(before.trinkets)));
+  expect(after.dye).toEqual(before.dye);
   expect(errors).toEqual([]);
 });
 

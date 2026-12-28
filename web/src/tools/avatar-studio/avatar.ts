@@ -25,6 +25,7 @@ import {
   HORNS,
   PINS,
   TAILS_GEAR,
+  TRINKETS,
   WINGS,
 } from './gear';
 import type { Lock, LockEdit, V3 } from './hair';
@@ -32,6 +33,18 @@ import { EARS, type EarKind, type HeadShape, plainHead } from './head';
 import type { HairOrder } from './pieces/hair';
 import { PIN_AT, type Pin, type WearOrder } from './pieces/wear';
 import { plainReal, type RealSizes, realOf } from './real/sizes';
+import {
+  DYES,
+  type Dye,
+  MAX_TIES,
+  MAX_TRINKETS,
+  plainDye,
+  plainTie,
+  TIE_KINDS,
+  TIE_LIMITS,
+  type Tie,
+  type Trinket,
+} from './salon';
 import {
   AHOGES,
   BACKS_HAIR,
@@ -185,6 +198,12 @@ export interface Avatar {
   edits: Record<string, LockEdit>;
   /** 自己加的髮束 */
   extra: Lock[];
+  /** 自己綁的 */
+  ties: Tie[];
+  /** 整頭的染法 */
+  dye: Dye;
+  /** 別在頭髮上的髮飾 */
+  trinkets: Trinket[];
   outfit: Outfit;
   cloth: Record<ClothSlot, Fabric>;
   gear: Record<GearSlot, Gear>;
@@ -225,6 +244,9 @@ export const plainAvatar = (): Avatar => ({
   hair: plainHair(),
   edits: {},
   extra: [],
+  ties: [],
+  dye: plainDye(),
+  trinkets: [],
   outfit: plainOutfit(),
   cloth: {
     top: fabric('#fbfaf7', '#33466f', '#ffffff', '#c7d2e4'),
@@ -379,6 +401,7 @@ const editOf = (raw: unknown): LockEdit => {
   if (r.width !== undefined) out.width = asNumber(r.width, 1, 0.2, 3);
   if (typeof r.color === 'string') out.color = asHex(r.color, '#ffffff');
   if (r.gone === true) out.gone = true;
+  if (r.blunt === true) out.blunt = true;
   return out;
 };
 export const MAX_EXTRA = 80;
@@ -397,6 +420,52 @@ const lockOf = (raw: unknown, i: number): Lock | null => {
     root: asNumber(r.root, 0.5, 0, 1),
     belly: asNumber(r.belly, 0.4, 0.05, 0.95),
     ...(typeof r.color === 'string' ? { color: asHex(r.color, '#ffffff') } : {}),
+  };
+};
+const lockId = (k: unknown): k is string => typeof k === 'string' && /^[\w:-]{1,24}$/.test(k);
+const tieOf = (raw: unknown, i: number): Tie | [] => {
+  const r = asRecord(raw);
+  const locks = [...new Set(asArray(r.locks).filter(lockId))].slice(0, 200);
+  const at = v3(r.at, 1);
+  if (!locks.length || Math.hypot(...at) < 0.2) return [];
+  const f = plainTie();
+  return {
+    id: typeof r.id === 'string' && /^t\d{1,3}$/.test(r.id) ? r.id : `t${i}`,
+    at,
+    locks,
+    kind: asOneOf(r.kind, TIE_KINDS, f.kind),
+    tight: asNumber(r.tight, f.tight, ...TIE_LIMITS.tight),
+    length: asNumber(r.length, f.length, ...TIE_LIMITS.length),
+    size: asNumber(r.size, f.size, ...TIE_LIMITS.size),
+    ring: asBool(r.ring, true),
+    color: hexOr(r.color ?? '', ''),
+    pair: typeof r.pair === 'string' && /^t\d{1,3}$/.test(r.pair) ? r.pair : '',
+  };
+};
+const trinketOf = (raw: unknown, i: number): Trinket => {
+  const r = asRecord(raw);
+  const pair = r.pair;
+  return {
+    id: typeof r.id === 'string' && /^p\d{1,3}$/.test(r.id) ? r.id : `p${i}`,
+    kind: asOneOf(r.kind, TRINKETS, 'flower'),
+    lock: lockId(r.lock) ? r.lock : '',
+    t: asNumber(r.t, 0.5, 0, 1),
+    at: v3(r.at, 160),
+    out: v3(r.out, 1),
+    turn: asNumber(r.turn, 0, -180, 180),
+    size: asNumber(r.size, 100, 30, 250),
+    a: asHex(r.a, '#c8404c'),
+    b: asHex(r.b, '#f3d9a4'),
+    pair: typeof pair === 'string' && /^p\d{1,3}$/.test(pair) ? pair : '',
+  };
+};
+const dyeOf = (raw: unknown): Dye => {
+  const r = asRecord(raw);
+  const f = plainDye();
+  return {
+    kind: asOneOf(r.kind, DYES, f.kind),
+    color: asHex(r.color, f.color),
+    amount: asNumber(r.amount, f.amount, 5, 80),
   };
 };
 export function expressionOf(raw: unknown): Expression {
@@ -552,12 +621,15 @@ export function avatarOf(raw: unknown): Avatar {
     edits: Object.fromEntries(
       Object.entries(asRecord(d.edits))
         .slice(0, 400)
-        .filter(([k]) => /^[\w:-]{1,24}$/.test(k) && k !== '__proto__')
+        .filter(([k]) => lockId(k) && k !== '__proto__')
         .map(([k, v]) => [k, editOf(v)]),
     ),
     extra: asArray(d.extra)
       .slice(0, MAX_EXTRA)
       .flatMap((v, i) => lockOf(v, i) ?? []),
+    ties: asArray(d.ties).slice(0, MAX_TIES).flatMap(tieOf),
+    dye: dyeOf(d.dye),
+    trinkets: asArray(d.trinkets).slice(0, MAX_TRINKETS).map(trinketOf),
     outfit: {
       top: {
         on: asBool(top.on, o.top.on),

@@ -1,6 +1,6 @@
 /** 會搖的東西：頭髮、裙子、尾巴。每一串是幾個接起來的節點，模型的點照離髮根多遠跟著其中兩個。座標＝做衣服的姿勢，公分。 */
 
-import type { V3 } from './hair';
+import type { Lock, V3 } from './hair';
 import { along, len, pathLength, resample, sub } from './hair';
 import type { HairBuild } from './look';
 import { B, type Weights } from './rig';
@@ -22,6 +22,8 @@ export interface Chain {
 export const CHAIN = 1000;
 export const chainJoint = (chain: number, joint: number): number => CHAIN + chain * 16 + joint;
 export const MAX_CHAINS = 40;
+/** 頭髮最多幾串：留位子給裙子、尾巴 */
+const MAX_HAIR = 30;
 
 /** 沿著一串走到 s（0～1）：跟著哪兩節 */
 export function onChain(chain: number, count: number, s: number): Weights {
@@ -59,7 +61,15 @@ export function hairSprings(h: HairBuild, first: number): HairSpring {
   }
   const groups = new Map<string, Loose[]>();
   const c = head.center;
+  /** 編起來的：整條當成一串 */
+  const ropes = new Map<string, { path: V3[]; list: Lock[] }>();
   for (const l of locks) {
+    if (l.rope) {
+      const r = ropes.get(l.rope.name) ?? { path: l.rope.path, list: [] };
+      ropes.set(l.rope.name, r);
+      r.list.push(l);
+      continue;
+    }
     const pts = resample(l.path, 17);
     /* 離開頭（或低於下巴）之後的那一段才會搖 */
     let k = pts.findIndex(
@@ -105,6 +115,30 @@ export function hairSprings(h: HairBuild, first: number): HairSpring {
     });
     for (const l of list)
       of.set(l.id, { chain, from: l.from, reach: Math.min(1, l.length / longest) });
+  }
+  for (const { path, list } of ropes.values()) {
+    const whole = path.map(world);
+    const length = pathLength(whole);
+    if (length < 6 || chains.length >= MAX_HAIR) continue;
+    const count = Math.min(10, Math.max(3, Math.round(length / 6) + 1));
+    const chain = first + chains.length;
+    chains.push({
+      name: `Hair${String(chains.length + 1).padStart(2, '0')}`,
+      bone: B.head,
+      joints: resample(whole, count),
+      stiffness: 1.1,
+      drag: 0.4,
+      gravity: length > 22 ? 0.12 : 0,
+      radius: 1.6,
+      against: 'head',
+    });
+    for (const l of list)
+      if (l.rope) {
+        /* 這一節的 t＝0～1 對到整條的 a～b */
+        const { a, b } = l.rope;
+        const from = a <= 0 ? 0 : -a / Math.max(1e-3, b - a);
+        of.set(l.id, { chain, from, reach: b });
+      }
   }
   return { chains, of };
 }

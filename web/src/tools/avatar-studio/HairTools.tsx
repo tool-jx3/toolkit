@@ -6,6 +6,7 @@ import { GestureScope } from '@/ui/GestureScope';
 import { createBarber, editLock, pluck } from './barber';
 import type { LockEdit } from './hair';
 import { tool } from './model';
+import { TieTool, TrinketTool } from './SalonTools';
 import {
   getStudio,
   HAIR_TOOLS,
@@ -85,7 +86,10 @@ function Picked({ id }: { id: string }) {
 
 export function HairTools() {
   const v = useView((s) => s.data);
-  const touched = tool.use((d) => Object.keys(d.now.edits).length + d.now.extra.length > 0);
+  const touched = tool.use(
+    ({ now }) =>
+      Object.keys(now.edits).length + now.extra.length + now.ties.length + now.trinkets.length > 0,
+  );
   return (
     <div className="flex w-full min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -93,7 +97,7 @@ export function HairTools() {
           aria-label="弄頭髮的工具"
           items={HAIR_TOOLS.map((value) => ({ value, label: TOOL_LABEL[value] }))}
           value={v.tool}
-          onPick={(t) => patchView({ tool: t as HairTool, flip: false })}
+          onPick={(t) => patchView({ tool: t as HairTool, flip: false, grab: [] })}
         />
         <Field label="左右一起" layout="inline">
           <Toggle checked={v.twin} onCheckedChange={(twin) => patchView({ twin })} />
@@ -152,16 +156,24 @@ export function HairTools() {
               tool.edit((d) => {
                 d.now.edits = {};
                 d.now.extra = [];
+                d.now.ties = [];
+                d.now.trinkets = [];
               });
-              patchView({ lock: '' });
+              patchView({ lock: '', grab: [], knot: '', trinket: '' });
             }}
           >
             全部變回原本
           </Button>
         ) : null}
       </div>
-      {v.tool === 'pick' && v.lock ? <Picked id={v.lock} /> : null}
       <p className="m-0 text-xs text-muted">{TOOL_HINT[v.tool]}</p>
+      {v.tool === 'pick' && v.lock ? <Picked id={v.lock} /> : null}
+      {v.tool === 'tie' || v.tool === 'trinket' ? (
+        /* 選項很多：自己捲，畫面上的頭髮才不會被擠出去 */
+        <div className="max-h-56 w-full overflow-y-auto overscroll-contain">
+          {v.tool === 'tie' ? <TieTool /> : <TrinketTool />}
+        </div>
+      ) : null}
     </div>
   );
 }

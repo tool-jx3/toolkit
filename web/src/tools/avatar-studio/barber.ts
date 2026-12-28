@@ -14,8 +14,22 @@ import {
   unit,
   type V3,
 } from './hair';
-import { hangWeights, locksOf } from './look';
+import { hangWeights, locksOf, trinketSpot } from './look';
+import {
+  across,
+  canTie,
+  edgeOf,
+  freshId,
+  isBand,
+  MAX_TIES,
+  plainTie,
+  restOf,
+  type Tie,
+  type TieKind,
+  type Trinket,
+} from './salon';
 import type { HoldTool } from './session';
+import { hairline } from './strands';
 import type { Studio } from './studio';
 
 /** 畫布上的位置：0～1；width、height 是畫布的顯示大小（px） */
@@ -69,7 +83,7 @@ export function createBarber(studio: Studio, now: () => Avatar) {
     const n = need();
     if (!n) return [];
     return n.hair.locks
-      .filter((l) => l.color !== 'band')
+      .filter((l) => !isBand(l))
       .map((lock) => {
         const pts = resample(lock.path, FINE + 1).map((p) => {
           const q = stage.project(world(p));
@@ -81,9 +95,9 @@ export function createBarber(studio: Studio, now: () => Avatar) {
       });
   };
   /** 點到哪一縷：最靠近鏡頭的 */
-  const pick = (at: Spot, s: Sheet, slack = 4): string => {
+  const hitAt = (at: Spot, s: Sheet, slack = 4): { id: string; t: number } | null => {
     const [x, y] = [at.x * s.width, at.y * s.height];
-    let hit = '';
+    let hit: { id: string; t: number } | null = null;
     let far = Number.POSITIVE_INFINITY;
     for (const v of view(s))
       for (let i = 0; i < FINE; i++) {
@@ -97,12 +111,13 @@ export function createBarber(studio: Studio, now: () => Avatar) {
         const f = a.far + (b.far - a.far) * t;
         if (d < v.half + slack && f < far) {
           far = f;
-          hit = v.lock.id;
+          hit = { id: v.lock.id, t: (i + t) / FINE };
         }
       }
     /* 點到臉的時候不要選到後腦勺的頭髮 */
-    return far < headFar() + 4 ? hit : '';
+    return far < headFar() + 4 ? hit : null;
   };
+  const pick = (at: Spot, s: Sheet, slack = 4): string => hitAt(at, s, slack)?.id ?? '';
   const lockOf = (id: string) => need()?.hair.locks.find((l) => l.id === id) ?? null;
   /** 左右對稱的那一縷：髮型沒變就不用重算 */
   let pairs: { deps: readonly unknown[]; map: Map<string, string> } | null = null;
@@ -110,10 +125,10 @@ export function createBarber(studio: Studio, now: () => Avatar) {
     const n = need();
     if (!n) return '';
     const a = now();
-    const deps = [a.hair, a.head, a.extra, a.gear.hat.kind, a.outfit, n.rig];
+    const deps = [a.hair, a.head, a.extra, a.ties, a.gear.hat.kind, a.outfit, n.rig];
     if (!pairs || pairs.deps.some((v, i) => v !== deps[i])) {
       const raw = locksOf({ ...a, body: n.rig.body as Avatar['body'], edits: {} }, n.rig).filter(
-        (l) => l.color !== 'band',
+        (l) => !isBand(l),
       );
       const spots = raw.map((l) => [0.15, 0.6, 1].map((t) => along(l.path, t)));
       const map = new Map<string, string>();
@@ -221,7 +236,7 @@ export function createBarber(studio: Studio, now: () => Avatar) {
     const [x, y] = [at.x * s.width, at.y * s.height];
     const out: { id: string; p: V3[]; k: number[] }[] = [];
     for (const l of need()?.hair.locks ?? []) {
-      if (l.color === 'band') continue;
+      if (isBand(l)) continue;
       const p = knotSpots(l.id);
       const k = p.map((v) => {
         const q = stage.project(world(v));
@@ -233,9 +248,187 @@ export function createBarber(studio: Studio, now: () => Avatar) {
     }
     return out;
   };
+  const chop = (a: Avatar, id: string, t: number) => {
+    const cut = Math.max(0.06, round((a.edits[id]?.cut ?? 1) * t));
+    /* 剪短之後，梳過的樣子也只留剩下的那一段 */
+    const m = a.edits[id]?.move;
+    const move =
+      m &&
+      Array.from({ length: KNOTS }, (_, i) => along(m, (i / (KNOTS - 1)) * t).map(round) as V3);
+    a.edits[id] = { ...a.edits[id], cut, ...(move ? { move } : {}) };
+  };
+  /** 視線碰到頭的地方；lift＝離頭皮多遠 */
+  const onScalp = (p: Spot, lift: number): V3 | null => {
+    const h = need()?.hair.head;
+    if (!h) return null;
+    const c = h.center;
+    const m = back([0, 12, 0]);
+    const eye = stage.camera.position.clone().applyMatrix4(m);
+    const d = stage.unproject(p.x, p.y, 100).applyMatrix4(m).sub(eye).normalize();
+    let t = eye.distanceTo(new Vector3(...c)) - 26;
+    for (let i = 0; i < 90; i++, t += 0.6) {
+      const q: V3 = [eye.x + d.x * t - c[0], eye.y + d.y * t - c[1], eye.z + d.z * t - c[2]];
+      if (len(q) < h.reach(...q) + lift) return [q[0] + c[0], q[1] + c[1], q[2] + c[2]];
+    }
+    return null;
+  };
+  /** 這一個真的綁著（換了髮型之後，抓的那幾縷可能不見了） */
+  const holds = (t: Tie): boolean =>
+    (need()?.hair.locks ?? []).some((l) => l.id.startsWith(`tie:${t.id}u`));
+  /** 綁的地方現在在哪裡 */
+  const tieSpot = (t: Tie): Vector3 => {
+    const h = need()?.hair.head;
+    if (!h) return new Vector3();
+    const u = unit(t.at);
+    const k = h.reach(...u) + 2.6;
+    const c = h.center;
+    return world([c[0] + u[0] * k, c[1] + u[1] * k, c[2] + u[2] * k]);
+  };
+  const trinketAt = (t: Trinket): Vector3 => {
+    const n = need();
+    return n ? world(trinketSpot(t, n.hair.locks, n.hair.head).p) : new Vector3();
+  };
   return {
     world,
     pick,
+    holds,
+    tieSpot,
+    trinketAt,
+    /** 抓起來的那幾縷：沿線幾個點，用來標出來 */
+    trace(ids: readonly string[]): Vector3[] {
+      const want = new Set(ids);
+      return (need()?.hair.locks ?? []).flatMap((l) =>
+        want.has(l.id) ? knotSpots(l.id).slice(1).map(world) : [],
+      );
+    },
+    /** 圓圈裡可以綁的頭髮 */
+    within(at: Spot, s: Sheet, radius: number): string[] {
+      const near = new Set(
+        under(at, s, radius)
+          .filter(({ k }) => Math.max(...k) > 0.12)
+          .map(({ id }) => id),
+      );
+      return view(s)
+        .filter(({ lock, pts }) => {
+          if (!canTie(lock)) return false;
+          if (near.has(lock.id)) return true;
+          /* 每一縷只有五個點會漏掉：再看細的線 */
+          return pts.some(
+            (p) =>
+              p.far < headFar() + 3 &&
+              Math.hypot(p.x - at.x * s.width, p.y - at.y * s.height) < radius * 0.8,
+          );
+        })
+        .map(({ lock }) => lock.id);
+    },
+    /** 綁起來；左右一起時另一邊也綁。回傳新的編號 */
+    tie(a: Avatar, ids: readonly string[], kind: TieKind, twin: boolean): string {
+      const n = need();
+      if (!n || !ids.length || a.ties.length >= MAX_TIES) return '';
+      const at = restOf(n.hair.locks, ids, n.hair.head);
+      const id = freshId('t', a.ties);
+      /* 左右一起：塗過中間的算到自己那一邊，兩邊才一樣多 */
+      const side = (v: string) =>
+        Math.sign(edgeOf(lockOf(v) as Lock, n.hair.head).p[0]) !== -Math.sign(at[0]);
+      const own = new Set<string>();
+      if (twin && at[0])
+        for (const v of ids) {
+          const other = twinOf(v);
+          if (side(v)) own.add(v);
+          else if (other) own.add(other);
+        }
+      const others = [...own].map(twinOf).filter((v) => v && !own.has(v));
+      const both = others.length > 0 && a.ties.length + 1 < MAX_TIES;
+      a.ties.push({ ...plainTie(), id, kind, at, locks: both ? [...own] : [...ids] });
+      if (both) {
+        const pair = freshId('t', a.ties);
+        a.ties.push({ ...plainTie(), id: pair, kind, at: across(at), locks: others, pair: id });
+        const me = a.ties.find((t) => t.id === id);
+        if (me) me.pair = pair;
+      }
+      return id;
+    },
+    /** 把綁的地方拖到頭上別的位置 */
+    moveTie(a: Avatar, id: string, to: Spot, twin: boolean): void {
+      const h = need()?.hair.head;
+      const p = onScalp(to, 1.2);
+      const me = a.ties.find((t) => t.id === id);
+      if (!h || !p || !me) return;
+      const at = unit(sub(p, [...h.center] as V3)).map((v) => Math.round(v * 1000) / 1000) as V3;
+      me.at = at;
+      const other = twin && a.ties.find((t) => t.id === me.pair);
+      if (other) other.at = across(at);
+    },
+    /** 這一點可以別髮飾嗎：頭髮上，或沒有頭髮的頭上 */
+    perch(at: Spot, s: Sheet): Pick<Trinket, 'lock' | 't' | 'at' | 'out'> | null {
+      const n = need();
+      if (!n) return null;
+      const hit = hitAt(at, s);
+      const c = [...n.hair.head.center] as V3;
+      const l = hit && lockOf(hit.id);
+      if (hit && l) {
+        const spot = trinketSpot(
+          { lock: hit.id, t: hit.t, at: c, out: [0, 0, 1] },
+          n.hair.locks,
+          n.hair.head,
+        );
+        return {
+          lock: hit.id,
+          t: Math.round(hit.t * 1000) / 1000,
+          at: spot.p.map(round) as V3,
+          out: spot.out.map(round) as V3,
+        };
+      }
+      const p = onScalp(at, 1);
+      if (!p || p[1] < hairline(p[0], p[2]) - 1) return null;
+      return { lock: '', t: 0, at: p.map(round) as V3, out: unit(sub(p, c)).map(round) as V3 };
+    },
+    /** 對面那一點 */
+    mirror(
+      p: Pick<Trinket, 'lock' | 't' | 'at' | 'out'>,
+    ): Pick<Trinket, 'lock' | 't' | 'at' | 'out'> {
+      const lock = p.lock ? twinOf(p.lock) : '';
+      return { lock, t: p.t, at: across(p.at), out: across(p.out) };
+    },
+    /** 一刀剪齊：線下面的全部剪掉，前後一起，髮尾是平的 */
+    trim(a: Avatar, from: Spot, to: Spot): number {
+      const n = need();
+      if (!n) return 0;
+      const far = headFar();
+      const p = stage.unproject(from.x, from.y, far);
+      const q = stage.unproject(to.x, to.y, far);
+      const along = q.clone().sub(p);
+      const eye = stage.camera.position;
+      const ahead = p.clone().add(q).multiplyScalar(0.5).sub(eye);
+      /* 鏡頭往下看的時候也水平地剪過去 */
+      ahead.y = 0;
+      if (along.lengthSq() < 1 || ahead.lengthSq() < 1) return 0;
+      const face = along.clone().cross(ahead).normalize();
+      const keep = world([...n.hair.head.center] as V3);
+      if (face.dot(keep.clone().sub(p)) < 0) face.negate();
+      const side = (v: Vector3) => face.dot(v.clone().sub(p));
+      let count = 0;
+      for (const l of n.hair.locks) {
+        if (isBand(l) || l.rope) continue;
+        const pts = resample(l.path, 25).map((v) => world(v));
+        for (let i = 1; i < pts.length; i++) {
+          const [u, v] = [pts[i - 1] as Vector3, pts[i] as Vector3];
+          const [d0, d1] = [side(u), side(v)];
+          if (d0 < 0 || d1 >= 0) continue;
+          const f = d0 / (d0 - d1);
+          const at = stage.project(u.clone().lerp(v, f));
+          const t =
+            ((at.x - from.x) * (to.x - from.x) + (at.y - from.y) * (to.y - from.y)) /
+            ((to.x - from.x) ** 2 + (to.y - from.y) ** 2);
+          if (t < -0.04 || t > 1.04) break;
+          chop(a, l.id, (i - 1 + f) / 24);
+          a.edits[l.id] = { ...a.edits[l.id], blunt: true };
+          count++;
+          break;
+        }
+      }
+      return count;
+    },
     twinOf,
     knots,
     lockOf,
@@ -354,16 +547,6 @@ export function createBarber(studio: Studio, now: () => Avatar) {
         to.y * s.height,
       ];
       let n = 0;
-      const chop = (id: string, t: number) => {
-        const cut = Math.max(0.06, round((a.edits[id]?.cut ?? 1) * t));
-        /* 剪短之後，梳過的樣子也只留剩下的那一段 */
-        const m = a.edits[id]?.move;
-        const move =
-          m &&
-          Array.from({ length: KNOTS }, (_, i) => along(m, (i / (KNOTS - 1)) * t).map(round) as V3);
-        a.edits[id] = { ...a.edits[id], cut, ...(move ? { move } : {}) };
-        n++;
-      };
       for (const v of view(s))
         for (let i = 0; i < FINE; i++) {
           const [p, q] = [v.pts[i], v.pts[i + 1]] as [Seen['pts'][number], Seen['pts'][number]];
@@ -376,8 +559,9 @@ export function createBarber(studio: Studio, now: () => Avatar) {
           if (t < 0 || t > 1 || u < 0 || u > 1) continue;
           const at = (i + t) / FINE;
           const other = twin ? twinOf(v.lock.id) : '';
-          chop(v.lock.id, at);
-          if (other) chop(other, at);
+          chop(a, v.lock.id, at);
+          if (other) chop(a, other, at);
+          n++;
           break;
         }
       return n;
@@ -389,22 +573,11 @@ export function createBarber(studio: Studio, now: () => Avatar) {
       if (!n || !first || a.extra.length >= MAX_EXTRA) return '';
       const h = n.hair.head;
       const c = h.center;
+      const touch = onScalp;
       const over = (d: V3, lift: number): V3 => {
         const r = len(d) || 1;
         const k = (h.reach(...d) + lift) / r;
         return [c[0] + d[0] * k, c[1] + d[1] * k, c[2] + d[2] * k];
-      };
-      /* 視線碰到頭的地方 */
-      const m = back([0, 12, 0]);
-      const eye = stage.camera.position.clone().applyMatrix4(m);
-      const touch = (p: Spot, lift: number): V3 | null => {
-        const d = stage.unproject(p.x, p.y, 100).applyMatrix4(m).sub(eye).normalize();
-        let t = eye.distanceTo(new Vector3(...c)) - 26;
-        for (let i = 0; i < 90; i++, t += 0.6) {
-          const q: V3 = [eye.x + d.x * t - c[0], eye.y + d.y * t - c[1], eye.z + d.z * t - c[2]];
-          if (len(q) < h.reach(...q) + lift) return [q[0] + c[0], q[1] + c[1], q[2] + c[2]];
-        }
-        return null;
       };
       const root = touch(first, 0.4);
       if (!root) return '';
@@ -469,6 +642,20 @@ export function pluck(a: Avatar, id: string): void {
   a.extra.forEach((l, k) => {
     l.id = `my${k}`;
   });
+  /* 綁起來的、別在上面的也照新的號碼 */
+  const next = (v: string): string => {
+    const k = /^my(\d+)$/.exec(v);
+    return !k
+      ? v
+      : +(k[1] as string) === i
+        ? ''
+        : +(k[1] as string) > i
+          ? `my${+(k[1] as string) - 1}`
+          : v;
+  };
+  for (const t of a.ties) t.locks = t.locks.map(next).filter(Boolean);
+  a.ties = a.ties.filter((t) => t.locks.length);
+  for (const t of a.trinkets) t.lock = next(t.lock);
   const edits = a.edits;
   delete edits[id];
   for (let k = i + 1; k <= a.extra.length; k++) {
