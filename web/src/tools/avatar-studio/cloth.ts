@@ -45,6 +45,8 @@ export interface Cloth {
   double: boolean;
   line: number;
   sway?: Float32Array;
+  /** 抬腿時往大腿貼多少（公分），一個點一個 */
+  drape?: Float32Array;
   glow?: number;
   alpha?: number;
 }

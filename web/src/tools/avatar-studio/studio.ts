@@ -230,6 +230,12 @@ export function createStudio(canvas: HTMLCanvasElement) {
     if (`${x.openL},${x.openR},${x.open},${x.round}` !== faceNow) face(v.a, v.rig, x);
     return kind === 'swing' ? Math.sin(a) * 24 : 0;
   }
+  /** 這個動作一圈幾秒 */
+  const beat = (kind: Motion, d: AvatarDoc): number => {
+    const id = dollOf(kind);
+    if (id) return motionOf(id).seconds;
+    return kind === 'own' ? d.seconds : 3;
+  };
   /** 停下來：回到文件的樣子 */
   function rest(d: AvatarDoc | null = doc): void {
     playing = false;
@@ -261,6 +267,9 @@ export function createStudio(canvas: HTMLCanvasElement) {
     show,
     frame,
     move,
+    beat,
+    /** 做衣服的姿勢 → 現在（每根骨頭一個） */
+    bones: () => matrices.map((_, i) => boneAt(i)),
     rest,
     mood,
     blended,

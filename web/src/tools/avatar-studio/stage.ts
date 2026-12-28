@@ -19,6 +19,7 @@ import {
   Vector3,
 } from 'three';
 import { createOrbitView } from '@/core/three';
+import { bendAmounts, bendingShadow } from './bend';
 import { rgb } from './color';
 import type { Geo } from './mesh';
 import { BONES, type Rig, type Skin } from './rig';
@@ -32,6 +33,8 @@ export interface Part {
   paint: Paint;
   /** 風吹得動多少（0～1），一個點一個 */
   sway?: Float32Array;
+  /** 抬腿時往大腿貼多少（公分），一個點一個 */
+  drape?: Float32Array;
 }
 export interface Camera3 {
   yaw: number;
@@ -60,6 +63,12 @@ function geometryOf(p: Part): BufferGeometry {
     'sway',
     new BufferAttribute(p.sway ?? new Float32Array(p.geo.position.length / 3), 1),
   );
+  const bend = new Float32Array((p.geo.position.length / 3) * 2);
+  bendAmounts(p.skin, p.geo.normal).forEach((v, i) => {
+    bend[i * 2] = v;
+    bend[i * 2 + 1] = p.drape?.[i] ?? 0;
+  });
+  g.setAttribute('bend', new BufferAttribute(bend, 2));
   if (p.geo.tangent) g.setAttribute('tan4', new BufferAttribute(p.geo.tangent, 4));
   if (p.geo.shade) g.setAttribute('shade4', new BufferAttribute(p.geo.shade, 4));
   g.setIndex(new BufferAttribute(p.geo.index, 1));
@@ -146,6 +155,7 @@ export function createStage(canvas: HTMLCanvasElement) {
   scene.add(dots);
   const slots = new Map<string, Map<string, { part: Part; item: Item }>>();
   let lines = true;
+  let drawn: Group | null = null;
   let sunAt = { yaw: -30, pitch: 38 };
   let bounds = { y: 86, r: 100 };
 
@@ -157,9 +167,12 @@ export function createStage(canvas: HTMLCanvasElement) {
     }
     i.mesh.geometry.dispose();
   };
+  const plainShadow = bendingShadow();
   const build = (p: Part): Item => {
     const g = geometryOf(p);
     const mesh = new SkinnedMesh(g, toonMaterial(p.paint, shared));
+    /* 照貼圖切的，影子也要切，不能和別人共用 */
+    mesh.customDepthMaterial = p.paint.map && p.paint.cut ? bendingShadow() : plainShadow;
     mesh.bindMode = 'detached';
     mesh.bind(skeleton, new Matrix4());
     mesh.frustumCulled = false;
@@ -372,6 +385,14 @@ export function createStage(canvas: HTMLCanvasElement) {
     },
     setGray(on: boolean) {
       shared.uGray.value = on ? 1 : 0;
+      view.invalidate();
+    },
+    /** 先畫這一組、不畫角色（建模過程的線框）；null＝回到角色 */
+    sketch(group: Group | null) {
+      if (drawn) scene.remove(drawn);
+      drawn = group;
+      if (group) scene.add(group);
+      root.visible = !group;
       view.invalidate();
     },
     /** 地上的影子 */

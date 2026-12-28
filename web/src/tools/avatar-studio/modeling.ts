@@ -13,6 +13,7 @@ import { type Print, Prints } from './anime/print';
 import { lookNow } from './anime/skin';
 import { ANIME_BODY } from './anime/terms';
 import type { Avatar } from './avatar';
+import { bendAmounts, bentMatrix, lapOf } from './bend';
 import type { Order } from './client';
 import { lineOf, rgb } from './color';
 import type { Wardrobe } from './dress';
@@ -35,6 +36,7 @@ import {
   tailSpring,
 } from './springs';
 import type { Part } from './stage';
+import { type Mesh, thin, ZOOM } from './thin';
 import { darkOf, type Paint } from './toon';
 
 const CM = 0.01;
@@ -95,15 +97,19 @@ function lean(part: Part): Part {
   slim.set(part, out);
   return out;
 }
-/** 骨頭帶到姿勢上，換成公尺 */
-function bake(full: Part, m: readonly Matrix4[], up = 0): Baked {
+/** 骨頭帶到姿勢上，換成公尺；bent＝彎關節的地方補形狀（和畫面上一樣） */
+function bake(full: Part, m: readonly Matrix4[], up = 0, bent = false): Baked {
   const part = lean(full);
   const { position: p, normal: n } = part.geo;
   const { bones, weights } = part.skin;
   const position = new Float32Array(p.length);
   const normal = new Float32Array(p.length);
+  const amounts = bent ? bendAmounts(part.skin, n) : null;
+  const lap = bent && part.drape ? lapOf(m) : null;
+  const e = new Float64Array(16);
+  const list: [ArrayLike<number>, number][] = [];
   for (let i = 0; i < p.length; i += 3) {
-    const [x, y, z, a, b, c] = [p[i], p[i + 1], p[i + 2], n[i], n[i + 1], n[i + 2]] as [
+    const [x, y, z0, a, b, c] = [p[i], p[i + 1], p[i + 2], n[i], n[i + 1], n[i + 2]] as [
       number,
       number,
       number,
@@ -111,23 +117,24 @@ function bake(full: Part, m: readonly Matrix4[], up = 0): Baked {
       number,
       number,
     ];
+    const z = z0 - (lap ? lap(x) * (part.drape?.[i / 3] ?? 0) : 0);
     const v = (i / 3) * 4;
-    const o = [0, 0, 0, 0, 0, 0];
+    list.length = 0;
     for (let j = 0; j < 4; j++) {
       const w = weights[v + j] as number;
-      if (!w) continue;
-      const e = (m[bones[v + j] as number] as Matrix4).elements;
-      for (let k = 0; k < 3; k++) {
-        const [r0, r1, r2, t] = [e[k], e[4 + k], e[8 + k], e[12 + k]] as [
-          number,
-          number,
-          number,
-          number,
-        ];
-        o[k] = (o[k] as number) + w * (r0 * x + r1 * y + r2 * z + t);
-        o[3 + k] = (o[3 + k] as number) + w * (r0 * a + r1 * b + r2 * c);
-      }
+      if (w) list.push([(m[bones[v + j] as number] as Matrix4).elements, w]);
     }
+    bentMatrix(list, amounts?.[i / 3] ?? 0, e);
+    const o = [0, 1, 2, 3, 4, 5].map((k) => {
+      const r = k % 3;
+      const [r0, r1, r2, t] = [e[r], e[4 + r], e[8 + r], e[12 + r]] as [
+        number,
+        number,
+        number,
+        number,
+      ];
+      return k < 3 ? r0 * x + r1 * y + r2 * z + t : r0 * a + r1 * b + r2 * c;
+    });
     const l = Math.hypot(o[3] as number, o[4] as number, o[5] as number) || 1;
     position.set([(o[0] as number) * CM, ((o[1] as number) + up) * CM, (o[2] as number) * CM], i);
     normal.set(
@@ -271,28 +278,39 @@ const joined = (list: readonly Float32Array[]): Float32Array => {
   return out;
 };
 const count = (b: Baked) => b.position.length / 3;
-function shape(
-  g: GltfWriter,
-  l: Lump,
-): { attributes: Json; indices: number; points: number; faces: number } {
-  const points = l.items.reduce((s, b) => s + count(b), 0);
+/** 一塊合起來的形狀 */
+function gather(l: Lump): Mesh {
   const index = new Uint32Array(l.items.reduce((s, b) => s + b.part.geo.index.length, 0));
   let [at, from] = [0, 0];
   for (const b of l.items) {
     for (const v of b.part.geo.index) index[at++] = v + from;
     from += count(b);
   }
-  const attributes: Json = {
-    POSITION: g.floats(joined(l.items.map((b) => b.position)), 'VEC3', true),
-    NORMAL: g.floats(joined(l.items.map((b) => b.normal)), 'VEC3'),
+  return {
+    index,
+    position: joined(l.items.map((b) => b.position)),
+    normal: joined(l.items.map((b) => b.normal)),
+    uv: l.paint.map || l.paint.anime ? joined(l.items.map((b) => b.part.geo.uv)) : null,
   };
-  if (l.paint.map || l.paint.anime) {
-    const uv = joined(l.items.map((b) => b.part.geo.uv));
-    /* glTF 的圖片從上面算起 */
-    for (let i = 1; i < uv.length; i += 2) uv[i] = 1 - (uv[i] as number);
-    attributes.TEXCOORD_0 = g.floats(uv, 'VEC2');
-  }
-  return { attributes, indices: g.indices(index, points), points, faces: index.length / 3 };
+}
+function store(
+  g: GltfWriter,
+  m: Mesh,
+): { attributes: Json; indices: number; points: number; faces: number } {
+  const points = m.position.length / 3;
+  const attributes: Json = {
+    POSITION: g.floats(m.position, 'VEC3', true),
+    NORMAL: g.floats(m.normal, 'VEC3'),
+  };
+  /* glTF 的圖片從上面算起 */
+  if (m.uv)
+    attributes.TEXCOORD_0 = g.floats(
+      m.uv.map((v, i) => (i % 2 ? 1 - v : v)),
+      'VEC2',
+    );
+  if (m.bones) attributes.JOINTS_0 = g.joints(m.bones);
+  if (m.weights) attributes.WEIGHTS_0 = g.floats(m.weights, 'VEC4');
+  return { attributes, indices: g.indices(m.index, points), points, faces: m.index.length / 3 };
 }
 /** 載入的髮型、服裝檔自己寫的出處與條件 */
 export interface Source {
@@ -318,6 +336,31 @@ const ROOT = (credits: readonly string[], extra: Json = {}): Json => ({
   ...extra,
 });
 
+type Kind = keyof typeof ZOOM;
+/** 照現在的姿勢固定下來的形狀（公尺）：畫建模過程用。透明、貼在表面上的不要 */
+export function frozen(
+  kinds: Readonly<Record<Kind, readonly Part[]>>,
+  m: readonly Matrix4[],
+  zoom: Readonly<Record<Kind, number>>,
+): Mesh[] {
+  return (Object.entries(kinds) as [Kind, readonly Part[]][]).flatMap(([kind, parts]) =>
+    lumps(
+      parts
+        .filter((p) => (p.paint.alpha ?? 1) === 1 && !p.paint.see && !p.paint.glow)
+        .map((p) => bake(p, m, 0, true)),
+    ).map((l) => {
+      const { index, position, normal } = gather(l);
+      return {
+        index,
+        position,
+        normal,
+        uv: null,
+        zoom: zoom[kind],
+      };
+    }),
+  );
+}
+
 /* ---------- GLB ---------- */
 export async function makeGlb(
   parts: readonly Part[],
@@ -325,14 +368,27 @@ export async function makeGlb(
   now: readonly Matrix4[],
   name: string,
   sources: readonly Source[] = [],
+  /** 最多幾個三角形，0＝照原本；kinds＝哪幾塊是臉、頭髮、飾品，減面時留多一點 */
+  most = 0,
+  kinds: Partial<Record<Kind, readonly Part[]>> = {},
 ): Promise<ModelStats> {
   const g = new GltfWriter();
   const mats = new Materials(g, null, parts);
   const m = skinned(rig, now);
   const primitives: Json[] = [];
   let [points, faces] = [0, 0];
-  for (const l of lumps(parts.map((p) => bake(p, m)))) {
-    const s = shape(g, l);
+  const list = lumps(parts.map((p) => bake(p, m, 0, true)));
+  const zoom = new Map<Paint, number>();
+  for (const [kind, of] of Object.entries(kinds))
+    for (const p of of) zoom.set(p.paint, ZOOM[kind as Kind]);
+  const meshes = await thin(
+    list.map((l) => ({ ...gather(l), zoom: zoom.get(l.paint) ?? 1 })),
+    most,
+  );
+  for (const [i, l] of list.entries()) {
+    const made = meshes[i];
+    if (!made) continue;
+    const s = store(g, made);
     primitives.push({
       attributes: s.attributes,
       indices: s.indices,
@@ -457,6 +513,8 @@ interface VrmInfo {
   cover: Uint8Array | null;
   /** 用了哪些載入的髮型、服裝 */
   sources?: readonly Source[];
+  /** 最多幾個三角形；0＝照原本 */
+  most?: number;
 }
 export async function makeVrm(
   a0: Avatar,
@@ -666,64 +724,91 @@ export async function makeVrm(
   let faceNode = -1;
   let blushMat = -1;
   let blushBase: number[] = [];
-  const mesh = async (name: string, parts: readonly Part[], morph: boolean) => {
-    if (!parts.length) return;
+  const joint = joints.map((k) => world[jointNode.get(k) as number] as Vector3);
+  /** 形狀、跟著哪些骨頭、每種表情怎麼動 */
+  const whole = (l: Lump, name: Kind): Mesh => {
+    const made = gather(l);
+    const n = made.position.length / 3;
+    const bones = new Uint16Array(n * 4);
+    const weights = new Float32Array(n * 4);
+    const pull = new Float32Array(n * 3);
+    let at = 0;
+    for (const b of l.items) {
+      const f = bind.get(b.part) ?? original(b.part);
+      for (let i = 0; i < count(b); i++, at++) {
+        const w = f(i)
+          .sort((p, q) => q[1] - p[1])
+          .slice(0, 4);
+        const all = w.reduce((t, v) => t + v[1], 0) || 1;
+        w.forEach(([k, v], j) => {
+          const s = slot.get(k) as number;
+          bones[at * 4 + j] = s;
+          weights[at * 4 + j] = v / all;
+          (joint[s] as Vector3).toArray().forEach((c, x) => {
+            pull[at * 3 + x] = (pull[at * 3 + x] as number) + (c * v) / all;
+          });
+        });
+      }
+    }
+    if (name !== 'Face') return { ...made, bones, weights, pull, zoom: ZOOM[name] };
+    const shifts = moods.map((other) =>
+      joined(
+        l.items.map((b) => {
+          const found = other.get(b.part.id);
+          const p = found && lean(found);
+          if (!p || p.geo === b.part.geo || p.geo.position.length !== b.position.length)
+            return new Float32Array(b.position.length);
+          return bake(p, m, up).position.map((v, i) => {
+            const d = v - (b.position[i] as number);
+            return Math.abs(d) < 1e-6 ? 0 : d;
+          });
+        }),
+      ),
+    );
+    return { ...made, bones, weights, pull, shifts, zoom: ZOOM.Face };
+  };
+  /* 先把每一塊都做好，再一起減到要的數量 */
+  const kinds = (
+    [
+      ['Face', head],
+      ['Hair', hair.parts],
+      ['Body', wear],
+      ['Accessory', gear],
+    ] as const
+  ).map(([name, parts]) => ({
+    name,
+    lumps: lumps(parts.map((p) => bake(p, m, up))).map((l) => ({
+      l,
+      made: whole(l, name),
+    })),
+  }));
+  const thinned = await thin(
+    kinds.flatMap((v) => v.lumps.map((x) => x.made)),
+    info.most ?? 0,
+  );
+  let turn = 0;
+  for (const { name, lumps: parts } of kinds) {
+    const morph = name === 'Face';
     const primitives: Json[] = [];
-    for (const l of lumps(parts.map((p) => bake(p, m, up)))) {
-      const s = shape(g, l);
+    for (const { l } of parts) {
+      const made = thinned[turn++];
+      if (!made) continue;
+      const s = store(g, made);
       points += s.points;
       tris += s.faces;
-      const bones = new Uint16Array(s.points * 4);
-      const weights = new Float32Array(s.points * 4);
-      let at = 0;
-      for (const b of l.items) {
-        const f = bind.get(b.part) ?? original(b.part);
-        for (let i = 0; i < count(b); i++, at++) {
-          const w = f(i)
-            .sort((p, q) => q[1] - p[1])
-            .slice(0, 4);
-          const all = w.reduce((t, v) => t + v[1], 0) || 1;
-          w.forEach(([k, v], j) => {
-            bones[at * 4 + j] = slot.get(k) as number;
-            weights[at * 4 + j] = v / all;
-          });
-        }
-      }
       const material = await mats.of(l.paint, l.name);
       if (l.items.some((b) => b.part.id.startsWith('blush'))) {
         blushMat = material;
         blushBase = lin(rgb(l.paint.color));
       }
       primitives.push({
-        attributes: {
-          ...s.attributes,
-          JOINTS_0: g.joints(bones),
-          WEIGHTS_0: g.floats(weights, 'VEC4'),
-        },
+        attributes: s.attributes,
         indices: s.indices,
         material,
-        ...(morph
-          ? {
-              targets: moods.map((other) => ({
-                POSITION: g.shift(
-                  joined(
-                    l.items.map((b) => {
-                      const found = other.get(b.part.id);
-                      const p = found && lean(found);
-                      if (!p || p.geo === b.part.geo || p.geo.position.length !== b.position.length)
-                        return new Float32Array(b.position.length);
-                      return bake(p, m, up).position.map((v, i) => {
-                        const d = v - (b.position[i] as number);
-                        return Math.abs(d) < 1e-6 ? 0 : d;
-                      });
-                    }),
-                  ),
-                ),
-              })),
-            }
-          : {}),
+        ...(made.shifts ? { targets: made.shifts.map((v) => ({ POSITION: g.shift(v) })) } : {}),
       });
     }
+    if (!primitives.length) continue;
     const id = g.add('nodes', {
       name,
       mesh: g.add('meshes', {
@@ -735,11 +820,7 @@ export async function makeVrm(
     });
     roots.push(id);
     if (morph) faceNode = id;
-  };
-  await mesh('Face', head, true);
-  await mesh('Hair', hair.parts, false);
-  await mesh('Body', wear, false);
-  await mesh('Accessory', gear, false);
+  }
   g.add('scenes', { nodes: roots });
 
   /* 表情 */

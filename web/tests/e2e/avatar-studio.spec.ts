@@ -31,6 +31,7 @@ interface Doc {
   kept: unknown[];
   set: string[];
   seconds: number;
+  making: Rec;
 }
 interface Cam {
   yaw: number;
@@ -424,6 +425,49 @@ test('VRM 與 GLB @serial', async ({ page }) => {
   const g = read(glb.bytes);
   expect(g.meshes[0].primitives.length).toBeGreaterThan(8);
   expect(g.skins).toBeUndefined();
+
+  /* 少面數：在要的數量以內，骨架、表情照樣在 */
+  const faces = (x: { meshes: Rec[]; accessors: { count: number }[] }) =>
+    x.meshes
+      .flatMap((m) => m.primitives as { indices: number }[])
+      .reduce((s, p) => s + (x.accessors[p.indices]?.count ?? 0) / 3, 0);
+  await page.getByRole('radio', { name: '1.5 萬以內', exact: true }).click();
+  const small = await save(page, '匯出 GLB');
+  expect(small.name).toBe('小夜-low.glb');
+  expect(faces(g)).toBeGreaterThan(60_000);
+  expect(faces(read(small.bytes))).toBeLessThanOrEqual(15_000);
+  expect(faces(read(small.bytes))).toBeGreaterThan(8000);
+  await page.getByRole('radio', { name: 'VRM', exact: true }).click();
+  const thin = read((await save(page, '匯出 VRM')).bytes);
+  expect(faces(thin)).toBeLessThanOrEqual(15_000);
+  expect(thin.skins).toHaveLength(1);
+  const mini = thin.meshes.find((m: { name: string }) => m.name === 'Face');
+  expect(mini.primitives[0].targets).toHaveLength(face.extras.targetNames.length);
+  expect(errors).toEqual([]);
+});
+
+test('建模過程：在預覽裡播、停下來回到原本的畫面、存成 GIF @serial', async ({ page }) => {
+  const errors = await open(page);
+  await on(page, (h) =>
+    h.edit((d) => {
+      d.making = { build: 3, dance: 1, motion: 'doll:step', words: true };
+    }),
+  );
+  await output(page, '建模過程');
+  const film = page.getByTestId('avatar-film');
+  await expect(film).toBeVisible({ timeout: 30_000 });
+  await button(page, '停下來').click();
+  await expect(film).toBeHidden();
+  await expect(page.getByTestId('avatar-canvas')).toHaveCSS('opacity', '1');
+  await page.getByRole('radio', { name: 'GIF', exact: true }).click();
+  await page.getByRole('combobox', { name: '尺寸' }).click();
+  await page.getByRole('option', { name: /^50%/ }).click();
+  const gif = await save(page, '匯出 GIF');
+  expect(gif.name).toBe('立體角色_建模過程.gif');
+  expect(gif.bytes.subarray(0, 3).toString()).toBe('GIF');
+  expect(gif.bytes.length).toBeGreaterThan(50_000);
+  await output(page, '圖片');
+  await expect(film).toBeHidden();
   expect(errors).toEqual([]);
 });
 

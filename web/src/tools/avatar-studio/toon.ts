@@ -12,6 +12,7 @@ import {
   Vector3,
 } from 'three';
 import { type AnimePaint, animeMaterial, lookNow } from './anime/skin';
+import { bending } from './bend';
 import { lineOf, type RGB, rgb, type Stuff, shadeOf } from './color';
 
 export interface Paint {
@@ -245,7 +246,7 @@ export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
   if (p.stuff === 'hair') defines.HAIR = '';
   if (p.receive !== false && !p.flat) defines.RECEIVE = '';
   const m = new ShaderMaterial({
-    vertexShader: WIND + VERTEX,
+    vertexShader: WIND + bending(VERTEX),
     fragmentShader: FRAGMENT,
     defines,
     lights: true,
@@ -277,7 +278,7 @@ export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
 }
 export function lineMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
   const m = new ShaderMaterial({
-    vertexShader: WIND + LINE_VERTEX,
+    vertexShader: WIND + bending(LINE_VERTEX),
     fragmentShader: LINE_FRAGMENT,
     side: BackSide,
     defines: p.map && p.cut ? { CUT: '' } : {},
