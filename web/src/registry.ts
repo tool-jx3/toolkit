@@ -1794,6 +1794,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'TsubuNova', url: 'https://github.com/HarukiExplorer/tsubunova' },
   },
   {
+    id: 'game-vfx',
+    name: '遊戲大招特效',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: '00GameDevs VFX Library',
+      url: 'https://github.com/00vchannel/00GameDevs-VFX-Library',
+    },
+  },
+  {
     id: 'mascot-maker',
     name: '契約吉祥物',
     group: 'G3',

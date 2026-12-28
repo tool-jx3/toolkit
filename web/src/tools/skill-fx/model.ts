@@ -252,7 +252,6 @@ export function cameraAt(cam: FxCamera, u: number): Camera {
     flat: cam.flat,
   };
 }
-export const turnYaw = (v: number) => v - Math.PI * 2 * Math.round(v / (Math.PI * 2));
 
 export function newLayer(d: SkillDoc, make: (id: number) => FxLayer): number {
   const id = Math.max(0, ...d.spell.layers.map((l) => l.id)) + 1;

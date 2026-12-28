@@ -1139,6 +1139,13 @@ export const TOOL_DOCS = {
     attribution:
       '[HarukiExplorer/tsubunova](https://github.com/HarukiExplorer/tsubunova)（MIT；音效是 BigSoundBank 的 CC0 錄音）',
   },
+  'game-vfx': {
+    readme:
+      '107 種 3D 遊戲的特效，挑一個就能播：投射物、光束、範圍招式、爆發與斬擊、漩渦、護盾、煙霧、場景物件，還有把整個畫面變成黑白墨線的衝擊格；照屬性篩選、用字找。每一種有自己的設定（顏色、數量、長短…），也能整份換色；從哪個角度看都可以。光束、法陣、護盾、龍捲風可以一直循環，頭尾自動接好；飛行的可以讓鏡頭跟著。背景透明，或放一個顏色、自己的圖。匯出 WebP、APNG、GIF、連番 PNG、精靈圖、透明 WebM 與 MP4',
+    sources: '[00GameDevs VFX Library](https://github.com/00vchannel/00GameDevs-VFX-Library)',
+    attribution:
+      '[00GameDevs VFX Library](https://github.com/00vchannel/00GameDevs-VFX-Library)（MIT）',
+  },
   finisher: {
     sources: '（本站原創）',
   },

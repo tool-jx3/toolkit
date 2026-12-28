@@ -280,6 +280,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 火焰轉場 火焰漩渦 餘燼 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
   'skill-fx':
     '技能 特效 招式 魔法 立體 3D 粒子 魔法陣 傳送門 火球 閃電 雷 冰 光束 雷射 斬擊 刀光 爆炸 衝擊波 煙霧 火焰 漩渦 黑洞 岩石 護盾 蓄力 發射 命中 音效 配音 遊戲 精靈圖 sprite sheet vfx effect particle spell magic skill エフェクト 技 必殺技 スキル 魔法陣 tsubunova シェーダー shader glsl',
+  'game-vfx':
+    '遊戲特效 大招 特效 招式 技能 立體 3D 必殺技 火球 隕石 流星 黑洞 龍捲風 雷射 光束 閃電 落雷 雷雨 護盾 結界 斬擊 劍雨 箭雨 冰柱 冰霜 煙霧 地面霧 爆炸 煙火 玫瑰 魔法陣 法陣 範圍指示 傳送門 衝擊幀 衝擊格 刀光 精靈圖 sprite sheet vfx effect three.js threejs skill ultimate meteor tornado laser shield explosion エフェクト 必殺技 00gamedevs',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
   'magic-wand':
     '魔杖與變身道具 變身玩具包裝 魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact 玩具 盒子 包裝 吊卡 周邊 商品 食玩 toy package 廣告 線索',
