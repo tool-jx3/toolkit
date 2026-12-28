@@ -137,8 +137,9 @@ export const AROUND: Record<AroundId, { back?: Paint; front?: Paint }> = {
       c.fill();
     },
   },
-  /* 殘影要重畫圖本身，在 scene.ts */
+  /* 殘影、動態模糊要重畫圖本身，在 scene.ts */
   after: {},
+  mblur: {},
   sparkle: {
     front(c, e) {
       each(e, many(e, 14), (life, r) => {
@@ -277,4 +278,86 @@ export const AROUND: Record<AroundId, { back?: Paint; front?: Paint }> = {
   },
   petals: { front: pop('fall', 'flower') },
   notes: { front: pop('rise', 'note') },
+  drip: {
+    front(c, e) {
+      each(e, many(e, 24), (life, r) => {
+        const s = e.u * (0.016 + 0.026 * r(1));
+        const x = e.x + (r(2) - 0.5) * e.w * 0.86;
+        /* 先在原地變大，再越掉越快 */
+        const grow = clamp01(life / 0.35);
+        const fall = clamp01((life - 0.35) / 0.65) ** 2;
+        const y = e.y + e.h * (0.5 * r(3) - 0.02) + fall * e.u * (0.45 + 0.25 * r(4));
+        const a = Math.min(1, life * 8) * clamp01((1 - life) * 5) * e.presence;
+        const R = s * (0.35 + 0.65 * grow);
+        const tail = R * (1.5 + 2.2 * fall);
+        c.globalAlpha = a;
+        const g = c.createLinearGradient(x - R, y, x + R, y);
+        g.addColorStop(0, mix(e.color, '#ffffff', 0.55));
+        g.addColorStop(0.45, e.color);
+        g.addColorStop(1, mix(e.color, '#08243c', 0.35));
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(x, y - tail);
+        c.bezierCurveTo(x + R * 0.35, y - R * 1.1, x + R, y - R * 0.6, x + R, y);
+        c.arc(x, y, R, 0, Math.PI);
+        c.bezierCurveTo(x - R, y - R * 0.6, x - R * 0.35, y - R * 1.1, x, y - tail);
+        c.fill();
+        c.fillStyle = 'rgba(255,255,255,.9)';
+        c.beginPath();
+        c.ellipse(x - R * 0.38, y - R * 0.1, R * 0.16, R * 0.3, 0.3, 0, TAU);
+        c.fill();
+        c.globalAlpha = 1;
+      });
+    },
+  },
+  bolt: {
+    front(c, e) {
+      const slots = 9;
+      const q = e.p * e.times;
+      const i = ((Math.floor(q) % e.times) + e.times) % e.times;
+      const slot = Math.floor(frac(q) * slots);
+      const id = i * slots + slot;
+      const wild = hashUnit(e.seed, id, 170) < 0.4;
+      if (!(hashUnit(e.seed, i, 171) < e.random ? wild : slot < 3)) return;
+      /* 從一邊穿過圖到對面，中間岔出幾條細的 */
+      const from = hashUnit(e.seed, i, 172) * TAU;
+      const far = Math.hypot(e.w, e.h) * 0.56;
+      const [dx, dy] = [Math.cos(from), Math.sin(from)];
+      const jag = (n: number, wide: number, ch: number) =>
+        Array.from({ length: n + 1 }, (_, j) =>
+          j && j < n ? (hashUnit(e.seed, id * 31 + j, ch) - 0.5) * wide * e.u : 0,
+        );
+      const main = jag(14, 0.17, 173).map((off, j): [number, number] => {
+        const k = lerp(-far, far, j / 14);
+        return [e.x + dx * k - dy * off, e.y + dy * k + dx * off];
+      });
+      const lines = [{ pts: main, k: 1 }];
+      const forks = 1 + Math.round(4 * e.strength);
+      for (let n = 0; n < forks; n++) {
+        const r = (ch: number) => hashUnit(e.seed, id * 17 + n, 180 + ch);
+        const [x, y] = main[2 + Math.floor(r(0) * 10)]!;
+        const a = from + (r(1) < 0.5 ? -1 : 1) * (0.4 + r(2) * 0.7);
+        const long = e.u * (0.14 + 0.2 * r(3));
+        const pts = jag(6, 0.07, 190 + n).map((off, j): [number, number] => {
+          const k = (j / 6) * long;
+          return [x + Math.cos(a) * k - Math.sin(a) * off, y + Math.sin(a) * k + Math.cos(a) * off];
+        });
+        lines.push({ pts, k: 0.45 });
+      }
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      for (const { pts, k } of lines)
+        for (const [wide, color, a] of [
+          [0.05, e.color, 0.16],
+          [0.022, e.color, 0.5],
+          [0.008, '#ffffff', 1],
+        ] as const) {
+          c.lineWidth = Math.max(1, e.u * wide * k);
+          c.strokeStyle = alpha(color, a * e.presence * (0.4 + 0.6 * e.strength));
+          c.beginPath();
+          for (const [j, [x, y]] of pts.entries()) j ? c.lineTo(x, y) : c.moveTo(x, y);
+          c.stroke();
+        }
+    },
+  },
 };

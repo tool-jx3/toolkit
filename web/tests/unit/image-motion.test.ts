@@ -1,7 +1,8 @@
 /** 圖片動態產生器（docs/refactor/specs/image-motion.md）：存檔、時間怎麼分段、動作接不接得起來、現成的組合 */
 import { describe, expect, it } from 'vitest';
+import { mineFile, readMine, removeMine, saveMine, useMine } from '@/tools/image-motion/mine';
 import * as m from '@/tools/image-motion/model';
-import { applyPreset, PRESETS, presetPatch } from '@/tools/image-motion/presets';
+import { applyPart, cleanPart, PRESETS, partOf, partPatch } from '@/tools/image-motion/presets';
 import {
   AROUND_IDS,
   addPose,
@@ -17,12 +18,16 @@ import {
   MOTIONS,
   momentAt,
   OUT_IDS,
+  type Phase,
   type Pose,
+  pathPoints,
+  phaseWeight,
   plan,
   poseAt,
   REST,
 } from '@/tools/image-motion/rules';
 import { EFFECT_LABEL, IN_LABEL, MOTION_LABEL, OUT_LABEL } from '@/tools/image-motion/strings';
+import { shrinkTries } from '@/ui/PictureMotion';
 
 const doc = (o: Partial<m.MotionDoc> = {}): m.MotionDoc => ({ ...m.initialDoc(), ...o });
 const again = (v: unknown) => m.normalize(JSON.parse(JSON.stringify(v)));
@@ -36,6 +41,14 @@ describe('存檔', () => {
       image: { id: 'a', name: '劍.png', width: 10, height: 20 },
       back: { id: 'b', name: '背面.png', width: 10, height: 20 },
       text: '獲得道具！\n鑰匙',
+      backdrop: 'image',
+      backdropImage: { id: 'c', name: '背景.jpg', width: 30, height: 20 },
+      pathBends: [
+        [10, -40],
+        [-30, 20],
+      ],
+      inColor: '#112233',
+      outMotif: 'star',
     });
     expect(again(full)).toEqual(full);
   });
@@ -71,11 +84,21 @@ describe('存檔', () => {
   });
 });
 
+describe('以前的存檔', () => {
+  it('「走過去再走回來」的開關換成走法；沒有的欄位維持原本的樣子', () => {
+    expect(m.normalize({ pathBack: false }).pathWay).toBe('once');
+    expect(m.normalize({ pathBack: true }).pathWay).toBe('back');
+    const old = m.normalize({ effects: [{ id: 'glow', strength: 40 }] });
+    expect(old.effects[0]!.phases).toEqual(['in', 'main', 'out']);
+    expect(old).toMatchObject({ backdrop: 'none', pivot: 'center', inMoves: true, inColor: '' });
+  });
+});
+
 describe('有哪些', () => {
   it('每一種都有名字，同一格清單裡不重複', () => {
-    expect([MOTION_IDS.length, EFFECT_IDS.length]).toEqual([23, 33]);
-    expect([IN_IDS.length - 1, OUT_IDS.length - 1]).toEqual([39, 38]);
-    expect(PRESETS).toHaveLength(23);
+    expect([MOTION_IDS.length, EFFECT_IDS.length]).toEqual([25, 49]);
+    expect([IN_IDS.length - 1, OUT_IDS.length - 1]).toEqual([55, 54]);
+    expect(PRESETS).toHaveLength(34);
     const lists = [
       MOTION_IDS.map((v) => MOTION_LABEL[v]),
       EFFECT_IDS.map((v) => EFFECT_LABEL[v]),
@@ -154,15 +177,66 @@ describe('動作', () => {
     expect(new Set(all.map((p) => JSON.stringify(p))).size).toBeGreaterThan(10);
   });
   it('單程的移動停在終點；頭尾接不起來要標出來', () => {
-    const d = doc({ motions: [m.newMotion('path')], pathX: 50, pathY: -20, pathBack: false });
+    const d = doc({ motions: [m.newMotion('path')], pathX: 50, pathY: -20, pathWay: 'once' });
     expect(poseAt(d, 1, 1)).toMatchObject({ x: 0.5, y: -0.2 });
     expect(isOpenPath(d)).toBe(true);
-    expect(isOpenPath({ ...d, pathBack: true })).toBe(false);
+    expect(isOpenPath({ ...d, pathWay: 'back' })).toBe(false);
     expect(isOpenPath({ ...d, pathX: 0, pathY: 0 })).toBe(false);
   });
   it('疊在一起：位移與角度相加、倍率相乘', () => {
     const p = addPose(addPose(REST, { x: 1, rot: 10, sx: 2 }), { x: 2, rot: 5, sx: 3, alpha: 0.5 });
     expect(p).toMatchObject({ x: 3, rot: 15, sx: 6, sy: 1, alpha: 0.5 });
+  });
+});
+
+describe('自訂移動的路線', () => {
+  const walk = (o: Partial<m.MotionDoc>) =>
+    doc({ motions: [m.newMotion('path')], pathX: 100, pathY: 0, ...o });
+  const at = (d: m.MotionDoc, p: number) => poseAt(d, p, 1);
+  it('照長度走，每個轉折點都會經過；圓滑的也是', () => {
+    const d = walk({ pathWay: 'once', pathCurve: false, pathBends: [[0, 100]] });
+    /* 100＋141：走了 100 時在轉折點 */
+    expect(at(d, 1 / (1 + Math.SQRT2))).toMatchObject({
+      x: expect.closeTo(0),
+      y: expect.closeTo(1),
+    });
+    const near = pathPoints({ ...d, pathCurve: true });
+    expect(near.some(([x, y]) => Math.hypot(x, y - 1) < 1e-9)).toBe(true);
+    expect(near.at(-1)).toEqual([1, 0]);
+  });
+  it('繞一圈回到起點；來回在中間到終點', () => {
+    const round = walk({ pathWay: 'round', pathBends: [[50, 80]] });
+    same(at(round, 0), at(round, 1));
+    expect(at(walk({}), 0.5)).toMatchObject({ x: expect.closeTo(1), y: 0 });
+  });
+  it('朝前進的方向轉；往左走時翻面', () => {
+    expect(at(walk({ pathFace: 'turn', pathX: 0, pathY: 50, pathWay: 'once' }), 0.5).rot).toBe(90);
+    const flip = walk({ pathFace: 'flip' });
+    expect([at(flip, 0.25).sx, at(flip, 0.75).sx]).toEqual([1, -1]);
+  });
+});
+
+describe('轉動的中心', () => {
+  it.each(['spin', 'turnback', 'sway'] as const)('%s：以上面為準時，上面那一點不動', (id) => {
+    const d = doc({ motions: [m.newMotion(id)], pivot: 'top' });
+    for (const p of [0.1, 0.3, 0.7]) {
+      const v = poseAt(d, p, 0.8);
+      const a = (v.rot * Math.PI) / 180;
+      expect(v.x + 0.4 * Math.sin(a)).toBeCloseTo(0);
+      expect(v.y - 0.4 * Math.cos(a)).toBeCloseTo(-0.4);
+    }
+  });
+});
+
+describe('效果用在哪一段', () => {
+  it('只選動作時，登場與退場裡沒有；全選時一直都在', () => {
+    const d = doc({ inKind: 'fade', inSeconds: 1, outKind: 'fade', outSeconds: 1, main: 2 });
+    const p = plan(d);
+    const at = (on: Phase[], t: number) => phaseWeight(on, p, t);
+    expect([at(['main'], 0.2), at(['main'], 2), at(['main'], 3.8)]).toEqual([0, 1, 0]);
+    expect(at(['in'], 0.2)).toBe(1);
+    expect(at(['in'], 2)).toBe(0);
+    for (const t of [0, 0.99, 1, 2, 3.01, 4]) expect(at(['in', 'main', 'out'], t)).toBe(1);
   });
 });
 
@@ -182,16 +256,53 @@ describe('現成的組合', () => {
   it.each(PRESETS.map((p) => [p.name, p] as const))('%s：存得起來，不動圖、文字與尺寸', (_, p) => {
     const mine = doc({ source: 'text', text: '我的字', side: 200, fit: 'custom', seed: 9 });
     const d = structuredClone(mine);
-    applyPreset(d, p);
+    applyPart(d, p.part);
     expect(again(d)).toEqual(d);
     expect(d).toMatchObject({ source: 'text', text: '我的字', side: 200, fit: 'custom', seed: 9 });
   });
   it('換組合不會留著上一個的東西；名字不同樣子就不同', () => {
     const d = doc();
-    for (const p of PRESETS) applyPreset(d, p);
+    for (const p of PRESETS) applyPart(d, p.part);
     const last = doc();
-    applyPreset(last, PRESETS.at(-1)!);
+    applyPart(last, PRESETS.at(-1)!.part);
     expect(d).toEqual(last);
-    expect(new Set(PRESETS.map((p) => JSON.stringify(presetPatch(p)))).size).toBe(PRESETS.length);
+    expect(new Set(PRESETS.map((p) => JSON.stringify(partPatch(p.part)))).size).toBe(
+      PRESETS.length,
+    );
+  });
+});
+
+describe('我的組合', () => {
+  it('只存組合管的設定；存成檔案再讀回來一樣，名稱重複加編號', () => {
+    const d = doc({ side: 200, text: '字', pathBends: [[3, 4]], ease: 'slam' });
+    expect(cleanPart(JSON.parse(JSON.stringify(partOf(d))))).toEqual(partOf(d));
+    expect(saveMine(d, '漂浮')).toBe(true);
+    const [first] = useMine.getState().data.items;
+    expect(first!.part).not.toHaveProperty('text');
+    expect(readMine(mineFile([first!]))).toEqual({ added: 1, dropped: 0 });
+    const list = useMine.getState().data.items;
+    expect(list.map((v) => v.name)).toEqual(['漂浮', '漂浮（2）']);
+    expect(list[1]!.part).toEqual(first!.part);
+    for (const v of list) removeMine(v.id);
+  });
+  it('不是組合檔就不收；滿了就不再加', () => {
+    for (const bad of ['', '{', '{}', '[]', '{"format":"x","sets":[{}]}'])
+      expect(readMine(bad)).toBe(null);
+    for (let i = 0; i < 29; i++) saveMine(doc(), 'x');
+    const file = mineFile(useMine.getState().data.items.slice(0, 3));
+    expect(readMine(file)).toEqual({ added: 1, dropped: 2 });
+    expect(saveMine(doc(), 'x')).toBe(false);
+    for (const v of useMine.getState().data.items) removeMine(v.id);
+  });
+});
+
+describe('檔案上限', () => {
+  it('先減色、再減格數、最後才縮小；第一個就是原本的設定', () => {
+    const list = shrinkTries({ format: 'apng', fps: 24, scale: 1, colors: 128 }, 0.8);
+    expect(list[0]).toMatchObject({ scale: 1, fps: 24, colors: 128 });
+    expect(list[1]).toMatchObject({ scale: 1, fps: 24, colors: 64 });
+    const work = list.map((v) => v.scale ** 2 * v.fps);
+    expect(list.findIndex((v) => v.fps < 24)).toBeLessThan(list.findIndex((v) => v.scale < 1));
+    expect(work.at(-1)).toBeLessThan(work[0]! / 20);
   });
 });

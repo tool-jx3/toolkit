@@ -3,11 +3,14 @@
  * 動畫是「給時間、回傳一張圖」的函式 `frame(t)`（`@/core/vector` 的 Picture），同樣的時間一定畫出同樣的圖。
  */
 import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
+import type { CutinTry } from '@/ccfolia/cutins';
 import { safeFileName } from '@/core/files';
 import { type AnimationExportFormat, type AnimationSource, exportAnimation } from '@/core/timeline';
 import { drawPicture, type Picture, pictureBlob } from '@/core/vector';
 import { facesReady } from '@/core/vector/faces';
 import { type ExportOutput, ExportPanel, type ExportSettings, useWebpSupport } from './ExportPanel';
+import { Field } from './Field';
+import { Select } from './Select';
 import { Stage, type StageProps } from './Stage';
 import { Transport } from './Transport';
 import { useShownFaces } from './usePictureFaces';
@@ -41,6 +44,7 @@ export function PictureMotionStage({
   testId,
   playback,
   transport = true,
+  speed = false,
   children,
   ...stage
 }: {
@@ -50,6 +54,8 @@ export function PictureMotionStage({
   playback: Playback;
   /** 下面的播放列（停住編輯時關掉） */
   transport?: boolean;
+  /** 播放列多一格「速度」：只影響預覽，匯出不變 */
+  speed?: boolean;
   /** 疊在畫面上的操作層（座標是圖的原始尺寸） */
   children?: ReactNode;
 } & Partial<Omit<StageProps, 'width' | 'height' | 'children'>>) {
@@ -84,7 +90,14 @@ export function PictureMotionStage({
         />
         {children}
       </Stage>
-      {transport ? <Transport {...playback} /> : null}
+      {transport ? (
+        <Transport
+          {...playback}
+          {...(speed
+            ? { onRateChange: playback.setRate, rateRange: [0.25, 2], rateStep: 0.25 }
+            : {})}
+        />
+      ) : null}
     </div>
   );
 }
@@ -125,6 +138,39 @@ const WITH_COLORS: Record<string, string> = {
   apng: '透明的邊緣最乾淨；減到 256 色時檔案也不大。CCFOLIA 可以用。',
 };
 
+/** 放不進上限時依序放棄的東西：先減色（或收透明度），再減格數，最後才縮小 */
+export function shrinkTries(
+  s: Pick<ExportSettings, 'format' | 'fps' | 'scale' | 'colors'>,
+  quality?: number,
+): CutinTry[] {
+  const base: CutinTry = {
+    scale: s.scale,
+    fps: s.fps,
+    colors: s.colors ?? 0,
+    quality: quality ?? 1,
+  };
+  const less: Partial<CutinTry>[] =
+    s.format === 'apng'
+      ? [256, 128, 64].filter((c) => !base.colors || c < base.colors).map((colors) => ({ colors }))
+      : s.format === 'webp'
+        ? [
+            { alpha: 16, quality: Math.min(quality ?? 1, 0.8) },
+            { alpha: 12, quality: 0.6 },
+          ]
+        : [];
+  const list = [base, ...less.map((v) => ({ ...base, ...v }))];
+  const last = list[list.length - 1] ?? base;
+  const fps = [15, 12, 10].filter((v) => v < s.fps);
+  list.push(...fps.map((v) => ({ ...last, fps: v })));
+  const slow = fps[fps.length - 1] ?? s.fps;
+  /* 縮小時格數留多一點，動作才順 */
+  const smooth = fps[0] ?? s.fps;
+  for (const k of [0.85, 0.7, 0.55, 0.42, 0.32, 0.24])
+    list.push({ ...last, fps: k > 0.5 ? smooth : slow, scale: s.scale * k });
+  return list;
+}
+const byteLabel = (v: number) => (v ? `${v / 1_000_000} MB` : '不限');
+
 export function PictureMotionExport({
   clip,
   name,
@@ -138,6 +184,7 @@ export function PictureMotionExport({
   fpsOptions = [10, 15, 20, 30],
   scaleOptions = [0.5, 0.75, 1, 1.5, 2],
   sequence = false,
+  maxBytesOptions,
   parts,
 }: {
   clip: PictureClip;
@@ -160,6 +207,8 @@ export function PictureMotionExport({
   scaleOptions?: readonly number[];
   /** 多一種「連番 PNG」（ZIP），給影片剪輯軟體用 */
   sequence?: boolean;
+  /** 「檔案上限」的選單（位元組，0＝不限）：超過時自動減色、減格數、縮小到放得進去 */
+  maxBytesOptions?: readonly number[];
   /** 分開存：每一份各一個檔案，可以逐一下載或打包成 ZIP；不給時存 clip 一個檔案 */
   parts?: readonly { name: string; clip: PictureClip }[];
 }) {
@@ -175,6 +224,8 @@ export function PictureMotionExport({
   const settings = fpsOptions.includes(chosen.fps)
     ? chosen
     : { ...chosen, fps: fpsOptions[0] ?? fps };
+  const [maxBytes, setMaxBytes] = useState(maxBytesOptions?.[0] ?? 0);
+  const capped = maxBytes > 0 && ['gif', 'webp', 'apng'].includes(settings.format);
   const formats = useMemo(
     () =>
       FORMATS.filter((f) => sequence || f.id !== 'zip').map((f) => ({
@@ -197,6 +248,18 @@ export function PictureMotionExport({
       onSettingsChange={setSettings}
       resetKey={parts ?? clip}
       headerShortcut
+      limit={capped ? { bytes: maxBytes, label: '檔案上限' } : null}
+      extra={
+        maxBytesOptions && (
+          <Field label="檔案上限" hint="超過時自動減色、減少格數，再不行才縮小。">
+            <Select
+              value={String(maxBytes)}
+              onValueChange={(v) => setMaxBytes(Number(v))}
+              options={maxBytesOptions.map((v) => ({ value: String(v), label: byteLabel(v) }))}
+            />
+          </Field>
+        )
+      }
       onExport={async (s, { signal, onProgress }) => {
         const save = async (
           clip: PictureClip,
@@ -222,6 +285,33 @@ export function PictureMotionExport({
             return {
               ...(await pictureBlob(clip.frame(t), 'png', s.scale)),
               fileName: `${base}.png`,
+            };
+          }
+          if (capped) {
+            const { fitCutin } = await import('@/ccfolia/cutins');
+            const f = await fitCutin(clipSource(clip), {
+              title: base,
+              format: s.format as 'gif' | 'webp' | 'apng',
+              tries: shrinkTries(s, webpQuality),
+              maxBytes,
+              plays: fixedPlays ?? s.plays,
+              signal,
+              onProgress,
+            });
+            const less = [
+              s.format === 'apng' && f.by.colors !== (s.colors ?? 0) && `${f.by.colors} 色`,
+              f.by.fps !== s.fps && `每秒 ${f.by.fps} 格`,
+              f.by.scale !== s.scale && `縮成 ${Math.round((f.by.scale / s.scale) * 100)}%`,
+              !!f.by.alpha && '半透明簡化',
+            ].filter(Boolean);
+            return {
+              blob: f.blob,
+              fileName: `${base}.${f.ext}`,
+              width: f.width,
+              height: f.height,
+              frames: Math.max(1, Math.round(clip.duration * f.by.fps)),
+              duration: clip.duration,
+              ...(less.length ? { details: [{ label: '自動調整', value: less.join('、') }] } : {}),
             };
           }
           const r = await exportAnimation(clipSource(clip), {
