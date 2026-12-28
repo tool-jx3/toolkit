@@ -22,11 +22,13 @@ export interface TtfSpec {
   xHeight: number;
   /** OS/2 的寬度等級（5＝一般、7＝寬） */
   width: number;
+  /** 字重（預設 900，標成粗體；只在安裝到電腦時有用） */
+  weight?: number;
   glyphs: Readonly<Record<string, GlyphOutline>>;
   notdef: GlyphOutline;
   /** 同形的字：字 → 用哪個字的外框 */
   alias: Readonly<Record<string, string>>;
-  /** 字距調整（左、右、格數） */
+  /** 字距調整（左、右、格數）；空的就不寫 kern 表 */
   kern: readonly (readonly [string, string, number])[];
 }
 
@@ -46,7 +48,7 @@ function os2(spec: TtfSpec, codes: readonly number[], widths: readonly number[])
   return words([
     4,
     avg,
-    900, // 字重
+    spec.weight ?? 900, // 字重
     spec.width,
     0, // 可以嵌入、可以安裝
     ...[650, 600, 0, 75, 650, 600, 0, 350], // 上下標
@@ -56,7 +58,7 @@ function os2(spec: TtfSpec, codes: readonly number[], widths: readonly number[])
     ...[0x0200, 0x0a00, 0, 0, 0], // PANOSE
     ...[0x0000, 0x0003, 0, 0, 0, 0, 0, 0], // 拉丁字母
     ...vend,
-    0x0020 | 0x0080, // 粗體、用 typo 的行高
+    (spec.weight ?? 900) >= 700 ? 0x0020 | 0x0080 : 0x0040 | 0x0080, // 粗體或一般、用 typo 的行高
     Math.min(...codes),
     Math.max(...codes),
     spec.ascent,
@@ -133,7 +135,7 @@ export function buildTtf(spec: TtfSpec): Uint8Array {
       codes,
       list.map((g) => g.advance),
     ),
-    kern: kernTable(spec, gid),
+    ...(spec.kern.length ? { kern: kernTable(spec, gid) } : {}),
     name: nameTable([
       [0, 'Copyright (c) 2026 tool-jx3'],
       [1, spec.family],

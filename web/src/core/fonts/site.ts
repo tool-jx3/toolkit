@@ -8,6 +8,16 @@ export type SiteFontId =
   | 'bulkhead'
   | 'cubic-11'
   | 'drybrush'
+  | 'dots-round-thin'
+  | 'dots-round'
+  | 'dots-round-bold'
+  | 'dots-tall'
+  | 'dots-tall-bold'
+  | 'dots-wide'
+  | 'dots-wide-bold'
+  | 'dots-diamond'
+  | 'dots-star'
+  | 'dots-heart'
   | 'fuxie'
   | 'fusion-pixel-10'
   | 'igyou-1'
@@ -34,6 +44,8 @@ export interface SiteFont {
    * 名稱與樣張用到的字要和 `web/scripts/site-font/` 裡 igyou.py、fuxie.py、notauchi.py 的 `PREVIEW` 一致。
    */
   sample?: string;
+  /** 樣張放大顯示（點排成的字，太小看不出點的形狀） */
+  bigSample?: boolean;
   /** 字認不得：介面上的名稱不用這套字型顯示 */
   unreadable?: boolean;
 }
@@ -54,6 +66,86 @@ export const SITE_FONTS: Record<SiteFontId, SiteFont> = {
     label: '刷痕體',
     note: '粗筆刷、墨快乾掉的英文與數字；大小寫是兩種寫法，中文會用備用字型',
     latinOnly: true,
+  },
+  'dots-round-thin': {
+    id: 'dots-round-thin',
+    family: 'TK Dots Round Thin',
+    label: '點陣體（圓點・細）',
+    note: '小圓點排成的字，點與點分開；字要大一點才清楚；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
+  },
+  'dots-round': {
+    id: 'dots-round',
+    family: 'TK Dots Round',
+    label: '點陣體（圓點）',
+    note: '像車站跑馬燈、LED 看板的圓點英數；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
+  },
+  'dots-round-bold': {
+    id: 'dots-round-bold',
+    family: 'TK Dots Round Bold',
+    label: '點陣體（圓點・粗）',
+    note: '圓點大到黏在一起，邊緣一顆一顆鼓起來的粗字；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
+  },
+  'dots-tall': {
+    id: 'dots-tall',
+    family: 'TK Dots Tall',
+    label: '點陣體（直條・細）',
+    note: '每個點是直的短線，像細雨；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
+  },
+  'dots-tall-bold': {
+    id: 'dots-tall-bold',
+    family: 'TK Dots Tall Bold',
+    label: '點陣體（直條・粗）',
+    note: '直的線連成一條，橫的線變成一排柵欄；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
+  },
+  'dots-wide': {
+    id: 'dots-wide',
+    family: 'TK Dots Wide',
+    label: '點陣體（橫條・細）',
+    note: '每個點是橫的短線，像收訊不好的畫面；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
+  },
+  'dots-wide-bold': {
+    id: 'dots-wide-bold',
+    family: 'TK Dots Wide Bold',
+    label: '點陣體（橫條・粗）',
+    note: '橫的線連成一條，像舊螢幕的掃描線；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
+  },
+  'dots-diamond': {
+    id: 'dots-diamond',
+    family: 'TK Dots Diamond',
+    label: '點陣體（菱形）',
+    note: '菱形排成的字，像十字繡、拼磚；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
+  },
+  'dots-star': {
+    id: 'dots-star',
+    family: 'TK Dots Star',
+    label: '點陣體（星星）',
+    note: '四角星星排成的字；字要大才看得出星星；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
+  },
+  'dots-heart': {
+    id: 'dots-heart',
+    family: 'TK Dots Heart',
+    label: '點陣體（愛心）',
+    note: '愛心排成的字；字要大才看得出愛心；中文會用備用字型',
+    latinOnly: true,
+    bigSample: true,
   },
   'cubic-11': {
     id: 'cubic-11',

@@ -1,5 +1,13 @@
 /** 現成的組合：只管動作、效果、登場退場與時間，不動圖、文字與尺寸 */
-import { type EffectItem, initialDoc, type MotionDoc, newEffect, newMotion } from './model';
+import { asRecord } from '@/core/storage';
+import {
+  type EffectItem,
+  initialDoc,
+  type MotionDoc,
+  newEffect,
+  newMotion,
+  normalize,
+} from './model';
 import type { EffectId, MotionId, MotionItem } from './rules';
 
 const mv = (id: MotionId, amount?: number, times?: number): MotionItem => {
@@ -17,21 +25,31 @@ const KEYS = [
   'ease',
   'pathX',
   'pathY',
-  'pathBack',
+  'pathBends',
+  'pathCurve',
+  'pathWay',
+  'pathFace',
+  'pivot',
   'reverse',
   'inKind',
   'inSeconds',
   'inEase',
+  'inColor',
+  'inMotif',
+  'inMoves',
   'main',
   'outKind',
   'outSeconds',
   'outEase',
+  'outColor',
+  'outMotif',
+  'outMoves',
   'holdIn',
   'holdOut',
   'gap',
   'loop',
 ] as const satisfies readonly (keyof MotionDoc)[];
-type Part = Partial<Pick<MotionDoc, (typeof KEYS)[number]>>;
+export type Part = Partial<Pick<MotionDoc, (typeof KEYS)[number]>>;
 export interface Preset {
   id: string;
   name: string;
@@ -176,6 +194,87 @@ export const PRESETS: readonly Preset[] = [
     part: { motions: [mv('flag', 4, 2)], main: 2 },
   },
   {
+    id: 'ghost',
+    name: '幽靈',
+    group: LOOP,
+    part: {
+      motions: [mv('drift', 5, 1), mv('wind', 7, 2)],
+      effects: [
+        fx('flicker', { strength: 45, times: 2, random: 0 }),
+        fx('aura', { color: '#9fd8ff', strength: 45 }),
+      ],
+      main: 4,
+    },
+  },
+  {
+    id: 'ablaze',
+    name: '燒起來了',
+    group: LOOP,
+    part: {
+      motions: [mv('tremble', 0.4, 20)],
+      effects: [fx('flame', { strength: 75 }), fx('ember', { strength: 70 })],
+      main: 2.4,
+    },
+  },
+  {
+    id: 'awaken',
+    name: '覺醒',
+    group: LOOP,
+    part: {
+      motions: [mv('updown', 2)],
+      effects: [
+        fx('aura', { strength: 85, times: 2 }),
+        fx('inner', { color: '#bfe0ff', strength: 70 }),
+        fx('bolt', { strength: 60, times: 2 }),
+      ],
+      main: 3,
+    },
+  },
+  {
+    id: 'gaming',
+    name: '電競彩虹',
+    group: LOOP,
+    part: { motions: [mv('spin')], effects: [fx('rainbow'), fx('rays', { color: '#ffffff' })] },
+  },
+  {
+    id: 'videotape',
+    name: '錄影帶裡的人',
+    group: LOOP,
+    part: { motions: [], effects: [fx('vhs', { strength: 65 })], main: 3 },
+  },
+  {
+    id: 'mirage',
+    name: '海市蜃樓',
+    group: LOOP,
+    part: {
+      motions: [mv('updown', 1.5)],
+      effects: [fx('heat', { strength: 70 }), fx('focus', { strength: 14 })],
+      main: 4,
+    },
+  },
+  {
+    id: 'falling-leaf',
+    name: '搖搖晃晃落下',
+    group: SHOW,
+    part: {
+      inKind: 'fade',
+      inSeconds: 0.5,
+      motions: [mv('path', 0, 1), mv('sway', 14, 3)],
+      pathX: 0,
+      pathY: 90,
+      pathBends: [
+        [22, 22],
+        [-22, 45],
+        [18, 68],
+      ],
+      pathWay: 'once',
+      effects: [],
+      main: 3.4,
+      outKind: 'fade',
+      outSeconds: 0.5,
+    },
+  },
+  {
     id: 'clue',
     name: '線索浮現',
     group: SHOW,
@@ -287,15 +386,84 @@ export const PRESETS: readonly Preset[] = [
       outSeconds: 0.8,
     },
   },
+  {
+    id: 'blossom',
+    name: '花瓣中現身',
+    group: SHOW,
+    part: {
+      inKind: 'motif',
+      inSeconds: 1.8,
+      inEase: 'linear',
+      motions: [mv('updown', 2)],
+      effects: [fx('petals', { strength: 45 })],
+      main: 3,
+      outKind: 'motif',
+      outSeconds: 1.6,
+      outEase: 'linear',
+    },
+  },
+  {
+    id: 'slashed',
+    name: '一刀兩斷',
+    group: SHOW,
+    part: {
+      main: 0.8,
+      motions: [],
+      outKind: 'slash',
+      outSeconds: 1.1,
+      outEase: 'linear',
+      gap: 0.4,
+      loop: false,
+    },
+  },
+  {
+    id: 'icebound',
+    name: '冰封',
+    group: SHOW,
+    part: {
+      inKind: 'freeze',
+      inSeconds: 1.4,
+      inEase: 'linear',
+      motions: [],
+      effects: [fx('inner', { color: '#bfe9ff', strength: 70 }), fx('sparkle')],
+      outKind: 'fade',
+      loop: false,
+    },
+  },
+  {
+    id: 'neon-logo',
+    name: '科幻標誌',
+    group: SHOW,
+    part: {
+      inKind: 'trace',
+      inSeconds: 1.6,
+      inEase: 'linear',
+      inColor: '#7fe8ff',
+      motions: [],
+      effects: [
+        fx('glow', { color: '#59e0ff', strength: 60 }),
+        fx('glitch', { strength: 35, times: 2 }),
+      ],
+      outKind: 'corrupt',
+      outSeconds: 0.7,
+      outEase: 'linear',
+    },
+  },
 ];
 
-export function applyPreset(d: MotionDoc, p: Preset): void {
-  const first = initialDoc();
-  const next = { ...first, effects: [], ...p.part };
+/** 換掉組合管的設定，其他的不動 */
+export function applyPart(d: MotionDoc, part: Part): void {
+  const next = { ...initialDoc(), effects: [], ...part };
   Object.assign(d, Object.fromEntries(KEYS.map((k) => [k, structuredClone(next[k])])));
 }
-export const presetPatch = (p: Preset): Partial<MotionDoc> => {
+/** 現在的設定裡，組合管的那些 */
+export const partOf = (d: MotionDoc): Part =>
+  Object.fromEntries(KEYS.map((k) => [k, structuredClone(d[k])]));
+/** 不認得、超出範圍的值整理好 */
+export const cleanPart = (raw: unknown): Part =>
+  partOf(normalize({ ...initialDoc(), ...asRecord(raw) }));
+export const partPatch = (part: Part): Partial<MotionDoc> => {
   const d = initialDoc();
-  applyPreset(d, p);
-  return Object.fromEntries(KEYS.map((k) => [k, d[k]]));
+  applyPart(d, part);
+  return partOf(d);
 };

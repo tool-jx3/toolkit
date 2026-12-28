@@ -11,7 +11,7 @@ import type { PictureClip } from '@/ui/PictureMotion';
 import { AROUND, type AroundEnv } from './around';
 import { type Ctx, ctxOf, type Layer, Pool } from './canvas';
 import { applyEntry, changesPixels } from './entry';
-import { easeOf, type MotionDoc } from './model';
+import { easeOf, entryColor, type MotionDoc } from './model';
 import {
   addPose,
   clamp01,
@@ -23,6 +23,7 @@ import {
   momentAt,
   type Plan,
   type Pose,
+  phaseWeight,
   plan,
   poseAt,
 } from './rules';
@@ -182,14 +183,48 @@ const WIDE_SKIN = new Set([
   'dropout',
   'holo',
   'focus',
+  'echo',
+  'vhs',
+  'corrupt',
+  'wave',
+  'heat',
+  'edges',
+  'flame',
+  'aura',
 ]);
-const WIDE_ENTRY = new Set<EntryId>(['blur', 'white', 'warp', 'glitch', 'melt', 'sand', 'shards']);
+const WIDE_ENTRY = new Set<EntryId>([
+  'blur',
+  'white',
+  'warp',
+  'glitch',
+  'melt',
+  'sand',
+  'shards',
+  'swirl',
+  'peel',
+  'gather',
+  'split',
+  'slash',
+  'trace',
+  'vhs',
+  'corrupt',
+  'jpeg',
+  'smoke',
+  'motif',
+]);
 
+interface Entering {
+  side: 'in' | 'out';
+  id: EntryId;
+  k: number;
+  raw: number;
+}
 export class Renderer {
   private readonly pool = new Pool();
   private readonly plan: Plan;
   private readonly content: Content;
   private readonly tall: number;
+  private readonly wide: number;
   private readonly skins: MotionDoc['effects'];
   private readonly around: MotionDoc['effects'];
   private readonly faces = new Map<string, Layer>();
@@ -200,6 +235,7 @@ export class Renderer {
     this.plan = timingOf(d);
     this.content = contentOf(d, art);
     this.tall = this.content.h / this.content.u;
+    this.wide = this.content.w / this.content.u;
     const on = d.effects.filter((e) => e.on && e.strength > 0);
     this.skins = on.filter((e) => !isAround(e.id));
     this.around = on.filter((e) => isAround(e.id));
@@ -226,17 +262,17 @@ export class Renderer {
     return c;
   }
   /** 正在登場或退場時：哪一種、走到哪裡（1＝到位） */
-  private entry(m: Moment): { id: EntryId; k: number; raw: number } | null {
+  private entry(m: Moment): Entering | null {
     const { d } = this;
     if (d.inKind !== 'none' && m.entered < 1)
-      return { id: d.inKind, k: easeOf(d.inEase)(m.entered), raw: m.entered };
+      return { side: 'in', id: d.inKind, k: easeOf(d.inEase)(m.entered), raw: m.entered };
     if (d.outKind !== 'none' && m.left > 0)
-      return { id: d.outKind, k: 1 - easeOf(d.outEase)(m.left), raw: 1 - m.left };
+      return { side: 'out', id: d.outKind, k: 1 - easeOf(d.outEase)(m.left), raw: 1 - m.left };
     return null;
   }
-  private pose(t: number): Pose {
+  pose(t: number): Pose {
     const m = momentAt(this.d, this.plan, t);
-    const p = poseAt(this.d, m.motion, this.tall);
+    const p = poseAt(this.d, m.motion, this.tall, this.wide);
     const e = this.entry(m);
     return e ? addPose(p, entryPose(e.id, e.k, e.raw, this.tall)) : p;
   }
@@ -254,7 +290,7 @@ export class Renderer {
     const env = (e: MotionDoc['effects'][number]) => ({
       u: U,
       p: m.effect,
-      strength: e.strength / 100,
+      strength: (e.strength / 100) * phaseWeight(e.phases, this.plan, t),
       times: e.times,
       random: e.random / 100,
       color: e.color,
@@ -289,11 +325,13 @@ export class Renderer {
       const n = 5;
       for (let i = n; i >= 1; i--) {
         const p = this.pose(t - i * 0.045);
-        const a = (trail.strength / 100) * 0.55 * (1 - i / (n + 1)) * presence;
+        const a = env(trail).strength * 0.55 * (1 - i / (n + 1)) * presence;
         posed(this.pool, out, layer, { ...p, alpha: p.alpha * a }, X, Y, U);
       }
     }
-    posed(this.pool, out, layer, turned, X, Y, U);
+    const blur = this.around.find((e) => e.id === 'mblur');
+    if (blur) this.smear(out, layer, turned, t, env(blur).strength, X, Y, U);
+    else posed(this.pool, out, layer, turned, X, Y, U);
     if (content.still) {
       out.save();
       out.translate(X, Y);
@@ -308,11 +346,54 @@ export class Renderer {
       out.restore();
     }
   }
+  /** 動態模糊：快門打開的那一小段時間裡，圖在每個位置各疊一點；沒在動時和平常一樣 */
+  private smear(
+    out: Ctx,
+    layer: Layer,
+    now: Pose,
+    t: number,
+    strength: number,
+    X: number,
+    Y: number,
+    U: number,
+  ): void {
+    const open = 0.18 * strength;
+    const here = this.pose(t);
+    const at = (s: number): Pose => {
+      const p = this.pose(Math.min(this.plan.total, Math.max(0, t + s * open)));
+      /* 翻到背面時 now 已經轉過 180 度，照差多少加上去 */
+      return { ...p, yaw: now.yaw + p.yaw - here.yaw, pitch: now.pitch + p.pitch - here.pitch };
+    };
+    const [a, b] = [at(-0.5), at(0.5)];
+    const gap =
+      Math.hypot(a.x - b.x, a.y - b.y) * U +
+      ((Math.abs(a.rot - b.rot) + Math.abs(a.yaw - b.yaw) + Math.abs(a.pitch - b.pitch)) *
+        DEG *
+        U) /
+        2 +
+      (Math.abs(a.sx - b.sx) + Math.abs(a.sy - b.sy)) * U * 0.5;
+    if (gap < 1.5) {
+      posed(this.pool, out, layer, now, X, Y, U);
+      return;
+    }
+    const n = Math.min(15, Math.max(5, Math.ceil(gap / 3)));
+    const { width, height } = out.canvas;
+    const mix = ctxOf(this.pool.get('smear', width, height));
+    mix.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i++) {
+      const p = at(i / (n - 1) - 0.5);
+      posed(this.pool, mix, layer, { ...p, alpha: (now.alpha * 1.02) / n }, X, Y, U);
+    }
+    out.save();
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.drawImage(mix.canvas, 0, 0);
+    out.restore();
+  }
   /** 圖加上貼在圖上的效果；四周有留白 */
   private skin(
     face: Layer,
     U: number,
-    entry: { id: EntryId; k: number; raw: number } | null,
+    entry: Entering | null,
     env: (e: MotionDoc['effects'][number]) => {
       u: number;
       p: number;
@@ -327,16 +408,23 @@ export class Renderer {
     const pad = Math.ceil(U * Math.max(wide, entry && WIDE_ENTRY.has(entry.id) ? PAD_LOOSE : 0));
     const layer = this.pool.get('layer', face.width + pad * 2, face.height + pad * 2);
     ctxOf(layer).drawImage(face, pad, pad);
-    for (const e of this.skins)
-      SKINS[e.id as keyof typeof SKINS](layer, { ...env(e), pool: this.pool, pad });
-    if (entry)
+    for (const e of this.skins) {
+      const v = env(e);
+      if (v.strength > 0) SKINS[e.id as keyof typeof SKINS](layer, { ...v, pool: this.pool, pad });
+    }
+    if (entry) {
+      const { d } = this;
+      const own = entry.side === 'in' ? d.inColor : d.outColor;
       applyEntry(entry.id, layer, entry.k, {
         pool: this.pool,
         u: U,
         pad,
         seed: this.d.seed,
         raw: entry.raw,
+        color: entryColor(entry.id, own) ?? '#ffffff',
+        motif: entry.side === 'in' ? d.inMotif : d.outMotif,
       });
+    }
     return layer;
   }
 
@@ -434,6 +522,23 @@ function rippled(pool: Pool, src: Layer, pose: Pose, U: number): Layer {
     }
     from = out;
   }
+  if (pose.wind) {
+    /* 被風吹：固定的那一邊不動，越遠的地方彎得越多，最遠的地方晚一點到 */
+    const far = Math.abs(pose.wind) * U;
+    const src3 = from;
+    const out = pool.get('wind', src3.width + far * 3, src3.height);
+    const x = ctxOf(out);
+    const step = Math.max(1, Math.round(U / 400));
+    for (let y = 0; y < src3.height; y += step) {
+      const v = pose.wind > 0 ? 1 - y / src3.height : y / src3.height;
+      const lean =
+        Math.sin((pose.windPhase - v * 0.22) * TAU) +
+        0.25 * Math.sin((pose.windPhase * 2 - v * 0.6) * TAU);
+      const dx = lean * far * v ** 1.6;
+      x.drawImage(src3, 0, y, src3.width, step, far * 1.5 + dx, y, src3.width, step);
+    }
+    from = out;
+  }
   return from;
 }
 function posed(
@@ -490,7 +595,8 @@ export function measure(d: MotionDoc, art: Art): Box {
   const r = new Renderer(calm, art);
   const { w, h, u } = r.size;
   const k = 60 / u;
-  const far = 1.35 + Math.max(Math.abs(d.pathX), Math.abs(d.pathY), 0) / 100;
+  const bends = d.pathBends.flat().map(Math.abs);
+  const far = 1.35 + Math.max(Math.abs(d.pathX), Math.abs(d.pathY), ...bends) / 100;
   const still =
     d.text && !d.textMoves
       ? (d.textGap + d.textSize * 1.4 * d.text.split('\n').length) / 100 + 0.2
@@ -539,19 +645,21 @@ export function frameOf(d: MotionDoc, art: Art): Frame {
     return { width: even(width), height: even(height), x: -left, y: -top, cut: false };
   }
   const [width, height] = d.fit === 'image' ? [even(w), even(h)] : [d.width, d.height];
+  const x = width * (0.5 + d.shiftX / 100);
+  const y = height * (0.5 + d.shiftY / 100);
   const cut =
-    box.left < -width / 2 - slack * 1.5 ||
-    box.right > width / 2 + slack * 1.5 ||
-    box.top < -height / 2 - slack * 1.5 ||
-    box.bottom > height / 2 + slack * 1.5;
-  return { width, height, x: width / 2, y: height / 2, cut };
+    x + box.left < -slack * 1.5 ||
+    x + box.right > width + slack * 1.5 ||
+    y + box.top < -slack * 1.5 ||
+    y + box.bottom > height + slack * 1.5;
+  return { width, height, x, y, cut };
 }
 const even = (v: number): number => Math.max(2, Math.ceil(v / 2 - 0.01) * 2);
 
 export interface MotionClip extends PictureClip {
   cut: boolean;
 }
-export function motionClip(d: MotionDoc, art: Art): MotionClip {
+export function motionClip(d: MotionDoc, art: Art, backdrop: Bitmap | null = null): MotionClip {
   const r = new Renderer(d, art);
   const f = frameOf(d, art);
   return {
@@ -566,6 +674,23 @@ export function motionClip(d: MotionDoc, art: Art): MotionClip {
       const k = m.a;
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, m.e, m.f);
+      const [W, H] = [f.width * k, f.height * k];
+      if (d.backdrop !== 'none') {
+        ctx.fillStyle = d.backdropColor;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (d.backdrop === 'image' && backdrop) {
+        /* 填滿畫面，多的切掉 */
+        const s = Math.max(W / backdrop.width, H / backdrop.height);
+        const [w, h] = [backdrop.width * s, backdrop.height * s];
+        ctx.imageSmoothingQuality = 'high';
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.clip();
+        ctx.drawImage(backdrop, (W - w) / 2, (H - h) / 2, w, h);
+        ctx.restore();
+      }
       r.frame(ctx as Ctx, t, k, f.x * k, f.y * k);
       ctx.restore();
     },
@@ -584,12 +709,13 @@ export function tiny(img: Bitmap | null, side: number): Bitmap | null {
   x.drawImage(img, 0, 0, c.width, c.height);
   return c;
 }
+export type ThumbPaint<V extends string> = (ctx: CanvasRenderingContext2D, v: V, t: number) => void;
 /** 每個選項一段小動畫，用現在的圖示範；patch 給這個選項要改的設定 */
 export function thumbPainter<V extends string>(
   base: MotionDoc,
   art: Art,
   patch: (v: V) => Partial<MotionDoc>,
-): (ctx: CanvasRenderingContext2D, v: V, t: number) => void {
+): ThumbPaint<V> {
   const made = new Map<V, Renderer>();
   return (ctx, v, t) => {
     let r = made.get(v);
@@ -610,6 +736,9 @@ export function thumbPainter<V extends string>(
         seam: false,
         ease: 'linear',
         reverse: false,
+        pivot: 'center',
+        pathBends: [],
+        backdrop: 'none',
         ...patch(v),
       };
       r = new Renderer(d, art);
