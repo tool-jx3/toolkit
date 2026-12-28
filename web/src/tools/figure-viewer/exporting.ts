@@ -1,6 +1,6 @@
 /** 匯出（規格 3.9）：停住的一格、動圖、影片、GLB */
 
-import { type Material, type Mesh, MeshStandardMaterial } from 'three';
+import { type Material, type Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three';
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
@@ -16,6 +16,7 @@ import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
 import type { MakeSpin } from '@/ui/SpinPageButton';
 import { type FigureDoc, sizeOf } from './model';
 import type { Move } from './moves';
+import { applyPose } from './rig';
 import { live, patchLive } from './session';
 import { isGlass } from './shading';
 import type { FigureStage } from './stage';
@@ -223,6 +224,37 @@ export const saveGlb = (d: FigureDoc): Promise<{ blob: Blob; fileName: string }>
       for (const [m, x] of swapped) m.material = x as Mesh['material'];
       clear.dispose();
     }
+  });
+
+/** 裝了骨架的模型存成 VRM：手腳轉成 T 字再固定下來，骨架換成 VRM 要的樣子（規格 3.10） */
+export const saveVrm = (d: FigureDoc, author: string): Promise<{ blob: Blob; fileName: string }> =>
+  taking(true, async (stage) => {
+    const { body, rig } = stage;
+    if (!body || !rig) throw new Error(S.noBones);
+    const [{ skinned, weightsOf }, { toVrm }] = await Promise.all([
+      import('./fit/build'),
+      import('./fit/vrm'),
+    ]);
+    body.toRest();
+    applyPose(rig, {
+      world: new Map([...rig.rest.keys()].map((b) => [b, new Quaternion()])),
+      hips: rig.rest.get('hips')!.clone(),
+    });
+    body.scene.updateMatrixWorld(true);
+    const at = new Map(
+      [...rig.rest.keys()].map((b) => [
+        b,
+        body.human.get(b)!.getWorldPosition(new Vector3()).toArray(),
+      ]),
+    );
+    const made = skinned(body.scene, at, weightsOf(body.scene));
+    const glb = await exportGlb(made, { maxTextureSize: 2048 });
+    const name = nameOf(d);
+    const bytes = toVrm(glb, [...at.keys()], { name, author });
+    return {
+      blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'model/gltf-binary' }),
+      fileName: `${name}.vrm`,
+    };
   });
 
 /** 可以轉的網頁：現在這個姿勢繞一圈 */

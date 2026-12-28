@@ -58,6 +58,7 @@ export class ModelBody implements Body {
   readonly twist = new Map<string, Object3D>();
   readonly parts: Part[] = [];
   readonly dials: Dial[] = [];
+  fitted = false;
   readonly mixer: AnimationMixer;
   private readonly home = new Map<Object3D, [Vector3, Quaternion, Vector3]>();
   private readonly shapes = new Map<string, [Mesh, number][]>();

@@ -1,5 +1,5 @@
 /** 設定圖與 3D 模型：切開設定圖找矛盾、捏草模、和自己的模型比對。規格：docs/refactor/specs/sheet-model.md */
-import { Crosshair, FlipHorizontal2, Search, Undo2 } from 'lucide-react';
+import { Crosshair, FlipHorizontal2, Search, Send, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { type AssetImageRef, addImageFile } from '@/core/assets';
 import {
@@ -23,6 +23,7 @@ import { ImageDrop } from '@/ui/ImageDrop';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { type PictureHandle, PictureHandles } from '@/ui/PictureHandles';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { useSendOver } from '@/ui/useSendOver';
 import { alignModel, applyAligned, findYaw } from './align';
 import { engine } from './engine';
 import { dollkitZip, draftGlb, outlineCsv } from './exporting';
@@ -769,9 +770,10 @@ function PoseTab({ work }: { work: Work }) {
     return (
       <Section title="擺姿勢、找穿模" fixed>
         <Notice>
-          要有骨架的模型才能擺。草模沒有骨架，請在「模型」放自己的 VRM 或有骨架的
-          GLB、FBX，或選「範例模型」試試看。
+          要有骨架的模型才能擺。請在「模型」放自己的 VRM 或有骨架的
+          GLB、FBX，或選「範例模型」試試看；草模可以先送去裝骨架，存成 VRM 再放回來。
         </Notice>
+        {work.draft ? <ToRig work={work} /> : null}
       </Section>
     );
   const check = async () => {
@@ -991,6 +993,26 @@ function CutHandles({ sheet, views }: { sheet: Sheet; views: readonly SheetView[
   );
 }
 
+/** 草模沒有骨架：送到能裝骨架的地方 */
+function ToRig({ work }: { work: Work }) {
+  const { send, busy } = useSendOver('sheet-model');
+  return (
+    <Button
+      icon={<Send />}
+      className="self-start"
+      disabled={busy || !work.draft}
+      onClick={() =>
+        send('figure-viewer', async () => {
+          const f = await draftGlb(tool.now(), work);
+          return { blob: f.blob, name: f.fileName };
+        })
+      }
+    >
+      到「3D 角色檢視器」裝上骨架
+    </Button>
+  );
+}
+
 export function App() {
   const d = tool.use((x) => x);
   useAssetCleanup(tool, assets, fileIds);
@@ -1182,6 +1204,7 @@ export function App() {
                 };
               }}
             />
+            {d.source === 'draft' ? <ToRig work={work} /> : null}
           </Section>
           <Section title="展示影片" persistKey="sheet-model:movie" defaultOpen={false}>
             <ExportPanel

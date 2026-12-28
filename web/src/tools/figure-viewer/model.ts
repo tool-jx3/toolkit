@@ -12,6 +12,7 @@ import {
   createDocTool,
 } from '@/core/storage';
 import { SAMPLE_IDS, type SampleId } from '@/tools/motion-capture/samples';
+import { type Fit, fitOf } from './fit/joints';
 
 export { ASPECTS, type Aspect, SAMPLE_IDS, type SampleId };
 export const TOOL_ID = 'figure-viewer';
@@ -19,7 +20,8 @@ export const TOOL_ID = 'figure-viewer';
 /** 誰：附的角色、自己的單一檔案（存在瀏覽器裡）、DAZ 素材裡的（檔案太大，不存） */
 export type Who =
   | { kind: 'demo'; id: string }
-  | { kind: 'file'; id: string; name: string }
+  /** bones：檔案本來沒有骨架，在這裡裝上的（規格 3.10） */
+  | { kind: 'file'; id: string; name: string; bones?: Fit }
   | { kind: 'daz'; path: string };
 export type MoveRef =
   | { kind: 'stand' }
@@ -106,7 +108,10 @@ const texts = (raw: unknown, most: number): string[] =>
 function whoOf(raw: unknown, or: Who): Who {
   const r = asRecord(raw);
   const id = asText(r.id, '', 80);
-  if (r.kind === 'file' && id) return { kind: 'file', id, name: asText(r.name, '', 200) };
+  if (r.kind === 'file' && id) {
+    const bones = fitOf(r.bones);
+    return { kind: 'file', id, name: asText(r.name, '', 200), ...(bones ? { bones } : {}) };
+  }
   const path = asText(r.path, '', 400);
   if (r.kind === 'daz' && path) return { kind: 'daz', path };
   return r.kind === 'demo' && id ? { kind: 'demo', id } : or;

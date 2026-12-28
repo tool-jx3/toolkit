@@ -108,7 +108,8 @@ export function MoveTab() {
     <div className="flex min-w-0 flex-col gap-4">
       {body && !human ? (
         <Notice tone="info">
-          這個模型認不出人的骨架，只能轉著看{body.clips.length ? '，或播它自己附的動作' : ''}。
+          這個模型認不出人的骨架，只能轉著看{body.clips.length ? '，或播它自己附的動作' : ''}
+          。是人的話，到「角色」按「裝上骨架」就能動。
         </Notice>
       ) : null}
       <Section title="附的動作" fixed>

@@ -214,6 +214,25 @@ test('匯出：草模 GLB、給 dollkit 的 ZIP、輪廓表、圖片', async ({ 
   expect(errors).toEqual([]);
 });
 
+test('F23 草模送到「3D 角色檢視器」裝上骨架', async ({ page }) => {
+  const errors = await openTool(page, ID);
+  await ready(page);
+  await tab(page, '匯出');
+  const opened = page.waitForEvent('popup');
+  await btn(page, '到「3D 角色檢視器」裝上骨架').click();
+  const viewer = await opened;
+  await expect(viewer.getByTestId('figure-canvas')).toHaveAttribute('data-ready', 'glb', {
+    timeout: 45_000,
+  });
+  await btn(viewer, '裝上骨架').click();
+  await expect(viewer.locator('[data-joint=head]')).toBeVisible({ timeout: 30_000 });
+  await btn(viewer, '裝上骨架').click();
+  await expect(btn(viewer, '拿掉骨架')).toBeVisible({ timeout: 30_000 });
+  /* 給人看的一張 */
+  await viewer.screenshot({ path: test.info().outputPath('rigged.png') });
+  expect(errors).toEqual([]);
+});
+
 test('展示動畫：會播，可以換直式', async ({ page }) => {
   const errors = await openTool(page, ID);
   await ready(page);

@@ -28,7 +28,7 @@ import type { Dial } from './body';
 import { frame, START } from './camera';
 import { takeFiles, useCast, useMotionFile } from './crew';
 import { DazBody } from './daz/body';
-import { exportScreen, nameOf, saveGlb, spinAround } from './exporting';
+import { exportScreen, nameOf, saveGlb, saveVrm, spinAround } from './exporting';
 import { MoveTab } from './MoveTab';
 import { ASPECTS, assets, fileIds, LIGHTS, sizeOf, TOOL_ID, tool } from './model';
 import type { Move } from './moves';
@@ -320,15 +320,16 @@ function OutputTab({ move }: { move: Move }) {
     ],
     [webp],
   );
-  const glb = async () => {
+  const [author, setAuthor] = useState('');
+  const model = async (kind: 'GLB' | 'VRM') => {
     setSaving(true);
     try {
-      const f = await saveGlb(tool.now());
+      const f = await (kind === 'VRM' ? saveVrm(tool.now(), author) : saveGlb(tool.now()));
       downloadBlob(f.blob, f.fileName);
       toast({ title: `已下載 ${f.fileName}`, tone: 'success' });
     } catch (e) {
       toast({
-        title: '沒辦法存成 GLB',
+        title: `沒辦法存成 ${kind}`,
         description: e instanceof Error ? e.message : undefined,
         tone: 'danger',
       });
@@ -398,9 +399,41 @@ function OutputTab({ move }: { move: Move }) {
           fixed
           description={`現在的體型和衣服合成一個檔案，下次直接放這個檔就會打開，不用再找一次素材。${S.licence}`}
         >
-          <Button icon={<Download />} className="self-start" disabled={saving} onClick={glb}>
+          <Button
+            icon={<Download />}
+            className="self-start"
+            disabled={saving}
+            onClick={() => void model('GLB')}
+          >
             {saving ? '正在存…' : '下載 GLB'}
           </Button>
+        </Section>
+      ) : null}
+      {d.who.kind === 'file' && d.who.bones && body?.human.size ? (
+        <Section
+          title="存成有骨架的檔案"
+          fixed
+          description="VRM 給 VTuber 軟體、站內的「影片動作捕捉」用；GLB 給 Blender 和遊戲引擎。手指沒有骨頭，會跟著手掌一起動。"
+        >
+          <Field
+            label="模型的作者"
+            hint="寫在 VRM 裡。檔案會註明只有作者能用、不能再散布；別人的模型請照原本的條款。"
+          >
+            <TextInput value={author} maxLength={60} onChange={(e) => setAuthor(e.target.value)} />
+          </Field>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="primary"
+              icon={<Download />}
+              disabled={saving}
+              onClick={() => void model('VRM')}
+            >
+              {saving ? '正在存…' : '下載 VRM'}
+            </Button>
+            <Button icon={<Download />} disabled={saving} onClick={() => void model('GLB')}>
+              下載 GLB
+            </Button>
+          </div>
         </Section>
       ) : null}
     </div>

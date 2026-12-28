@@ -1,7 +1,7 @@
 /** 讀 VRM、GLB、FBX、BVH（規格 3.7）。這個檔案要用 import() 載入 */
 import { type AnimationClip, type Group, type Object3D, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { kindOfFile } from './kinds';
+import { isPlain, kindOfFile } from './kinds';
 import { ModelBody } from './modelBody';
 import { isHuman } from './rig';
 
@@ -61,6 +61,12 @@ export async function readModel(bytes: ArrayBuffer, name: string): Promise<Model
       const low = Math.min(...skeleton.bones.map((b) => b.getWorldPosition(at).y));
       root.position.y -= low;
       return new ModelBody('fbx', label, root, clipsOf([clip]));
+    }
+    if (isPlain(kind)) {
+      const { toGlb } = await import('@/tools/sheet-model/reader');
+      const glb = await toGlb(new File([bytes], name));
+      const { scene } = await gltf(glb.slice().buffer);
+      return new ModelBody('glb', label, scene);
     }
     const g = await gltf(bytes);
     /* VRM 只是改了副檔名的 GLB */

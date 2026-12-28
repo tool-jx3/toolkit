@@ -34,6 +34,8 @@ export interface Body {
   parts: Part[];
   /** 檔案裡附的動作 */
   clips: AnimationClip[];
+  /** 骨架是在這裡裝上的，檔案本來沒有（規格 3.10） */
+  fitted?: boolean;
   /** 體型、表情的滑桿 */
   dials: Dial[];
   /** 檔案裡原本的值 */
