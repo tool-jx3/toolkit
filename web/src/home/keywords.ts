@@ -334,7 +334,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'magic-school':
     '分院 分類帽 入學 測驗 心理測驗 魔法學校 錄取通知書 學院 入学 診断 組分け 寮 quiz 性格 問卷',
   'holo-card':
-    '卡片 收藏卡 集換式 閃卡 亮面 全像 雷射 SSR SR 稀有度 推し トレカ ホロ holographic card 交換卡',
+    '卡片 收藏卡 集換式 閃卡 亮面 全像 雷射 SSR SR 稀有度 推し トレカ ホロ holographic card 交換卡 燙金 金屬 foil 箔押し 亮粉 glitter 珍珠 局部上光 UV 鐳射 鍍膜 metal 打凸',
   'spell-book':
     '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
   'cursor-maker':

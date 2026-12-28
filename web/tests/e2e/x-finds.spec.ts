@@ -328,6 +328,7 @@ test('角色閃卡：卡框、閃膜、放自己的圖；動畫', async ({ page 
   await tab(page, '閃膜');
   await changes(page, id, () => choose(page, '花樣', '碎冰'));
   await changes(page, id, () => radio(page, '金'));
+  await changes(page, id, () => button(page, '拉絲金背景').click());
   await tab(page, '匯出');
   await expect(page.getByText('文字版').first()).toBeVisible();
   await expect(page.locator('textarea, pre').filter({ hasText: '夜間採訪' }).first()).toBeVisible();
@@ -337,12 +338,82 @@ test('角色閃卡：卡框、閃膜、放自己的圖；動畫', async ({ page 
   await gif(page);
   expect(errors).toEqual([]);
 });
+test('角色閃卡：加一層，挑顏色、補上與擦掉、放圖案', async ({ page }) => {
+  test.slow();
+  const errors = await openTool(page, 'holo-card');
+  const id = 'holo-canvas';
+  const layers = () =>
+    page.evaluate(
+      () => JSON.parse(localStorage.getItem('trpg-toolkit:holo-card') ?? '{}').state?.data?.layers,
+    );
+  await tab(page, '閃膜');
+  await changes(page, id, () => button(page, '都不貼').click());
+  /* 沒有膜的時候，「加一層」是打開的 */
+  await changes(page, id, () => button(page, '金屬').click());
+  await choose(page, '貼在哪裡', '挑顏色');
+  await page.getByRole('button', { name: /在卡片上點顏色/ }).click();
+  const draw = page.getByTestId('holo-draw');
+  const at = async (x: number, y: number) => {
+    const b = (await draw.boundingBox())!;
+    return [b.x + (x / 750) * b.width, b.y + (y / 1050) * b.height] as const;
+  };
+  await page.mouse.click(...(await at(290, 480)));
+  await expect.poll(async () => (await layers())[0].picks[0]).not.toBe('#e6c15a');
+  expect((await layers())[0].picks).toHaveLength(1);
+  await page.mouse.click(...(await at(400, 280)));
+  await expect.poll(async () => (await layers())[0].picks.length).toBe(2);
+  for (const [name, erase] of [
+    ['補上', false],
+    ['擦掉', true],
+  ] as const) {
+    await radio(page, name);
+    await expect(page.getByTestId('holo-region')).toBeVisible();
+    await changes(page, id, async () => {
+      await page.mouse.move(...(await at(200, 300)));
+      await page.mouse.down();
+      await page.mouse.move(...(await at(erase ? 260 : 420, 320)), { steps: 6 });
+      await page.mouse.up();
+    });
+    await expect.poll(async () => (await layers())[0].strokes.at(-1)?.erase).toBe(erase);
+  }
+  await changes(page, id, () => button(page, '清掉補上與擦掉的地方').click());
+  await radio(page, '不塗');
+  await expect(draw).toHaveCount(0);
+  await changes(page, id, () => choose(page, '貼在哪裡', '放圖案'));
+  const mark = button(page, '圖案').and(page.locator('[data-testid=holo-overlay] *'));
+  await mark.focus();
+  await changes(page, id, () => page.keyboard.press('Shift+ArrowDown'));
+  await expect.poll(async () => (await layers())[0].y).toBe(320);
+  await changes(page, id, () => page.getByRole('button', { name: /^刪掉「/ }).click());
+  await expect.poll(async () => (await layers()).length).toBe(0);
+  expect(errors).toEqual([]);
+});
+test('角色閃卡：沒去背的圖切出人物，只當範圍用', async ({ page }) => {
+  test.slow();
+  const errors = await openTool(page, 'holo-card');
+  const flat = await png(300, 420, (x, y) =>
+    Math.hypot(x - 150, y - 150) < 90 ? [200, 90, 120, 255] : [255, 255, 255, 255],
+  );
+  await page.locator('input[type=file]').first().setInputFiles(file('flat.png', flat));
+  await expect(page.getByText('flat.png')).toBeVisible();
+  await tab(page, '閃膜');
+  await expect(page.getByText('分不出人物')).toBeVisible();
+  await button(page, '去背').click();
+  const dialog = page.getByRole('dialog', { name: '去背' });
+  await expect(dialog.getByTestId('cutout-result')).toBeVisible();
+  await changes(page, 'holo-canvas', () => dialog.getByRole('button', { name: '用這張' }).click());
+  await expect(page.getByText('人物的範圍：用去背的圖。')).toBeVisible();
+  await tab(page, '圖與卡框');
+  await expect(page.getByText('flat.png')).toBeVisible();
+  expect(errors).toEqual([]);
+});
 test('角色閃卡：玩家轉動、翻面', async ({ page }) => {
   test.slow();
   await openTool(page, 'holo-card');
   await openPlayerHtml(page, 'holo-html');
   const card = root(page).locator('.hc-card');
   const inner = root(page).locator('.hc-inner');
+  await expect(root(page).locator('canvas.hc-foil')).toBeVisible();
   await card.hover({ position: { x: 20, y: 40 } });
   await page.waitForTimeout(700);
   const left = await inner.evaluate((e) => (e as HTMLElement).style.transform);
