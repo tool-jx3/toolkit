@@ -428,7 +428,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'figure-viewer':
     '3D 角色 模型 檢視 檢視器 看模型 打開 daz daz3d daz studio duf dsf genesis victoria michael vrm vroid glb gltf fbx mixamo bvh 換裝 換衣服 髮型 姿勢 動作 走路 跳舞 物理 重力 布娃娃 ragdoll 肌力 頭髮 裙子 搖晃 立繪 去背 動圖 光影 viewer model poser ビューア モデルビューア ダズ 3Dモデル 着せ替え 揺れもの ラグドール 뷰어 3D 모델',
   'avatar-studio':
-    '捏角色 捏臉 捏人 換裝 角色製作 角色建立 立體 3D 模型 虛擬人偶 紙娃娃 立繪 差分 表情差分 VRM VRoid VTuber 皮套 vroid studio 髮型 剪頭髮 染髮 梳頭髮 鬍子 山羊鬍 衣服 服裝 制服 女僕 獸耳 翅膀 異色瞳 姿勢 GLB blender 動漫 二次元 character creator avatar maker humanoit anime-body 動漫人體 寫實 寫實人體 真人 人體模型 照片捏臉 照片轉 3D 臉 像自己 體重 肌肉 老人 MakeHuman MPFB MetaHuman 低面數 減面 low poly 線框 wireframe 建模過程 making of 載入髮型 載入服裝 載入衣服 AnyHair 素體 素体 anime 3d キャラクリ キャラメイク アバター 着せ替え 立ち絵 表情差分 髪型 캐릭터 커스터마이징 아바타',
+    '捏角色 捏臉 捏人 換裝 角色製作 角色建立 立體 3D 模型 虛擬人偶 紙娃娃 立繪 差分 表情差分 VRM VRoid VTuber 皮套 vroid studio 髮型 剪頭髮 染髮 梳頭髮 綁頭髮 編髮 辮子 三股辮 魚骨辮 馬尾 丸子頭 公主頭 反穿 挑染 內層染 髮飾 美容院 日本髮 桃割 勝山髻 ヘアアレンジ 美容室 くるりんぱ 三つ編み 日本髪 鬍子 山羊鬍 衣服 服裝 制服 女僕 獸耳 翅膀 異色瞳 姿勢 GLB blender 動漫 二次元 character creator avatar maker humanoit anime-body 動漫人體 寫實 寫實人體 真人 人體模型 照片捏臉 照片轉 3D 臉 像自己 體重 肌肉 老人 MakeHuman MPFB MetaHuman 低面數 減面 low poly 線框 wireframe 建模過程 making of 載入髮型 載入服裝 載入衣服 AnyHair 素體 素体 anime 3d キャラクリ キャラメイク アバター 着せ替え 立ち絵 表情差分 髪型 캐릭터 커스터마이징 아바타',
   'sheet-model':
     '設定圖 三視圖 四視圖 八面圖 三面図 キャラシート 設定画 3D 建模 模型 立體 草模 灰模 白模 比對 對照 對齊 疊圖 剪影 輪廓 穿模 破洞 法線 骨架 權重 姿勢 blender glb vrm fbx obj stl 轉一圈 turnaround character sheet model sheet reference silhouette overlay clay turntable dollkit 캐릭터 시트 모델링',
   'log-theater':

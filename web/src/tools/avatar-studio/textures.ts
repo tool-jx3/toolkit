@@ -8,6 +8,7 @@ import {
   type Texture,
 } from 'three';
 import { luma, mixHex, rgb, tint } from './color';
+import { ROOT_PART } from './hair';
 
 type Ctx = CanvasRenderingContext2D;
 export function canvasOf(w: number, h: number, draw: (c: Ctx) => void): HTMLCanvasElement {
@@ -246,23 +247,30 @@ export const fade = (from: number, to: number): Texture =>
   );
 
 export interface HairColors {
-  root: string;
+  main: string;
   tip: string;
-  /** 漸層從哪裡開始（0～100） */
+  /** 從哪裡開始變成髮尾的顏色（%） */
   from: number;
+  /** 只染髮根的顏色；空的＝不染 */
+  root?: string;
 }
 /** 頭髮：v 從髮根到髮尾，加上一點點一束一束的深淺 */
-export const hairTexture = (h: HairColors): Texture | null =>
-  h.root === h.tip
+export const hairTexture = ({ main, tip, from, root }: HairColors): Texture | null =>
+  main === tip && !root
     ? null
-    : keepTexture(`hair,${h.root},${h.tip},${h.from}`, () =>
+    : keepTexture(`hair,${main},${tip},${from},${root}`, () =>
         canvasOf(4, 256, (c) => {
           const g = c.createLinearGradient(0, 256, 0, 0);
-          const a = Math.min(0.96, h.from / 100);
-          g.addColorStop(0, h.root);
-          g.addColorStop(a, h.root);
-          g.addColorStop(Math.min(1, a + (1 - a) * 0.75), h.tip);
-          g.addColorStop(1, h.tip);
+          const a = Math.min(0.96, from / 100);
+          const s = root ? ROOT_PART : 0;
+          if (root) {
+            g.addColorStop(0, root);
+            g.addColorStop(s * 0.6, root);
+          }
+          g.addColorStop(s, main);
+          g.addColorStop(Math.max(s, a), main);
+          g.addColorStop(Math.min(1, Math.max(s, a) + (1 - Math.max(s, a)) * 0.75), tip);
+          g.addColorStop(1, tip);
           c.fillStyle = g;
           c.fillRect(0, 0, 4, 256);
         }),

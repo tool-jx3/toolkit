@@ -7,8 +7,10 @@ import type { ClothSlot, GEAR_KINDS, GearSlot, Hues } from './avatar';
 import type { FigureKey } from './body';
 import type { RollPart } from './characters';
 import type { BrowKind, EyeShape, Face, LashKind, MarkKind, MouthKind, NoseKind } from './face';
+import type { TrinketKind } from './gear';
 import type { EarKind, HeadShape } from './head';
 import { type AvatarDoc, type CameraMotion, dollOf, type Motion } from './model';
+import type { DyeKind, GrabKind, TieKind } from './salon';
 import type { HairTool, OutputKind } from './session';
 import type {
   AhogeKind,
@@ -208,6 +210,8 @@ export const TAIL_LABEL: Record<TailKind, string> = {
   twinbraid: '雙麻花辮',
   halfup: '公主頭',
   drills: '螺旋雙馬尾',
+  momoware: '桃割髻（日本髮）',
+  katsuyama: '勝山髻（日本髮）',
 };
 export const AHOGE_LABEL: Record<AhogeKind, string> = {
   none: '沒有',
@@ -243,29 +247,83 @@ export const HAIR_SLIDE: Partial<Record<keyof HairStyle, string>> = {
 };
 export const TOOL_LABEL: Record<HairTool, string> = {
   pick: '選一縷',
+  tie: '綁',
   comb: '梳',
   smooth: '撫平',
   pinch: '捏成束',
   puff: '蓬鬆',
   length: '長短',
   cut: '剪',
+  trim: '剪齊',
   dye: '染',
   add: '加',
   pluck: '拔',
+  trinket: '別髮飾',
 };
 export const TOOL_HINT: Record<HairTool, string> = {
   pick: '點一縷頭髮，再拖上面的圓點改形狀。點空白的地方拖曳是轉鏡頭。',
+  tie: '在頭髮上塗，圓圈裡的頭髮會抓起來（藍點）；轉到後面可以接著抓。再選一種綁法。綁好以後拖圓點可以換位置。',
   comb: '在頭髮上拖曳，圓圈裡的頭髮會跟著走。',
   smooth: '按著或拖過翹起來的頭髮，會順著旁邊的方向躺好，長度不變。',
   pinch: '按著不放，圓圈裡的髮尾會往中間靠，收成一束。',
   puff: '按著不放，圓圈裡的頭髮會慢慢蓬起來，或貼回頭上。',
   length: '按著不放，圓圈裡的頭髮會慢慢變長或變短。',
   cut: '像剪刀一樣在頭髮上劃一刀，劃到哪裡就剪到哪裡。只剪得到靠近鏡頭這一面的。',
+  trim: '在頭髮上橫畫一條線，線下面的一刀剪齊，前後一起剪，髮尾是平的。',
   dye: '點或劃過要染的那幾縷。',
   add: '從頭上開始往外畫一條線，就會長出一縷；只點一下會自然垂下來。',
   pluck: '點一下，拿掉那一縷。',
+  trinket: '選一種，再點頭髮上的任何地方。別好以後拖圓點可以換位置，頭髮動的時候會跟著動。',
 };
 
+export const KNOT_LABEL: Record<TieKind, string> = {
+  tail: '綁一把',
+  flip: '反穿',
+  braid: '三股辮',
+  fish: '魚骨辮',
+  rope: '扭繩',
+  bun: '丸子',
+};
+export const GRAB_LABEL: Record<GrabKind, string> = {
+  all: '全部',
+  rear: '瀏海以外',
+  top: '上半部',
+  left: '左半邊',
+  right: '右半邊',
+};
+export const DYE_LABEL: Record<DyeKind, string> = {
+  none: '不染',
+  inner: '內層染',
+  streak: '挑染',
+  face: '臉旁兩側',
+  root: '只染髮根',
+  half: '左右兩色',
+};
+export const DYE_HINT: Record<DyeKind, string> = {
+  none: '',
+  inner: '染朝裡面那一層。平常只露出一點，把上半部綁起來就整片看得到。',
+  streak: '一縷一縷分開染；編成辮子之後，染過的那幾股會繞進去。',
+  face: '只染鬢髮和瀏海最旁邊的那幾縷。',
+  root: '髮根是另一個顏色，往下慢慢變回髮色。',
+  half: '左邊和右邊不同顏色。',
+};
+export const TRINKET_LABEL: Record<TrinketKind, string> = {
+  flower: '花',
+  sakura: '櫻花',
+  rose: '玫瑰',
+  daisy: '雛菊',
+  bow: '蝴蝶結',
+  ribbon: '長緞帶',
+  clip: '髮夾',
+  pearl: '珍珠',
+  star: '星星',
+  butterfly: '蝴蝶',
+  feather: '羽毛',
+  bell: '鈴鐺',
+  kanzashi: '花簪',
+  stick: '玉簪',
+  comb: '梳子',
+};
 export const SLOT_LABEL: Record<ClothSlot, string> = {
   top: '上衣',
   bottom: '下身',
@@ -732,7 +790,7 @@ export const S = {
   usage: [
     '從「開始」挑一個最接近的角色，或按「隨機一個角色」，再到「身體」「臉」「頭髮」「衣服」「配件」一樣一樣換。',
     '拖曳預覽轉動，滾輪或兩指縮放。',
-    '預覽上面切到「姿勢」，拖圓點可以直接擺姿勢；切到「頭髮」，可以一縷一縷梳、撫平、弄蓬、剪、染、加。',
+    '預覽上面切到「姿勢」，拖圓點可以直接擺姿勢；切到「頭髮」，可以一縷一縷梳、撫平、弄蓬、剪、染、加；按「綁」再塗過頭髮，可以綁成辮子或丸子；「剪齊」畫一條線就一刀剪平；「別髮飾」點頭髮的任何地方。',
     '「頭髮」的「左右一起」打開時，兩邊會一起改。',
     '「身體」可以換成動漫人體（anime-body）：照畫面上的連結下載模型檔，再載入一次就好；臉、眼睛、皮膚都是它的，衣服、髮型、表情、姿勢照樣能用。',
     '「身體」也可以換成寫實人體：先挑一個現成的樣子，再拉性別、年齡、身高、體重；「臉」裡有五十支五官的滑桿，也可以放一張照片自動對出臉型。照片只在這台裝置上看。',

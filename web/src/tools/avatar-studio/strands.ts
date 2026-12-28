@@ -1,7 +1,8 @@
 /** 髮型：前髮、鬢髮、後髮、綁起來的頭髮，用參數產生一縷一縷的髮束（hair.ts）。 */
 
+import { crafter, type HairScene } from './craft';
 import { EYE_Y } from './face';
-import { add, cross, dot, type Lock, len, mix3, sub, unit, type V3 } from './hair';
+import { add, cross, dot, type Lock, mix3, sub, unit, type V3 } from './hair';
 import type { HeadModel } from './head';
 import { type Geo, keep, puff, sheet, warp, withNormals } from './mesh';
 
@@ -58,6 +59,8 @@ export const TAILS = [
   'twinbraid',
   'halfup',
   'drills',
+  'momoware',
+  'katsuyama',
 ] as const;
 export const AHOGES = ['none', 'one', 'two', 'curl', 'spring', 'bolt'] as const;
 export const BEARDS = [
@@ -121,24 +124,6 @@ export const plainHair = (): HairStyle => ({
   seed: 1,
 });
 
-export function rng(seed: number): () => number {
-  let a = (seed * 2654435761) >>> 0 || 1;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-/** 頭髮不可以穿過身體：把這一點推到身體外面（頭的座標） */
-export type Clear = (p: V3, gap: number) => V3;
-
-export interface HairScene {
-  head: HeadModel;
-  clear: Clear;
-  /** 嘴在哪裡：鬍子長在它上面、下面 */
-  mouth?: { y: number; w: number };
-}
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -146,95 +131,9 @@ export function strandsOf(
   h: HairStyle,
   { head, clear, mouth = { y: 2.45, w: 1.22 } }: HairScene,
 ): Lock[] {
-  const C = [...head.center] as V3;
-  const vol = h.volume / 100;
-  const W = h.lock / 100;
-  const out: Lock[] = [];
-  const R = (id: string) => {
-    let n = h.seed * 7919;
-    for (const c of id) n = (n * 31 + c.charCodeAt(0)) >>> 0;
-    return rng(n);
-  };
-  const messy = h.messy / 100;
-  /** 頭的表面往外 lift 的地方 */
-  const on = (p: V3, lift: number): V3 => {
-    const d = sub(p, C);
-    const u = unit(d);
-    return add(C, u, head.reach(...d) + lift);
-  };
-  /** 髮旋 */
-  const whorl: V3 = on([(h.part / 100) * 4.2, 21, -1.6], 0.6);
-  /** 貼著頭從 a 走到 b；中間鼓起 arch，旁邊彎 bow */
-  const sweep = (a: V3, b: V3, l0: number, l1: number, arch: number, bow = 0, n = 6): V3[] => {
-    const [da, db] = [sub(a, C), sub(b, C)];
-    const axis = unit(cross(da, db));
-    return Array.from({ length: n + 1 }, (_, i) => {
-      const t = i / n;
-      const d = add(mix3(da, db, t), axis, bow * Math.sin(Math.PI * t));
-      return on(add(C, d), lerp(l0, l1, t) + arch * Math.sin(Math.PI * t ** 0.8));
-    });
-  };
-  /** 從 p 往 dir 垂下去，長 length；碰到頭和身體就繞過去 */
-  const hang = (
-    p: V3,
-    dir: V3,
-    length: number,
-    { gap = 0.8, pull = 0.22, flare = 0 } = {},
-  ): V3[] => {
-    const n = Math.max(2, Math.round(length / 3));
-    const step = length / n;
-    let q = p;
-    let d = unit(dir);
-    const list: V3[] = [];
-    for (let i = 0; i < n; i++) {
-      const t = (i + 1) / n;
-      const away = unit([q[0] - C[0], 0, q[2] - C[2]]);
-      d = unit(add(add(d, [0, -1, 0], pull), away, flare * t));
-      let r = add(q, d, step);
-      const v = sub(r, C);
-      const l = len(v);
-      const need = head.reach(...v) + gap;
-      if (r[1] > -1 && l < need) r = add(C, unit(v), need);
-      r = clear(r, gap + 0.4);
-      list.push(r);
-      d = unit(sub(r, q));
-      q = r;
-    }
-    return list;
-  };
-  const wavy = (path: V3[], amount: number, phase: number, turns = 0.11): V3[] => {
-    if (amount <= 0.001) return path;
-    let run = 0;
-    return path.map((p, i) => {
-      if (i) run += len(sub(p, path[i - 1] as V3));
-      const t = i / (path.length - 1);
-      const away = unit([p[0] - C[0], 0, p[2] - C[2]]);
-      const side: V3 = [away[2], 0, -away[0]];
-      const k = amount * clamp(t * 2.2 - 0.25, 0, 1);
-      const a = run * turns * Math.PI * 2 + phase;
-      return add(add(p, side, Math.sin(a) * k * 1.7), away, Math.cos(a) * k * 0.9);
-    });
-  };
-  const put = (id: string, path: V3[], width: number, more: Partial<Lock> = {}) => {
-    const r = R(id);
-    const p = messy
-      ? path.map((v, i) => {
-          const k = (i / (path.length - 1)) ** 1.5 * messy;
-          return add(v, [(r() - 0.5) * 2.4 * k, (r() - 0.5) * 1.6 * k, (r() - 0.5) * 1.2 * k]);
-        })
-      : path;
-    const w = width * W * (0.92 + r() * 0.16);
-    out.push({
-      id,
-      path: p,
-      width: w,
-      thick: Math.min(2.4, w * 0.46) * (0.7 + 0.3 * vol),
-      tip: 0.8,
-      root: 0.34,
-      belly: 0.52,
-      ...more,
-    });
-  };
+  const craft = crafter(h, { head, clear });
+  const { C, vol, out, whorl, on, sweep, hang, wavy, put } = craft;
+  const { coil, braid, toward, band, tail, bun } = craft;
   const fl = h.frontLength / 100;
   /* 載入的人體眼睛比較高：瀏海跟著往上，才不會蓋住眼睛 */
   const higher = head.spots ? Math.max(0, head.spots.eye.y - EYE_Y) * 1.15 : 0;
@@ -532,7 +431,8 @@ export function strandsOf(
       down(18, 2.3, { dz: -1.5, wave: 0.8 }, '1');
     }
     if (h.side === 'drill') coil(`side:${S}`, temple, [s * 0.1, -1, 0], 17 * sl, 1.7, base);
-    if (h.side === 'braid') braid(`side:${S}`, temple, [s * 0.04, -1, 0.03], 20 * sl, 1.35, base);
+    if (h.side === 'braid')
+      braid(`side:${S}`, temple, [s * 0.04, -1, 0.03], 20 * sl, 1.35, { base });
   }
 
   /* ---------- 後髮 ---------- */
@@ -662,176 +562,140 @@ export function strandsOf(
 
   /* ---------- 綁起來 ---------- */
   const tl = h.tailLength / 100;
-  function coil(id: string, at: V3, dir: V3, length: number, r: number, base: V3[] = []) {
-    /* 螺旋捲：兩條互相繞的 */
-    const d = unit(dir);
-    const a = unit(cross(d, [0, 0, 1]));
-    const b = cross(d, a);
-    for (const k of [0, 1]) {
-      const n = 30;
-      const turns = length / 5.2;
-      const path = Array.from({ length: n + 1 }, (_, i) => {
-        const t = i / n;
-        const rr = r * Math.min(1, t * 6) * (1 - 0.55 * t ** 2);
-        const an = t * turns * Math.PI * 2 + k * Math.PI;
-        return clear(
-          add(add(add(at, d, t * length), a, Math.cos(an) * rr), b, Math.sin(an) * rr),
-          1,
-        );
-      });
-      put(`${id}c${k}`, [...base.slice(0, k ? 0 : -1), ...path], r * 1.75, {
-        tip: 0.9,
-        root: 0.6,
-        belly: 0.4,
-        thick: r * 0.95,
-      });
-    }
-  }
-  function braid(id: string, at: V3, dir: V3, length: number, r: number, base: V3[] = []) {
-    const n = Math.max(3, Math.round(length / (r * 1.45)));
-    let q = at;
-    let d = unit(dir);
-    if (base.length) put(`${id}b`, [...base, at], r * 2, { tip: 0, root: 0.5 });
-    for (let i = 0; i < n; i++) {
-      const s = i % 2 ? 1 : -1;
-      const k = 1 - 0.35 * (i / n);
-      d = unit(add(d, [0, -1, 0], 0.2));
-      const e = clear(add(q, d, length / n), r + 0.6);
-      const away = unit([q[0] - C[0], 0, q[2] - C[2]]);
-      const side = unit(cross(d, away));
-      const p0 = add(q, side, s * r * 0.75 * k);
-      const p1 = add(add(mix3(q, e, 0.7), side, s * r * 0.55 * k), away, r * 0.35);
-      const p2 = add(add(q, d, (length / n) * 1.7), side, -s * r * 0.45 * k);
-      put(`${id}k${i}`, [p0, p1, p2], r * 1.7 * k, {
-        tip: 0.25,
+  const back = (y: number, x = 0): V3 => on([x, y, -11], 0.9);
+  /**
+   * 日本髮：前髮、左右的鬢、後面的髱都蓬起來往上收到「根」，上面再做髷。
+   * 桃割＝左右各一個半圓的圈，中間露出一塊布；勝山＝一整片往前繞成一個寬寬的圈。
+   */
+  const nihon = (kind: 'momoware' | 'katsuyama', big: number) => {
+    const N = on([0, 19.6, -8.4], 1.2);
+    const u = unit(sub(N, C));
+    const puffy = (id: string, from: V3, arch: number, w: number, l1 = 1.2) =>
+      put(`up:${id}`, sweep(from, N, 0.2, l1, arch * vol, 0, 8), w, {
         root: 0.55,
-        belly: 0.5,
-        thick: r * 1.25 * k,
-        sway: 0.3,
-      });
-      q = e;
-    }
-    const end = Array.from({ length: 4 }, (_, i) => clear(add(q, d, (i * length) / 14), 1));
-    put(`${id}e`, end, r * 1.5, { tip: 1, root: 0.55, belly: 0.4, thick: r, sway: 0.4 });
-  }
-  /** 全部往綁的地方梳 */
-  const toward = (id: string, tie: V3, side: 0 | 1 | -1, n = 12) => {
-    /* 從髮際線一圈出發 */
-    for (let i = 0; i < n; i++) {
-      const u = i / (n - 1);
-      let from: V3;
-      if (side === 0) {
-        const a = (u * 2 - 1) * 158 * (Math.PI / 180);
-        const low = 14 - 10.5 * Math.min(1, Math.abs(a) / 2.1) ** 1.4;
-        from = [Math.sin(a) * 9, low, Math.cos(a) * 9];
-      } else {
-        const a = side * (u * 176 + 2) * (Math.PI / 180);
-        const low = 14.4 - 11 * Math.min(1, Math.abs(a) / 2.2) ** 1.4;
-        from = [Math.sin(a) * 9, low, Math.cos(a) * 9];
-      }
-      const [p, q] = [on(from, 0.1), unit(sub(tie, C))];
-      const near = dot(unit(sub(p, C)), q);
-      /* 綁的地方在正對面：從頭頂旁邊繞過去，不可以橫過額頭 */
-      const over = Math.max(0, Math.min(1, (0.1 - near) / 0.6));
-      const mid = mix3(
-        unit(add(unit(sub(p, C)), q)),
-        unit([(from[0] / 9) * 0.55 + Math.sign(from[0] || 1) * 0.12, 1, -0.1]),
-        over,
-      );
-      const way = on(add(C, mid), 0.6 * vol);
-      const path =
-        over > 0
-          ? [
-              ...sweep(p, way, 0.25, 0.6 * vol, 0.2 * vol, 0, 4),
-              ...sweep(way, tie, 0.6 * vol, 0.9, 0.2 * vol, 0, 4).slice(1),
-            ]
-          : sweep(p, tie, 0.25, 0.9, 0.55 * vol, 0, 6);
-      put(`up:${id}${i}`, path, 4.0, { root: 0.8, belly: 0.35, tip: 0.35, sway: 0 });
-    }
-    if (side !== 0)
-      for (let i = 0; i < 5; i++) {
-        const y = 21 - i * 0.9;
-        put(
-          `up:${id}p${i}`,
-          sweep(on([0, y, 6 - i * 4], 0.1), tie, 0.3, 0.9, 0.5 * vol, 0, 6),
-          3.8,
-          { root: 0.8, belly: 0.35, tip: 0.35, sway: 0 },
-        );
-      }
-  };
-  const band = (id: string, tie: V3, r = 1.5) => {
-    const u = unit(sub(tie, C));
-    out.push({
-      id: `band:${id}`,
-      path: [add(tie, u, -0.7), tie, add(tie, u, 0.9)],
-      width: r * 2.1,
-      thick: r * 2.1,
-      tip: 0,
-      root: 0.9,
-      belly: 0.5,
-      color: 'band',
-      hub: add(tie, [0, 0, 9]),
-      sway: 0,
-    });
-  };
-  const tail = (id: string, tie: V3, length: number, n: number, w: number, push = 1) => {
-    const u = unit(sub(tie, C));
-    band(id, tie);
-    const a = unit(cross(u, [0, 1, 0.01]));
-    const b = cross(a, u);
-    for (let i = 0; i < n; i++) {
-      const an = (i / n) * Math.PI * 2;
-      const r = i === 0 ? 0 : 1;
-      const d = unit(add(add(u, a, Math.cos(an) * 0.34 * r), b, Math.sin(an) * 0.3 * r + 0.05));
-      const p0 = add(tie, u, -0.3);
-      const p1 = add(p0, d, 2.6 * push);
-      const rest = hang(p1, unit(add(d, [0, -1, 0], 0.55)), length * (0.86 + (i % 3) * 0.07), {
-        gap: 1.6,
-        pull: 0.6,
-      });
-      put(`tail:${id}${i}`, wavy([p0, mix3(p0, p1, 0.6), p1, ...rest], h.wave / 80, i), w, {
-        root: 0.35,
-        belly: 0.5,
-        tip: 0.95,
-        hub: add(tie, [0, -length * 0.5, 0]),
-        thick: w * 0.55,
-      });
-    }
-  };
-  const bun = (id: string, tie: V3, r: number) => {
-    const u = unit(sub(tie, C));
-    const a = unit(cross(u, [0, 1, 0.01]));
-    const b = cross(a, u);
-    const mid = add(tie, u, r * 0.7);
-    for (let k = 0; k < 3; k++) {
-      const rr = r * (1 - k * 0.3);
-      const path = Array.from({ length: 15 }, (_, i) => {
-        const an = (i / 14) * Math.PI * 2.15 + k * 2;
-        return add(
-          add(add(mid, u, k * r * 0.42 - r * 0.2), a, Math.cos(an) * rr * 0.62),
-          b,
-          Math.sin(an) * rr * 0.62,
-        );
-      });
-      put(`tail:${id}${k}`, path, r * 1.15, {
-        hub: mid,
-        thick: r * 1.05,
+        belly: 0.45,
         tip: 0.3,
-        root: 0.6,
-        belly: 0.4,
+        thick: w * 0.62,
         sway: 0,
       });
+    /* 前髮：額頭上面一個圓圓的鼓包 */
+    for (let i = 0; i < 7; i++) {
+      const x = (i - 3) / 3;
+      puffy(`m${i}`, on([x * 4.6, 15.2 - x * x * 0.7, 8.4], 0.1), 3.3 - x * x * 0.6, 3.3);
     }
-    put(`tail:${id}m`, [add(mid, u, -r * 0.7), mid, add(mid, u, r * 0.75)], r * 1.7, {
-      hub: add(mid, [0, 0, 30]),
-      thick: r * 1.7,
-      tip: 0,
-      root: 0.8,
-      belly: 0.4,
-      sway: 0,
-    });
+    /* 鬢：耳朵上面往旁邊張開 */
+    for (const s of [1, -1])
+      for (let i = 0; i < 9; i++) {
+        const a = 0.72 + i * 0.21;
+        const from = on([Math.sin(a) * 9 * s, 13.4 - i * 0.98, Math.cos(a) * 9], 0.1);
+        puffy(`b${s > 0 ? 'l' : 'r'}${i}`, from, 3.5 - i * 0.16, 3.5);
+      }
+    /* 髱：脖子後面垂一個弧再往上 */
+    for (let i = 0; i < 7; i++) {
+      const x = (i - 3) / 3;
+      const k = 1 - x * x * 0.6;
+      /* 從頭髮裡面出來，先往下再往上翻，下緣就是一個圓圓的弧 */
+      const from = on([x * 4.6, 6, -9], 0.1);
+      const low = on([x * 6.2, 5.6 - k * 1.7, -9.6], 1.2 + k * 2.7 * vol);
+      put(
+        `up:t${i}`,
+        [
+          from,
+          add(mix3(from, low, 0.6), [0, -0.9, 0]),
+          low,
+          ...sweep(low, N, 1.2 + k * 2.7 * vol, 1.2, 0.5, 0, 6).slice(1),
+        ],
+        3.7,
+        {
+          root: 0.6,
+          belly: 0.4,
+          tip: 0.3,
+          thick: 2.2,
+          sway: 0,
+        },
+      );
+    }
+    const r = 4.4 * Math.sqrt(big);
+    const mid = add(N, u, r * 0.55);
+    const side: V3 = [1, 0, 0];
+    const up = cross(u, side);
+    const cloth = (id: string, path: V3[], w: number, thick: number) =>
+      out.push({
+        id: `band:${id}`,
+        path,
+        width: w,
+        thick,
+        tip: 0.1,
+        root: 0.2,
+        belly: 0.5,
+        color: 'band',
+        hub: mid,
+        sway: 0,
+      });
+    if (kind === 'momoware') {
+      for (const s of [1, -1])
+        for (let k = 0; k < 2; k++) {
+          const rr = r * (1 - k * 0.32);
+          const path = Array.from({ length: 13 }, (_, i) => {
+            const t = (i / 12) * Math.PI;
+            return add(
+              add(add(mid, side, s * (0.45 + Math.sin(t) * rr * 1.12)), up, Math.cos(t) * rr),
+              u,
+              0.5 * Math.sin(t) - k * 0.5,
+            );
+          });
+          put(`tail:n${s > 0 ? 'l' : 'r'}${k}`, path, r * 1.15, {
+            hub: add(mid, u, -r),
+            thick: r * 0.95,
+            tip: 0.25,
+            root: 0.6,
+            belly: 0.5,
+            sway: 0,
+          });
+        }
+      /* 中間露出來的鹿子布 */
+      cloth(
+        'n',
+        [add(mid, up, r * 1.12), add(add(mid, u, r * 0.62), up, r * 0.1), add(mid, up, -r * 1.12)],
+        r * 0.95,
+        r * 1.05,
+      );
+    } else {
+      for (let i = 0; i < 5; i++) {
+        const x = (i - 2) / 2;
+        const path = Array.from({ length: 15 }, (_, j) => {
+          const t = (j / 14) * Math.PI * 1.9 + 0.15;
+          const rr = r * (1.12 - Math.abs(x) * 0.12);
+          /* 從後面往上翻、往前繞回來 */
+          return add(
+            add(add(mid, u, r * 0.35 - Math.cos(t) * rr * 0.95), up, -Math.sin(t) * rr * 0.9),
+            side,
+            x * r * (0.5 + 0.34 * (1 - Math.cos(t))),
+          );
+        });
+        put(`tail:n${i}`, path, r * 0.92, {
+          hub: add(add(mid, u, r * 0.35), side, x * r * 0.7),
+          thick: r * 0.42,
+          tip: 0.2,
+          root: 0.7,
+          belly: 0.5,
+          sway: 0,
+        });
+      }
+      cloth(
+        'n',
+        [
+          add(add(mid, side, r * 1.25), u, r * 0.3),
+          add(mid, u, r * 0.3),
+          add(add(mid, side, -r * 1.25), u, r * 0.3),
+        ],
+        r * 1.0,
+        r * 0.9,
+      );
+    }
+    /* 元結：綁住根的白色細繩 */
+    band('n0', add(N, u, -0.2), 1.5, '#fbfaf6');
   };
-  const back = (y: number, x = 0): V3 => on([x, y, -11], 0.9);
   switch (h.tail) {
     case 'pony': {
       const t = back(14);
@@ -925,6 +789,10 @@ export function strandsOf(
         band(s > 0 ? 'l' : 'r', t, 1.2);
         coil(`tail:${s > 0 ? 'l' : 'r'}`, add(t, [s * 1.6, 0, 0]), [s * 0.28, -1, 0], 28 * tl, 2.9);
       }
+      break;
+    case 'momoware':
+    case 'katsuyama':
+      nihon(h.tail, tl);
       break;
     default:
       break;
@@ -1132,22 +1000,25 @@ export function strandsOf(
 }
 export { dot };
 
+/** 髮際線：頭上 (x, z) 那個方向，多高以上才有頭髮；high＝後面剃高 */
+export function hairline(x: number, z: number, high = false): number {
+  const e = (a: number, b: number, t: number) => {
+    const k = clamp(t, 0, 1);
+    return a + (b - a) * k * k * (3 - 2 * k);
+  };
+  const front = 15.0 - (x * x) / 60;
+  if (z > 1.8) return e(9.4, front, (z - 1.8) / 4.6);
+  if (z > -2.6) return e(9.0, 9.4, (z + 2.6) / 4.4);
+  return e(high ? 9.6 : 3.4, 9.0, (z + 6.4) / 3.8);
+}
+
 /** 頭皮上的一層底：髮束之間的縫才不會看到皮膚 */
 /** more：再往外多少（頭皮的面比較粗時，才不會戳出來） */
 export function capGeo(head: HeadModel, h: HairStyle, more = 0): Geo {
   const vol = h.volume / 100;
   let g = sheet(44, 56, (v, u) => head.point(v * 0.8, u * Math.PI * 2), { closed: true });
   g = withNormals(g);
-  const line = (x: number, z: number) => {
-    const e = (a: number, b: number, t: number) => {
-      const k = clamp(t, 0, 1);
-      return a + (b - a) * k * k * (3 - 2 * k);
-    };
-    const front = 15.0 - (x * x) / 60;
-    if (z > 1.8) return e(9.4, front, (z - 1.8) / 4.6);
-    if (z > -2.6) return e(9.0, 9.4, (z + 2.6) / 4.4);
-    return e(h.back === 'under' ? 9.6 : 3.4, 9.0, (z + 6.4) / 3.8);
-  };
+  const line = (x: number, z: number) => hairline(x, z, h.back === 'under');
   g = keep(g, (x, y, z) => line(x, z) - y);
   const lifted = puff(g, 1);
   const [a, b] = [g.position, lifted.position];

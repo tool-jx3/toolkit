@@ -64,6 +64,7 @@ import { faceOf, MOODS } from './moods';
 import { Output } from './Output';
 import { aim, HOME, Preview } from './Preview';
 import { RealBodyPart, RealFacePart } from './RealBody';
+import { WholeDye } from './SalonTools';
 import { getStudio, patchView, type TabId, useView, viewNow } from './session';
 import { AHOGES, BACKS_HAIR, BEARDS, FRONTS, type HairStyle, SIDES_HAIR, TAILS } from './strands';
 import * as L from './strings';
@@ -658,7 +659,7 @@ function HairTab() {
                 if (viewNow().shot === 'full') aim('bust');
               }}
             >
-              在畫面上梳、剪、染
+              在畫面上綁、梳、剪、染、別髮飾
             </Button>
           </span>
         </Notice>
@@ -704,6 +705,9 @@ function HairTab() {
           <F.Color label={L.HUE_LABEL.band as string} {...hue('band')} />
         ) : null}
       </Section>
+      <Section title="整頭染" persistKey={K('hair-dye')}>
+        <WholeDye />
+      </Section>
       {HAIR_PARTS.map((p) => (
         <Section
           key={p.k}
@@ -719,6 +723,9 @@ function HairTab() {
             onChange={(v) => {
               tool.edit((d) => {
                 (d.now.hair as unknown as Record<string, string>)[p.k] = v;
+                /* 日本髮的前髮、鬢髮是一整套的 */
+                if (v === 'momoware' || v === 'katsuyama')
+                  Object.assign(d.now.hair, { front: 'none', side: 'none', wave: 0 });
               });
               patchView({ lock: '' });
             }}

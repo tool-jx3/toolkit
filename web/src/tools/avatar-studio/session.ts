@@ -2,6 +2,7 @@
 import { createPreviewStore } from '@/core/storage';
 import type { ClothSlot, GearSlot } from './avatar';
 import { TOOL_ID } from './model';
+import type { Trinket } from './salon';
 import type { Camera3 } from './stage';
 import type { Shot, Studio } from './studio';
 
@@ -19,22 +20,25 @@ export type TabId =
 export type Mode = 'look' | 'pose' | 'hair';
 export const HAIR_TOOLS = [
   'pick',
+  'tie',
   'comb',
   'smooth',
   'pinch',
   'puff',
   'length',
   'cut',
+  'trim',
   'dye',
   'add',
   'pluck',
+  'trinket',
 ] as const;
 export type HairTool = (typeof HAIR_TOOLS)[number];
 /** 有圓圈的筆刷；後面四個按著不動也會一直作用 */
 export const HOLD_TOOLS = ['smooth', 'pinch', 'puff', 'length'] as const;
 export type HoldTool = (typeof HOLD_TOOLS)[number];
 export const isHold = (t: HairTool): t is HoldTool => (HOLD_TOOLS as readonly string[]).includes(t);
-export const hasRing = (t: HairTool): boolean => t === 'comb' || isHold(t);
+export const hasRing = (t: HairTool): boolean => t === 'comb' || t === 'tie' || isHold(t);
 export type OutputKind = 'image' | 'moods' | 'motion' | 'making' | 'model';
 interface View {
   tab: TabId;
@@ -47,13 +51,19 @@ interface View {
   tool: HairTool;
   /** 選到的那一縷 */
   lock: string;
+  /** 綁：抓了哪幾縷、選到的那一個綁好的 */
+  grab: string[];
+  knot: string;
+  /** 選到的那一個髮飾；沒有選時，下一個要別的 */
+  trinket: string;
+  charm: Pick<Trinket, 'kind' | 'a' | 'b' | 'size'>;
   /** 左右一起 */
   twin: boolean;
   /** 梳子、剪刀的大小（px） */
   brush: number;
   /** 筆刷多用力（%） */
   force: number;
-  /** 反過來：蓬鬆變壓平、變長變成變短 */
+  /** 反過來：蓬鬆變壓平、變長變成變短、抓變成放掉 */
   flip: boolean;
   dye: string;
   slot: ClothSlot;
@@ -72,6 +82,10 @@ export const useView = createPreviewStore<View>(TOOL_ID, {
   play: false,
   tool: 'pick',
   lock: '',
+  grab: [],
+  knot: '',
+  trinket: '',
+  charm: { kind: 'flower', a: '#c8404c', b: '#f3d9a4', size: 100 },
   twin: true,
   brush: 60,
   force: 50,

@@ -5,6 +5,7 @@ import { type Standing, standing } from '@/core/doll/figures';
 import { type Barber, createBarber, editLock, pluck, type Spot } from './barber';
 import { type AvatarDoc, tool } from './model';
 import { dollBody } from './rig';
+import { freshId, MAX_TRINKETS, type Trinket } from './salon';
 import { type HoldTool, hasRing, isHold, patchView, viewNow } from './session';
 import type { Studio } from './studio';
 
@@ -72,7 +73,51 @@ export function createTouch(
         barber.knots(v.lock).map((p, i) => ({ p, size: i ? 17 : 11, color: i ? ACCENT : SOFT })),
         ratio,
       );
+    else if (v.mode === 'hair' && v.tool === 'tie')
+      stage.setDots(
+        [
+          ...barber.trace(v.grab).map((p) => ({ p, size: 9, color: ACCENT })),
+          ...d.now.ties.filter(barber.holds).map((t) => ({
+            p: barber.tieSpot(t),
+            size: 19,
+            color: t.id === v.knot ? ACCENT : SOFT,
+          })),
+        ],
+        ratio,
+      );
+    else if (v.mode === 'hair' && v.tool === 'trinket')
+      stage.setDots(
+        d.now.trinkets.map((t) => ({
+          p: barber.trinketAt(t),
+          size: 15,
+          color: t.id === v.trinket ? ACCENT : SOFT,
+        })),
+        ratio,
+      );
     else stage.setDots([]);
+  };
+  /** 剪齊：沿著要剪的那條線畫一排點 */
+  const line = (from: Spot, to: Spot) => {
+    const ratio = canvas.width / Math.max(1, canvas.getBoundingClientRect().width);
+    const { far } = stage.project(barber.world([0, 10, 1]));
+    stage.setDots(
+      Array.from({ length: 33 }, (_, i) => ({
+        p: stage.unproject(
+          from.x + ((to.x - from.x) * i) / 32,
+          from.y + ((to.y - from.y) * i) / 32,
+          far,
+        ),
+        size: 6,
+        color: ACCENT,
+      })),
+      ratio,
+    );
+  };
+  /** 差不多水平就當成水平 */
+  const level = (from: Spot, to: Spot): Spot => {
+    const s = sheet();
+    const [dx, dy] = [(to.x - from.x) * s.width, (to.y - from.y) * s.height];
+    return Math.abs(dy) < Math.abs(dx) * 0.18 ? { x: to.x, y: from.y } : to;
   };
 
   /* ---------- 手勢 ---------- */
@@ -81,7 +126,10 @@ export function createTouch(
     | { kind: 'knot'; id: number; knot: number; last: Spot }
     | { kind: 'comb' | 'cut' | 'dye' | 'pluck'; id: number; last: Spot }
     | { kind: 'hold'; id: number; tool: HoldTool; last: Spot; timer: number }
-    | { kind: 'add'; id: number; line: Spot[] };
+    | { kind: 'add'; id: number; line: Spot[] }
+    | { kind: 'grab'; id: number; last: Spot }
+    | { kind: 'tie' | 'trinket'; id: number; what: string }
+    | { kind: 'trim'; id: number; from: Spot; to: Spot };
   let job: Job | null = null;
   const fingers = new Set<number>();
   let queued: PointerEvent | null = null;
@@ -153,6 +201,45 @@ export function createTouch(
     }
     if (v.tool === 'add') {
       job = { kind: 'add', id: e.pointerId, line: [at] };
+      return true;
+    }
+    if (v.tool === 'trim') {
+      job = { kind: 'trim', id: e.pointerId, from: at, to: at };
+      return true;
+    }
+    if (v.tool === 'tie') {
+      const ties = d.now.ties.filter(barber.holds);
+      const t = ties[near(e, ties.map(barber.tieSpot))];
+      if (t && !v.grab.length) {
+        patchView({ knot: t.id });
+        job = { kind: 'tie', id: e.pointerId, what: t.id };
+        return true;
+      }
+      if (!barber.within(at, sheet(), v.brush).length) return false;
+      job = { kind: 'grab', id: e.pointerId, last: at };
+      step(e);
+      return true;
+    }
+    if (v.tool === 'trinket') {
+      const list = d.now.trinkets;
+      let what = list[near(e, list.map(barber.trinketAt))]?.id ?? '';
+      if (!what) {
+        const spot = barber.perch(at, sheet());
+        if (!spot || list.length >= MAX_TRINKETS) return false;
+        tool.edit((x) => {
+          const all = x.now.trinkets;
+          what = freshId('p', all);
+          const me: Trinket = { ...viewNow().charm, ...spot, id: what, turn: 0, pair: '' };
+          all.push(me);
+          /* 正中間的不用另外一個 */
+          if (!viewNow().twin || Math.abs(spot.at[0]) < 1.2 || all.length >= MAX_TRINKETS) return;
+          const pair = freshId('p', all);
+          me.pair = pair;
+          all.push({ ...me, ...barber.mirror(spot), id: pair, pair: what });
+        });
+      }
+      patchView({ trinket: what });
+      job = { kind: 'trinket', id: e.pointerId, what };
       return true;
     }
     if (isHold(v.tool)) {
@@ -241,6 +328,31 @@ export function createTouch(
         /* 拔頭髮一次一縷：要再點一次 */
         end(true);
       }
+    } else if (j.kind === 'trim') {
+      j.to = level(j.from, at);
+      line(j.from, j.to);
+    } else if (j.kind === 'grab') {
+      const hit = barber.within(at, sheet(), v.brush);
+      const old = new Set(v.grab);
+      for (const id of hit)
+        if (v.flip) old.delete(id);
+        else old.add(id);
+      if (old.size !== v.grab.length) {
+        patchView({ grab: [...old], knot: '' });
+        mark();
+      }
+    } else if (j.kind === 'tie') {
+      tool.edit((d) => barber.moveTie(d.now, j.what, at, v.twin));
+    } else if (j.kind === 'trinket') {
+      const spot = barber.perch(at, sheet());
+      if (!spot) return;
+      tool.edit((d) => {
+        const me = d.now.trinkets.find((t) => t.id === j.what);
+        if (!me) return;
+        Object.assign(me, spot);
+        const other = v.twin && d.now.trinkets.find((t) => t.id === me.pair);
+        if (other) Object.assign(other, barber.mirror(spot));
+      });
     } else if (j.kind === 'hold') j.last = at;
     else if (j.kind === 'add') j.line.push(at);
   };
@@ -250,6 +362,7 @@ export function createTouch(
     queued = null;
     if (!j) return;
     if (j.kind === 'hold') window.clearInterval(j.timer);
+    if (j.kind === 'trim' && done) tool.edit((d) => void barber.trim(d.now, j.from, j.to));
     if (j.kind === 'add' && done) {
       let id = '';
       tool.edit((d) => {

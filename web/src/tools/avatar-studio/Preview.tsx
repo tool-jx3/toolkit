@@ -256,7 +256,10 @@ export function Preview() {
     touch.current?.mark();
   }, [d, hairReady, pictures]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 換工具、換選到的頭髮時重畫圓點
-  useEffect(() => touch.current?.mark(), [view.mode, view.tool, view.lock]);
+  useEffect(
+    () => touch.current?.mark(),
+    [view.mode, view.tool, view.lock, view.grab, view.knot, view.trinket],
+  );
   /* 換比例、換透視：照原本的取景重來 */
   const { aspect, fov } = d.scene;
   const ratio = useRef(`${aspect},${fov}`);

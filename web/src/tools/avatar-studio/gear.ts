@@ -4,7 +4,7 @@ import type { EyePlace } from './face';
 import type { V3 as HV3 } from './hair';
 import { along } from './hair';
 import type { HeadModel } from './head';
-import { type Geo, hem, mirrorGeo, split, turned, warp, withNormals } from './mesh';
+import { type Geo, hem, mirrorGeo, outside, split, turned, warp, withNormals } from './mesh';
 import { Builder, bowGeo, disc, ease, lerp, mergeGeos, pipe, put, sheet, type V3 } from './shapes';
 
 export const HATS = [
@@ -142,6 +142,8 @@ export interface GearPart {
   sway?: Float32Array;
   /** 不受光（鏡片） */
   flat?: boolean;
+  /** 正面已經朝外了，不用再猜 */
+  aimed?: boolean;
   stuff?: 'hair' | 'metal' | 'cloth' | 'leather';
   bind?: 'head' | 'chest' | 'hips';
 }
@@ -1135,6 +1137,275 @@ function aim(g: Geo, axis: 1 | 2): Geo {
 }
 
 /* ---------- 髮飾 ---------- */
+/** 可以別在頭髮任何地方的髮飾 */
+export const TRINKETS = [
+  'flower',
+  'sakura',
+  'rose',
+  'daisy',
+  'bow',
+  'ribbon',
+  'clip',
+  'pearl',
+  'star',
+  'butterfly',
+  'feather',
+  'bell',
+  'kanzashi',
+  'stick',
+  'comb',
+] as const;
+export type TrinketKind = (typeof TRINKETS)[number];
+/** 一個髮飾：朝 +z、上面是 +y，別的地方是原點；hang＝往下垂的那一塊從哪裡垂下來（不跟著轉） */
+export type TrinketPart = GearPart & { hang?: V3 };
+export function trinketParts(kind: TrinketKind, big = 1): TrinketPart[] {
+  const out: TrinketPart[] = [];
+  const push = (id: string, tone: GearTone, geo: Geo, more: Partial<TrinketPart> = {}) =>
+    out.push({ id, tone, geo, double: true, ...more });
+  const bead = (c: V3, r: number, sy?: number, n?: number): Geo => outside(ball(c, r, sy, n));
+  const heart = (r: number, z = 0.4) =>
+    push('heart', 'b', disc([0, 0, z], [0, 0, 1], r * big, 0.6));
+  const spin = (g: Geo, r: number): Geo =>
+    warp(g, (x, y, z) => [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r), z]);
+  /** 越下面晃越多 */
+  const swing = (g: Geo, hang: V3): Partial<TrinketPart> => ({
+    hang,
+    sway: Float32Array.from({ length: g.position.length / 3 }, (_, i) =>
+      Math.max(0, -(g.position[i * 3 + 1] as number) / 16),
+    ),
+  });
+  /** 垂下來的一串 */
+  const chain = (hang: V3, list: V3[], r: number, tone: GearTone) => {
+    const g = mergeGeos(list.map((p) => bead(p, r, 1, 6)));
+    push('drop', tone, g, { ...swing(g, hang), double: false, line: 0.7 });
+  };
+  switch (kind) {
+    case 'flower':
+      push('flower', 'a', forward(bloom(3 * big, 5, 1)));
+      heart(0.9);
+      break;
+    case 'sakura': {
+      /* 花瓣尖端有一個小缺口 */
+      const petal = (r: number): [number, number][] =>
+        (
+          [
+            [0, 0],
+            [0.52, 0.42],
+            [0.62, 0.95],
+            [0.26, 1.32],
+            [0, 1.1],
+            [-0.26, 1.32],
+            [-0.62, 0.95],
+            [-0.52, 0.42],
+          ] as const
+        ).map(([x, y]) => [
+          (x * Math.cos(r) - y * Math.sin(r)) * 2 * big,
+          (x * Math.sin(r) + y * Math.cos(r)) * 2 * big,
+        ]);
+      push('flower', 'a', mergeGeos([0, 1, 2, 3, 4].map((i) => plate(petal((i / 5) * TAU), 0.3))), {
+        line: 0.8,
+      });
+      heart(0.5, 0.35);
+      break;
+    }
+    case 'rose':
+      push('rose', 'a', forward(bloom(2.9 * big, 5, 3, 0.55)), { line: 0.8 });
+      push(
+        'leaf',
+        'b',
+        forward(
+          mergeGeos(
+            [0.5, 2.6].map((r) =>
+              spin(
+                sheet(3, 2, (v, u) => [
+                  (u - 0.5) * 1.6 * Math.sin(v * Math.PI) * big,
+                  v * 4.2 * big,
+                  0.1,
+                ]),
+                r,
+              ),
+            ),
+          ),
+        ),
+      );
+      break;
+    case 'daisy':
+      push('flower', 'a', forward(bloom(2.3 * big, 11, 1, 0.12)), { line: 0.8 });
+      heart(0.8, 0.5);
+      break;
+    case 'bow':
+    case 'ribbon': {
+      const { loops, knot } = bowGeo(
+        (kind === 'bow' ? 4.4 : 3.8) * big,
+        kind === 'bow' ? 0.9 : 0.4,
+      );
+      push('bow', 'a', outside(hem(loops, 0.2)));
+      push('knot', 'b', knot);
+      if (kind === 'ribbon')
+        for (const s of [1, -1]) {
+          const g = sheet(14, 2, (v, u) => {
+            const l = v * 15 * big;
+            return [
+              s * (0.5 + v * 1.6 + Math.sin(v * 7 + s) * 0.5) + (u - 0.5) * 1.5 * big,
+              -l + (v > 0.95 ? Math.abs(u - 0.5) * -1.6 : 0),
+              Math.sin(v * 5) * 0.4,
+            ];
+          });
+          const thick = hem(forward(g), 0.12);
+          push(`end${s}`, 'a', thick, swing(thick, [0, 0, 0.4]));
+        }
+      break;
+    }
+    case 'clip':
+      for (const [i, r] of [0.35, -0.35].entries())
+        push(
+          `clip${i}`,
+          i ? 'b' : 'a',
+          spin(
+            plate(
+              [
+                [-2.1 * big, -0.34],
+                [2.1 * big, -0.34],
+                [2.1 * big, 0.34],
+                [-2.1 * big, 0.34],
+              ],
+              0.35 + i * 0.08,
+            ),
+            r,
+          ),
+        );
+      break;
+    case 'pearl':
+      push(
+        'pearl',
+        'a',
+        mergeGeos(
+          [-2, -1, 0, 1, 2].map((i) =>
+            bead([i * 1.25 * big, -i * i * 0.12, 0.5], (0.78 - Math.abs(i) * 0.09) * big, 1, 8),
+          ),
+        ),
+        { double: false, line: 0.7 },
+      );
+      break;
+    case 'star':
+      push('star', 'a', plate(starLine(2.2 * big), 0.6));
+      break;
+    case 'butterfly': {
+      const w = sheet(8, 10, (v, u) => {
+        const a = lerp(-0.1, 1.25, u);
+        const r = v * 3.4 * big * (0.72 + 0.28 * Math.sin(u * Math.PI));
+        return [Math.cos(a) * r, Math.sin(a) * r, 0.2 + v * 1.4];
+      });
+      const lo = sheet(6, 8, (v, u) => {
+        const a = lerp(-1.25, -0.15, u);
+        const r = v * 2.4 * big;
+        return [Math.cos(a) * r, Math.sin(a) * r, 0.2 + v * 1.0];
+      });
+      push('wing', 'a', forward(both(w)));
+      push('wing2', 'b', forward(both(lo)));
+      break;
+    }
+    case 'feather':
+      for (const [i, r] of [-0.5, -0.9, -1.3].entries())
+        push(
+          `feather${i}`,
+          i === 1 ? 'b' : 'a',
+          forward(
+            sheet(10, 4, (v, u) => {
+              const l = v * (9 - i) * big;
+              const x = (u - 0.5) * 2 * 1.2 * Math.sin(Math.min(1, v * 0.9 + 0.1) * Math.PI) ** 0.7;
+              return [
+                x * Math.cos(r) - l * Math.sin(r),
+                x * Math.sin(r) + l * Math.cos(r),
+                0.3 + v * 0.8 + i * 0.12,
+              ];
+            }),
+          ),
+        );
+      break;
+    case 'bell': {
+      const { loops, knot } = bowGeo(3.4 * big, 1);
+      push('bow', 'a', outside(hem(loops, 0.2)));
+      push('knot', 'b', knot);
+      push('bell', 'metal', bead([0, -1.6 * big, 0.9], 1.15 * big), {
+        stuff: 'metal',
+        double: false,
+      });
+      break;
+    }
+    case 'kanzashi':
+      push('flower', 'a', forward(bloom(2.6 * big, 8, 2, 0.35)));
+      push('heart', 'metal', disc([0, 0, 0.8], [0, 0, 1], 0.7 * big, 0.5));
+      chain(
+        [0, -1.6 * big, 0.7],
+        [-1.3, 0, 1.3].flatMap((x, i) =>
+          Array.from({ length: 5 - (i % 2) }, (_, n): V3 => [x * big, (-0.6 - n * 1.2) * big, 0]),
+        ),
+        0.55 * big,
+        'b',
+      );
+      break;
+    case 'stick':
+      /* 一支長長的簪，斜斜地插進去；頭上一顆玉 */
+      push(
+        'stem',
+        'metal',
+        spin(
+          plate(
+            [
+              [-0.17, -8.5 * big],
+              [0.17, -8.5 * big],
+              [0.26, 5 * big],
+              [-0.26, 5 * big],
+            ],
+            0.32,
+          ),
+          -0.9,
+        ),
+        { stuff: 'metal' },
+      );
+      push(
+        'bead',
+        'a',
+        bead([Math.sin(0.9) * 5.6 * big, Math.cos(0.9) * 5.6 * big, 0.15], 1.25 * big, 1, 12),
+        {
+          double: false,
+        },
+      );
+      chain(
+        [Math.sin(0.9) * 5.6 * big, Math.cos(0.9) * 5.6 * big, 0.15],
+        [0, 1, 2].map((n): V3 => [0, -1.9 * big - n * 1.1 * big, 0]),
+        0.42 * big,
+        'b',
+      );
+      break;
+    case 'comb': {
+      /* 半圓的梳子：露出來的那一截 */
+      const arc = Array.from({ length: 15 }, (_, i): [number, number] => {
+        const a = (i / 14) * Math.PI;
+        return [Math.cos(a) * 4.2 * big, Math.sin(a) * 2.5 * big - 0.5];
+      });
+      push('comb', 'a', plate(arc, 0.45));
+      push(
+        'dot',
+        'b',
+        mergeGeos(
+          [0.25, 0.5, 0.75].map((t) => {
+            const a = t * Math.PI;
+            return disc(
+              [Math.cos(a) * 2.6 * big, Math.sin(a) * 1.45 * big - 0.2, 0.55],
+              [0, 0, 1],
+              0.5 * big,
+              0.25,
+            );
+          }),
+        ),
+      );
+      break;
+    }
+  }
+  return out;
+}
 export function pinParts(kind: (typeof PINS)[number], p: Pate, big: number): Out {
   const out: Out = [];
   const H = p.hair + 1.3;
@@ -1146,6 +1417,14 @@ export function pinParts(kind: (typeof PINS)[number], p: Pate, big: number): Out
     push(`${id}k`, 'b', stick(p, knot, a, th, H));
   };
   const SIDE = 1.12;
+  /** 固定位置的一個（和自己別的是同一種） */
+  const one = (what: TrinketKind, a: number, th = 0.95, roll = 0) => {
+    for (const { id, tone, geo, hang: _, ...more } of trinketParts(what, big))
+      push(`${id}${a > 0 ? 'l' : 'r'}`, tone, stick(p, geo, a, th, H, roll), {
+        ...more,
+        aimed: true,
+      });
+  };
   switch (kind) {
     case 'bigbow':
       bow(8.6, Math.PI, 0.72, 1.3);
@@ -1158,40 +1437,14 @@ export function pinParts(kind: (typeof PINS)[number], p: Pate, big: number): Out
       bow(4.2, -1.35, 0.8, 1.2, 'bowR');
       break;
     case 'flower':
+      one('flower', SIDE);
+      break;
     case 'twinflower':
-      for (const s of kind === 'flower' ? [1] : [1, -1]) {
-        push(`flower${s}`, 'a', stick(p, bloom(3 * big, 5, 1), s * SIDE, 0.95, H));
-        push(
-          `heart${s}`,
-          'b',
-          stick(p, disc([0, 0, 0.4], [0, 0, 1], 0.9 * big, 0.6), s * SIDE, 0.95, H),
-        );
-      }
+      one('flower', SIDE);
+      one('flower', -SIDE);
       break;
     case 'rose':
-      push('rose', 'a', stick(p, bloom(2.9 * big, 5, 3, 0.55), SIDE, 0.95, H), { line: 0.8 });
-      push(
-        'leaf',
-        'b',
-        stick(
-          p,
-          mergeGeos(
-            [0.5, 2.6].map((r) =>
-              warp(
-                sheet(3, 2, (v, u) => [(u - 0.5) * 1.6 * Math.sin(v * Math.PI), v * 4.2, 0.1]),
-                (x, y, z) => [
-                  x * Math.cos(r) - y * Math.sin(r),
-                  x * Math.sin(r) + y * Math.cos(r),
-                  z,
-                ],
-              ),
-            ),
-          ),
-          SIDE,
-          0.95,
-          H,
-        ),
-      );
+      one('rose', SIDE);
       break;
     case 'pin':
       for (const [i, r] of [0.35, -0.35].entries())
@@ -1217,29 +1470,10 @@ export function pinParts(kind: (typeof PINS)[number], p: Pate, big: number): Out
         );
       break;
     case 'star':
-      push('star', 'a', stick(p, plate(starLine(2.2 * big), 0.6), 0.95, 0.92, H, 0.2));
+      one('star', 0.95, 0.92, 0.2);
       break;
     case 'feather':
-      for (const [i, r] of [-0.5, -0.9, -1.3].entries())
-        push(
-          `feather${i}`,
-          i === 1 ? 'b' : 'a',
-          stick(
-            p,
-            sheet(10, 4, (v, u) => {
-              const l = v * (9 - i) * big;
-              const x = (u - 0.5) * 2 * 1.2 * Math.sin(Math.min(1, v * 0.9 + 0.1) * Math.PI) ** 0.7;
-              return [
-                x * Math.cos(r) - l * Math.sin(r),
-                x * Math.sin(r) + l * Math.cos(r),
-                0.3 + v * 0.8 + i * 0.12,
-              ];
-            }),
-            SIDE + 0.2,
-            1.0,
-            H,
-          ),
-        );
+      one('feather', SIDE + 0.2, 1);
       break;
     case 'bell':
       push('bell', 'metal', stick(p, ball([0, -1.4, 0.8], 1.6 * big), SIDE, 0.9, H), {
@@ -1248,21 +1482,9 @@ export function pinParts(kind: (typeof PINS)[number], p: Pate, big: number): Out
       });
       bow(3.4, SIDE, 0.86, 1.0);
       break;
-    case 'butterfly': {
-      const w = sheet(8, 10, (v, u) => {
-        const a = lerp(-0.1, 1.25, u);
-        const r = v * 3.4 * big * (0.72 + 0.28 * Math.sin(u * Math.PI));
-        return [Math.cos(a) * r, Math.sin(a) * r, 0.2 + v * 1.4];
-      });
-      const lo = sheet(6, 8, (v, u) => {
-        const a = lerp(-1.25, -0.15, u);
-        const r = v * 2.4 * big;
-        return [Math.cos(a) * r, Math.sin(a) * r, 0.2 + v * 1.0];
-      });
-      push('wing', 'a', stick(p, both(mergeGeos([w])), SIDE, 0.92, H));
-      push('wing2', 'b', stick(p, both(lo), SIDE, 0.92, H));
+    case 'butterfly':
+      one('butterfly', SIDE, 0.92);
       break;
-    }
     case 'kanzashi': {
       push('flower', 'a', stick(p, bloom(2.6 * big, 8, 2, 0.35), SIDE + 0.2, 0.95, H));
       push('core', 'metal', stick(p, disc([0, 0, 0.8], [0, 0, 1], 0.7, 0.5), SIDE + 0.2, 0.95, H));

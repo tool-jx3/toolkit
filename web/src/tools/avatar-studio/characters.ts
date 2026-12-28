@@ -10,8 +10,9 @@ import {
 } from './avatar';
 import type { Figure } from './body';
 import { mixHex, tint } from './color';
+import { rng } from './craft';
 import { BROW_KINDS, EYE_SHAPES, LASHES, NOSES } from './face';
-import { AHOGES, BACKS_HAIR, BEARDS, FRONTS, rng, SIDES_HAIR, TAILS } from './strands';
+import { AHOGES, BACKS_HAIR, BEARDS, FRONTS, SIDES_HAIR, TAILS } from './strands';
 import { IRISES } from './textures';
 import type { Outfit } from './wear';
 
