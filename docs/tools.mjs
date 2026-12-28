@@ -1914,7 +1914,7 @@ export const TOOL_DOCS = {
     },
   'figure-viewer': {
     readme:
-      '3D 角色檢視器：不用開 DAZ Studio，在瀏覽器直接打開自己買的 DAZ 角色（商品的 ZIP 或整個素材庫資料夾），檔案只在自己的裝置上讀。點衣服、頭髮就會穿上，貼著體型走；體型與表情的滑桿、材質、DAZ 的姿勢檔都能用。也收 VRM、GLB、FBX，讀不到的時候會說缺哪個檔案。附走路、跳舞等七個動作與兩百多個姿勢，也能放自己的 BVH、FBX、GLB、VRMA。頭髮、裙襬會晃、會被風吹；打開重力之後身體有重量，肌力越小越往下垂，拉到 0 會癱倒在地上，可以推、可以按住拉。六種燈光、八個角度，存透明 PNG、WebP、APNG、GIF、WebM、MP4；DAZ 的角色連衣服可以存成一個 GLB',
+      '3D 角色檢視器：不用開 DAZ Studio，在瀏覽器直接打開自己買的 DAZ 角色（商品的 ZIP 或整個素材庫資料夾），檔案只在自己的裝置上讀。點衣服、頭髮就會穿上，貼著體型走；體型與表情的滑桿、材質、DAZ 的姿勢檔都能用。也收 VRM、GLB、FBX、OBJ、STL、PLY，讀不到的時候會說缺哪個檔案。沒有骨架的人物模型可以裝上骨架：自動找出 19 個關節，在畫面上拖準就能走路、跳舞、擺姿勢，再存成 VRM 或 GLB。附走路、跳舞等七個動作與兩百多個姿勢，也能放自己的 BVH、FBX、GLB、VRMA。頭髮、裙襬會晃、會被風吹；打開重力之後身體有重量，肌力越小越往下垂，拉到 0 會癱倒在地上，可以推、可以按住拉。六種燈光、八個角度，存透明 PNG、WebP、APNG、GIF、WebM、MP4；DAZ 的角色連衣服可以存成一個 GLB',
     sources: '[かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926)',
     attribution:
       '[かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926)（未授權；只參考貼文與解說文章寫的功能，沒有使用它的程式與素材）；DAZ 檔案格式的讀法參考 [import-daz](https://github.com/HighCWu/import-daz)（Thomas Larsson，BSD-2-Clause）、[MidnightArrowStudios/dufman-legacy](https://github.com/MidnightArrowStudios/dufman-legacy)（MIT）、[LucasDash/dson-valve](https://github.com/LucasDash/dson-valve)（MIT）與 DAZ 公開的 DSON 格式說明改寫；沒有附任何 DAZ 的素材，附的角色是站內「立體捏角色」做的',
@@ -1929,7 +1929,7 @@ export const TOOL_DOCS = {
   },
   'sheet-model': {
     readme:
-      '設定圖與 3D 模型：放一張角色設定圖（三視圖、四視圖、八面圖），自動去背、切成一個一個角度，量好中心軸、頭頂和鞋底，再檢查正面和背面、左側和右側有沒有互相矛盾，圈出差在哪裡。照每個角度的剪影在瀏覽器裡捏出有顏色的立體草模，可以轉、可以存成 GLB。自己做好的模型（GLB、VRM、FBX、OBJ、STL、PLY）放進來會自動對齊，用外框線、疊在一起、左右各半、差異圖比對每個角度，算出重疊幾 %；還能看灰模、檢查破洞、藏起某幾件、擺姿勢找穿模。存全部角度對照圖、繞一圈的圖、設定圖→灰模→上色→對照→轉一圈的展示動畫、輪廓表，也能打包給 dollkit',
+      '設定圖與 3D 模型：放一張角色設定圖（三視圖、四視圖、八面圖），自動去背、切成一個一個角度，量好中心軸、頭頂和鞋底，再檢查正面和背面、左側和右側有沒有互相矛盾，圈出差在哪裡。照每個角度的剪影在瀏覽器裡捏出有顏色的立體草模，可以轉、可以存成 GLB，也能送到「3D 角色檢視器」裝上骨架。自己做好的模型（GLB、VRM、FBX、OBJ、STL、PLY）放進來會自動對齊，用外框線、疊在一起、左右各半、差異圖比對每個角度，算出重疊幾 %；還能看灰模、檢查破洞、藏起某幾件、擺姿勢找穿模。存全部角度對照圖、繞一圈的圖、設定圖→灰模→上色→對照→轉一圈的展示動畫、輪廓表，也能打包給 dollkit',
     sources: '[king78122/dollkit](https://github.com/king78122/dollkit)',
     attribution:
       '[king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的）',

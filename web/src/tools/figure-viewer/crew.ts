@@ -23,7 +23,9 @@ const textureSize = (): number =>
     : 2048;
 
 export const whoKey = (w: Who): string =>
-  w.kind === 'daz' ? `daz:${live().daz?.id ?? 0}:${w.path}` : `${w.kind}:${w.id}`;
+  w.kind === 'daz'
+    ? `daz:${live().daz?.id ?? 0}:${w.path}`
+    : `${w.kind}:${w.id}${w.kind === 'file' && w.bones ? JSON.stringify(w.bones) : ''}`;
 const pathOf = (f: File): string =>
   (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
 const isDaz = (name: string): boolean => /\.(?:duf|dsf|dhdm)$/i.test(name);
@@ -67,7 +69,7 @@ export async function takeFiles(files: readonly File[]): Promise<void> {
       /* BOOTH 的 ZIP 常常是 VRM、FBX */
       const items = await indexZip(daz[0]!).catch(() => []);
       if (!items.some((i) => isDaz(i.path))) {
-        const best = ['vrm', 'glb', 'fbx']
+        const best = ['vrm', 'glb', 'fbx', 'obj', 'stl', 'ply']
           .map((k) => items.find((i) => kindOfFile(i.path) === k))
           .find(Boolean);
         if (best) single = new File([await best.read()], best.path.replace(/^.*\//, ''));
@@ -103,9 +105,9 @@ export async function takeFiles(files: readonly File[]): Promise<void> {
   }
 }
 
-function showBody(body: Body | null, key: string): void {
+export function showBody(body: Body | null, key: string): void {
   const old = live().body;
-  patchLive({ body, bodyOf: key, error: '' });
+  patchLive({ body, bodyOf: key, error: '', placing: null });
   bump();
   /* 畫面換過去之後再放掉 */
   if (old && old !== body) setTimeout(() => old.dispose(), 300);
@@ -214,9 +216,12 @@ const build = async (who: Who): Promise<Body> => {
   const blob = await assets.get(who.id);
   if (!blob) throw new Error(S.noFile);
   const { readModel } = await import('./open');
-  return readModel(await blob.arrayBuffer(), who.name || 'model.glb').catch(() => {
+  const body = await readModel(await blob.arrayBuffer(), who.name || 'model.glb').catch(() => {
     throw new Error(S.badFile);
   });
+  if (!who.bones) return body;
+  patchLive({ busy: '正在把骨架接上去…' });
+  return (await import('./fit/wear')).wear(body, who.bones);
 };
 /** 照文件開角色、穿衣服、調滑桿 */
 export function useCast(): void {
@@ -224,7 +229,8 @@ export function useCast(): void {
   const dazId = useLive((s) => s.daz?.id ?? 0);
   const body = useLive((s) => s.body);
   const key = whoKey(who);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: key 就是 who 加上素材庫的編號
+  const again = useLive((s) => s.again);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: key 就是 who 加上素材庫的編號，again 是同一個人再開一次
   useEffect(() => {
     if (live().bodyOf === key && live().body) return;
     if (who.kind === 'daz' && !dazId) {
@@ -253,7 +259,7 @@ export function useCast(): void {
     return () => {
       on = false;
     };
-  }, [key]);
+  }, [key, again]);
 
   const wears = tool.use((d) => d.wears);
   const looks = tool.use((d) => d.looks);

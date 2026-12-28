@@ -8,6 +8,7 @@ import { toBvh } from '@/tools/motion-capture/bvh';
 import { STANDARD_REST } from '@/tools/motion-capture/humanoid';
 import { sampleClip } from '@/tools/motion-capture/samples';
 import { dazZip } from '../helpers/dazPack';
+import { plainMan } from '../helpers/plainMan';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 import { tinyVrm } from '../helpers/tinyVrm';
 import { bytesOf, download, nextStep, openTool, visualTests } from './docToolHelpers';
@@ -297,6 +298,64 @@ test('F18 DAZ 的角色連衣服存成 GLB，再放回來打得開', async ({ pa
   await put(page, 'Girl.glb', bytes);
   await ready(page, 'glb');
   await expect(parts(page)).toHaveCount(2);
+  await tab(page, '重力');
+  await expect(main(page).getByRole('switch', { name: '受重力影響' })).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test('F21 F22 F23 F24 F25 沒有骨架的 OBJ：找關節、拖點、裝上、走路、重新整理還在、存成 VRM 再打開', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await put(page, '方塊人.obj', plainMan({ down: 45 }).obj);
+  await ready(page, 'glb');
+  await expect(canvas(page)).toHaveAttribute('data-bones', '0');
+  await button(page, '裝上骨架').click();
+  const dot = (id: string) => page.locator(`[data-joint=${id}]`);
+  const at = async (id: string) => {
+    const b = (await dot(id).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  await expect(dot('leftLowerArm')).toBeVisible({ timeout: 30_000 });
+  const [left, right] = [await at('leftLowerArm'), await at('rightLowerArm')];
+  expect(left.x).toBeGreaterThan(right.x);
+  /* 拖左邊，右邊跟著對稱移動 */
+  await page.mouse.move(left.x, left.y);
+  await page.mouse.down();
+  await page.mouse.move(left.x + 16, left.y - 8, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => (await at('leftLowerArm')).x - left.x).toBeGreaterThan(10);
+  await expect.poll(async () => right.x - (await at('rightLowerArm')).x).toBeGreaterThan(10);
+  /* 只動一邊：方向鍵 */
+  await main(page).getByRole('switch', { name: '左右一起動' }).click();
+  const before = [await at('leftHand'), await at('rightHand')] as const;
+  await dot('leftHand').focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowDown');
+  await expect.poll(async () => (await at('leftHand')).y - before[0].y).toBeGreaterThan(3);
+  expect(Math.abs((await at('rightHand')).y - before[1].y)).toBeLessThan(1);
+  await button(page, '重新找關節').click();
+  await expect.poll(async () => Math.abs((await at('leftHand')).y - before[0].y)).toBeLessThan(2.5);
+  await button(page, '裝上骨架').click();
+  await expect(button(page, '拿掉骨架')).toBeVisible({ timeout: 30_000 });
+  await tab(page, '動作');
+  await page.getByRole('group', { name: '附的動作' }).getByRole('button', { name: '走路' }).click();
+  await nextStep(page);
+  await page.reload();
+  await ready(page, 'glb');
+  await tab(page, '角色');
+  await expect(button(page, '拿掉骨架')).toBeEnabled({ timeout: 30_000 });
+  await tab(page, '匯出');
+  await main(page).getByLabel('模型的作者').fill('測試');
+  const d = await download(page, () => button(page, '下載 VRM').click());
+  expect(d.suggestedFilename()).toBe('方塊人.vrm');
+  const vrm = await bytesOf(d);
+  await tab(page, '角色');
+  await button(page, '拿掉骨架').click();
+  await expect(button(page, '裝上骨架')).toBeVisible();
+  await page.keyboard.press('Control+z');
+  await expect(button(page, '拿掉骨架')).toBeVisible({ timeout: 30_000 });
+  await put(page, '方塊人.vrm', vrm);
+  await ready(page, 'vrm');
   await tab(page, '重力');
   await expect(main(page).getByRole('switch', { name: '受重力影響' })).toBeEnabled();
   expect(errors).toEqual([]);

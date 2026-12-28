@@ -5,6 +5,8 @@ import { createPreviewStore } from '@/core/storage';
 import type { Body } from './body';
 import type { DazClient } from './daz/client';
 import type { Entry } from './daz/pack';
+import type { Grid } from './fit/grid';
+import type { PointId, Points, Stand } from './fit/joints';
 import { TOOL_ID } from './model';
 import type { ModelBody } from './modelBody';
 import type { FigureStage } from './stage';
@@ -27,7 +29,23 @@ export interface Shelfful {
   /** 這一份素材的編號：重放一次就換一個 */
   id: number;
 }
+/** 正在對關節：按「裝上骨架」之前都不算數 */
+export interface Placing {
+  /** 擺正、改大小過幾次：擺好之後才重新取景 */
+  turned: number;
+  stand: Stand;
+  /** 還在找的時候是 null */
+  points: Points | null;
+  grid: Grid | null;
+  /** 左右一起動 */
+  both: boolean;
+  /** 剛剛碰的那一點 */
+  at: PointId | null;
+}
 interface Live {
+  placing: Placing | null;
+  /** 同一個人要重新打開一次（對關節對到一半不裝了） */
+  again: number;
   /** 放進來的 DAZ 素材 */
   daz: Shelfful | null;
   body: Body | null;
@@ -47,6 +65,8 @@ interface Live {
   exporting: boolean;
 }
 export const useLive = create<Live>(() => ({
+  placing: null,
+  again: 0,
   daz: null,
   body: null,
   bodyOf: '',

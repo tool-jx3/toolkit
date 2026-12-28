@@ -19,6 +19,8 @@ import type { Shelf } from './body';
 import { takeFiles } from './crew';
 import { DazBody } from './daz/body';
 import type { Shelf as DazShelf, Entry } from './daz/pack';
+import { FitPanel } from './FitPanel';
+import { MODEL_ACCEPT } from './kinds';
 import { setWho, tool } from './model';
 import { useLive } from './session';
 import { S, SHELF_LABEL } from './strings';
@@ -228,12 +230,12 @@ export function WhoTab() {
       <Section
         title="自己的角色"
         fixed
-        description="檔案留在這台裝置上讀，不會傳出去。VRM、GLB、FBX 會記住，下次打開還在；DAZ 的素材太大，下次要再放一次。"
+        description="檔案留在這台裝置上讀，不會傳出去。單一的模型檔會記住，下次打開還在；DAZ 的素材太大，下次要再放一次。"
       >
         <FileDrop
-          label="拖放 DAZ 的 ZIP，或 .vrm、.glb、.fbx"
+          label="拖放 DAZ 的 ZIP，或 .vrm、.glb、.fbx、.obj、.stl、.ply"
           buttonLabel="選擇檔案"
-          accept=".zip,.duf,.dsf,.vrm,.glb,.gltf,.fbx"
+          accept={`.zip,.duf,.dsf,${MODEL_ACCEPT}`}
           multiple
           compact
           mine={false}
@@ -269,6 +271,7 @@ export function WhoTab() {
           </Notice>
         ) : null}
       </Section>
+      <FitPanel />
       <DazList />
       <Parts />
       <Section title="附的角色" fixed description="站內「立體捏角色」裡現成的人，先拿來試。">

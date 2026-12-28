@@ -17,6 +17,7 @@ import { Viewport3D } from '@/ui/Viewport3D';
 import { frame, look } from './camera';
 import { whoKey } from './crew';
 import { DazBody } from './daz/body';
+import { Joints } from './Joints';
 import { tool } from './model';
 import type { Move } from './moves';
 import { bump, live, patchLive, patchView, useLive, useView, viewNow } from './session';
@@ -35,6 +36,9 @@ export function Preview({ move, playback }: { move: Move; playback: Playback }) 
   const busy = useLive((s) => s.busy);
   const error = useLive((s) => s.error);
   const exporting = useLive((s) => s.exporting);
+  const placing = useLive((s) => !!s.placing);
+  const facing = useLive((s) => (s.placing ? s.placing.stand.tip * 4 + s.placing.stand.yaw : -1));
+  const turned = useLive((s) => s.placing?.turned ?? 0);
   const [webgl, setWebgl] = useState(true);
   const { clock, onPlayingChange } = playback;
   const now = useRef({ move, play: onPlayingChange });
@@ -99,6 +103,14 @@ export function Preview({ move, playback }: { move: Move; playback: Playback }) 
     seen.current = key;
   }, [stage, body]);
 
+  /* 對關節：擺好了才從正面看全身；只改身高就留在原來的角度 */
+  const faced = useRef(-1);
+  useEffect(() => {
+    if (facing >= 0 && turned)
+      frame(null, { crop: 'full', ...(faced.current !== facing && { yaw: 0, pitch: 0 }) });
+    faced.current = turned ? facing : -1;
+  }, [facing, turned]);
+
   const shape = useRef(d.aspect);
   useEffect(() => {
     if (shape.current === d.aspect) return;
@@ -154,11 +166,13 @@ export function Preview({ move, playback }: { move: Move; playback: Playback }) 
         canvasLabel={S.canvas}
         busy={exporting ? '匯出中…' : busy && !body ? busy : null}
         busyDelay={150}
+        layer={stage && placing ? <Joints stage={stage} /> : undefined}
         overlay={error ? <Notice tone="warning">{error}</Notice> : undefined}
         canvasProps={{
           tabIndex: 0,
           'data-testid': 'figure-canvas',
           'data-ready': body ? body.source : '',
+          'data-bones': String(body?.human.size ?? 0),
           onKeyDown: keys,
           onContextMenu: (e) => e.preventDefault(),
         }}

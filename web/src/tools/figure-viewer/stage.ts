@@ -111,12 +111,38 @@ const CROP_BONES: Record<Crop, RegExp> = {
   face: /head/,
 };
 
+/** 一段骨頭外面的一圈一圈的點（公分） */
+function ringsOf({ a, b, r }: Guard): number[] {
+  const out: number[] = [];
+  const along = b.clone().sub(a);
+  const n = Math.max(1, Math.ceil(along.length() / 0.02));
+  along.normalize();
+  const side = new Vector3(0, 0, 1).cross(along);
+  if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
+  side.normalize();
+  const other = side.clone().cross(along);
+  for (let i = 0; i <= n; i++)
+    for (let k = 0; k < 10; k++) {
+      const t = (k / 10) * Math.PI * 2;
+      const p = a
+        .clone()
+        .lerp(b, i / n)
+        .addScaledVector(side, Math.cos(t) * r * 1.3)
+        .addScaledVector(other, Math.sin(t) * r * 1.3)
+        .multiplyScalar(100);
+      out.push(p.x, p.y, p.z);
+    }
+  return out;
+}
+
 export class FigureStage {
   readonly view: OrbitView;
   readonly sway = new Sway();
   onLook: ((l: Look) => void) | null = null;
   /** 抓住身體的時候（時間要繼續走才拉得動） */
   onGrab: (() => void) | null = null;
+  /** 按在關節的點上（規格 3.10）；回傳 true 就不轉鏡頭 */
+  onPress: ((e: PointerEvent) => boolean) | null = null;
   body: Body | null = null;
   rig: Rig | null = null;
   doll: Ragdoll | null = null;
@@ -243,7 +269,13 @@ export class FigureStage {
         points.push(v.x, v.y, v.z);
       }
     }
+    /* 衣服底下的身體常常整塊刪掉（捏臉軟體、遊戲的模型）：照骨架補一圈，貼身的衣服才不會當成飄著的 */
+    for (const g of [...this.guards(), ...this.ends()]) points.push(...ringsOf(g));
     if (points.length < 300) return;
+    const users = new Map<Material, number>();
+    for (const p of b.parts)
+      for (const mesh of p.meshes)
+        for (const m of [mesh.material].flat() as Material[]) users.set(m, (users.get(m) ?? 0) + 1);
     const head = this.rig.stand.get('head')!.y * 100;
     const room = { body: Float32Array.from(points), head, top: head + this.tall * 13.5 };
     const soft = (p: Part): 'hair' | 'wear' | null => {
@@ -253,10 +285,17 @@ export class FigureStage {
     };
     for (const p of b.parts) {
       const kind = soft(p);
-      if (!kind) continue;
+      /* 自動裝的骨架不知道哪裡是布、哪裡是手臂：衣服再晃會皺成一塊一塊，只晃頭髮 */
+      if (!kind || (b.fitted && kind === 'wear')) continue;
       for (const mesh of p.meshes) {
         const map = this.sway.add({ mesh, kind }, room);
-        if (map) for (const m of [mesh.material].flat() as Material[]) addTricks(m, { sway: map });
+        if (!map) continue;
+        /* 每一塊有自己的晃動貼圖：好幾塊共用的材質要分開，不然會照別塊的位置動，整個破掉 */
+        const own = ([mesh.material].flat() as Material[]).map((m) =>
+          users.get(m)! > 1 ? m.clone() : m,
+        );
+        mesh.material = Array.isArray(mesh.material) ? own : own[0]!;
+        for (const m of own) addTricks(m, { sway: map });
       }
     }
   }
@@ -293,6 +332,17 @@ export class FigureStage {
       r: 0.05 * k,
     });
     return out;
+  }
+  /** 手掌和腳掌 */
+  private ends(): Guard[] {
+    const { rig, body } = this;
+    if (!rig || !body) return [];
+    return ['leftFoot', 'rightFoot', 'leftHand', 'rightHand'].map((bone) => {
+      const a = body.human.get(bone)!.getWorldPosition(new Vector3());
+      const foot = /Foot/.test(bone);
+      const way = foot ? new Vector3(0, -0.4, 1).normalize() : rig.along.get(bone)!;
+      return { a, b: a.clone().addScaledVector(way, this.tall * 0.1), r: this.tall * 0.027 };
+    });
   }
   /** 站回來 */
   restand(): void {
@@ -511,7 +561,12 @@ export class FigureStage {
     return ray;
   }
   private readonly press = (e: PointerEvent): void => {
-    if (!this.doll || e.button !== 0 || !e.isPrimary) return;
+    if (e.button !== 0 || !e.isPrimary) return;
+    if (this.onPress?.(e)) {
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (!this.doll) return;
     const { ray } = this.ray(e);
     const g = this.doll.hit(ray.origin, ray.direction);
     if (!g) return;
