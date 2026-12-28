@@ -3,6 +3,7 @@ import { Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Button, IconButton, Notice, Segmented } from '@/ui';
 import { Viewport3D } from '@/ui/Viewport3D';
+import { findSaved, modelBytes, modelFailed, openSaved, useModel } from './anime/file';
 import { createDresser, type Dresser } from './client';
 import { HairTools } from './HairTools';
 import { aspectOf, tool } from './model';
@@ -160,12 +161,24 @@ export function Preview() {
   }, []);
 
   /* 體型、衣服：在背景重做 */
-  const { body, outfit } = d.now;
+  const { body, outfit, loaded } = d.now;
+  const state = useModel((s) => s.state);
+  useEffect(() => {
+    void findSaved();
+  }, []);
+  useEffect(() => {
+    if (loaded.on && state === 'saved') void openSaved();
+  }, [loaded.on, state]);
+  useEffect(() => {
+    if (state === 'ready' || state === 'none')
+      dresser.current?.model(modelBytes()).catch(modelFailed);
+  }, [state]);
+  const anime = loaded.on && state === 'ready' ? loaded.sizes : null;
   useEffect(() => {
     patchView({ busy: true });
-    const t = window.setTimeout(() => dresser.current?.want({ body, outfit }), 30);
+    const t = window.setTimeout(() => dresser.current?.want({ body, outfit, anime }), 30);
     return () => window.clearTimeout(t);
-  }, [body, outfit]);
+  }, [body, outfit, anime]);
   useEffect(() => {
     const s = getStudio();
     if (!s) return;

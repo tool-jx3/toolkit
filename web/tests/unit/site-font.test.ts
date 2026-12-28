@@ -7,6 +7,8 @@ import { BUNDLED_FONTS } from '@/core/fonts/bundled';
 import { readFontNames } from '@/core/fonts/sfnt';
 import { BRUSH_FAMILY, buildBrushFont } from '../../scripts/site-font/brush-font';
 import { BRUSH_ALIAS, BRUSH_GLYPHS } from '../../scripts/site-font/brush-glyphs';
+import { buildDotFont, DOT_STYLES } from '../../scripts/site-font/dot-font';
+import { DOT_ALIAS, DOT_GLYPHS } from '../../scripts/site-font/dot-glyphs';
 import { buildFont, FAMILY } from '../../scripts/site-font/font';
 import { ALIAS, GLYPHS } from '../../scripts/site-font/glyphs';
 
@@ -112,6 +114,43 @@ describe('刷痕體（TK Drybrush）', () => {
     expect(new Set([...'0123456789'].map((c) => at(c).advanceWidth)).size).toBe(1);
     for (const c of 'abcdefghijklmnopqrstuvwxyz')
       expect(at(c).bbox.maxY, c).toBeLessThan(at(c.toUpperCase()).bbox.maxY);
+  });
+});
+
+describe('點陣體（TK Dots，10 款）', () => {
+  it('格子寫得對：每列一樣長，7～9 列', () => {
+    for (const [c, g] of Object.entries(DOT_GLYPHS)) {
+      expect([7, 8, 9], c).toContain(g.length);
+      expect(new Set(g.map((r) => r.length)).size, c).toBe(1);
+      expect(g.join('').replace(/[#.]/g, ''), c).toBe('');
+    }
+    /* 沒有兩個字長得一模一樣 */
+    const shapes = Object.values(DOT_GLYPHS).map((g) => g.join('/'));
+    expect(new Set(shapes).size).toBe(shapes.length);
+  });
+
+  it.each(DOT_STYLES)('$family：檔案是最新的、和名單一致、英數與符號都有、數字同寬', (style) => {
+    const dir = path.resolve(__dirname, '../../src/core/fonts/files', style.id);
+    const b = new Uint8Array(readFileSync(path.join(dir, `${style.family.replace(/ /g, '')}.ttf`)));
+    expect(Buffer.from(buildDotFont(style)).equals(Buffer.from(b))).toBe(true);
+    expect(readFontNames(b)?.family).toBe(style.family);
+    expect(SITE_FONTS[style.id].family).toBe(style.family);
+    expect(BUNDLED_FONTS[style.id].bytes).toBe(b.length);
+    const font = (fk.default ?? fk).create(b);
+    const at = (c: string) => font.glyphForCodePoint(c.codePointAt(0) as number);
+    for (let cp = 0x20; cp < 0x7f; cp++)
+      expect(font.hasGlyphForCodePoint(cp), `U+${cp}`).toBe(true);
+    for (const c of [...Object.keys(DOT_GLYPHS), ...Object.keys(DOT_ALIAS)]) {
+      if (!c.trim()) continue;
+      const g = at(c);
+      expect(g.bbox.maxY, c).toBeGreaterThan(g.bbox.minY);
+      expect(g.bbox.minX, c).toBeGreaterThanOrEqual(0);
+      expect(g.bbox.maxX, c).toBeLessThanOrEqual(g.advanceWidth);
+      /* 行高裡放得下 */
+      expect(g.bbox.maxY, c).toBeLessThanOrEqual(880);
+      expect(g.bbox.minY, c).toBeGreaterThanOrEqual(-240);
+    }
+    expect(new Set([...'0123456789'].map((c) => at(c).advanceWidth)).size).toBe(1);
   });
 });
 

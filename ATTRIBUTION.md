@@ -103,6 +103,7 @@
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
 [coduri](https://github.com/coduri) 與
+[カード・盤面デザイナー（Shadowgenic）](https://shadowgenic.booth.pm/items/9530512) 與
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
@@ -394,6 +395,7 @@
 | `playing-cards` | 撲克牌 | （本站原創） | —（新收錄，沒有舊版） |
 | `scene-backdrop` | 剪影背景 | （本站原創） | —（新收錄，沒有舊版） |
 | `footprint-trail` | 足跡 | （本站原創） | —（新收錄，沒有舊版） |
+| `evidence-cards` | 線索卡與盤面 | [Shadowgenic／カード・盤面デザイナー](https://shadowgenic.booth.pm/items/9530512)（免費的 Windows 軟體，未採開放授權；只看公開的說明參考功能，沒有下載，主題、花飾、底紋、範例文字與程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `item-card` | 道具與怪物卡 | [crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0；只參考功能） | —（新收錄，沒有舊版） |
 | `collage-set` | 拼貼場景組 | （本站原創；內建圖片是大都會藝術博物館、克里夫蘭美術館、NASA 的公有領域收藏） | —（新收錄，沒有舊版） |
 | `title-screen` | 遊戲標題畫面 | （本站原創） | —（新收錄，沒有舊版） |
@@ -490,7 +492,7 @@
 | `hair-strands` | 頭髮模型轉髮絲 | [baitouwuya/any-hair](https://github.com/baitouwuya/any-hair)（Apache-2.0，找髮流、長髮絲、分束與髮絲檔屬性的做法參考它改寫，程式用 TypeScript 重新寫；原作附的 27 個 GLB 範例是 AI 產生的、沒有寫來源，沒有使用。造型、髮色、畫法、晃動、髮片、動圖與內建的頭髮都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
 | `sewing-pattern` | 服裝紙型產生器 | [sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975)（開發中、還沒公開的工具；只看過貼文的說明與截圖，參考「選部位、看立體、出紙型」的功能，沒有使用它的紙型、圖片與文字，版型、算式、圖都是本站自己做的） | —（新收錄，沒有舊版） |
-| `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的） | —（新收錄，沒有舊版） |
+| `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的）、[aigamedev916/anime-body](https://github.com/aigamedev916/anime-body)（程式 Apache-2.0，讀它的模型檔、照尺寸變形、皮膚與表情的算法參考它改寫；模型檔另有條款，本站沒有附上，使用者自己下載、只在自己的瀏覽器裡用） | —（新收錄，沒有舊版） |
 | `figure-viewer` | 3D 角色檢視器 | [かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926)（未授權；只參考貼文與解說文章寫的功能，沒有使用它的程式與素材）；DAZ 檔案格式的讀法參考 [import-daz](https://github.com/HighCWu/import-daz)（Thomas Larsson，BSD-2-Clause）、[MidnightArrowStudios/dufman-legacy](https://github.com/MidnightArrowStudios/dufman-legacy)（MIT）、[LucasDash/dson-valve](https://github.com/LucasDash/dson-valve)（MIT）與 DAZ 公開的 DSON 格式說明改寫；沒有附任何 DAZ 的素材，附的角色是站內「立體捏角色」做的 | —（新收錄，沒有舊版） |
 | `sheet-model` | 設定圖與 3D 模型 | [king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的） | —（新收錄，沒有舊版） |
 | `animal-booth` | 動物玩偶拍貼機 | [Plush Booth](https://yuuuulll35.github.io/plush-booth/)（@gimgane051407 作，未授權；只參考「捏動物玩偶、換衣服、拍四格拍貼、拍完塗鴉」的玩法，沒有使用它的模型、圖片、文字與程式，玩偶、衣服、背景、貼紙都是本站用算式做的、畫的） | —（新收錄，沒有舊版） |
@@ -757,6 +759,8 @@
 
 `music-box`（音樂盒，2026-12-25，使用者貼了一則介紹 [Speldosa](https://klevgrand.com/products/speldosa) 的[貼文](https://x.com/kontaktina/status/2135738919220379858)）：Speldosa 是 Klevgrand 與 Wintergatan 做的音樂盒音源，給編曲軟體用，是販售的商品。只照公開的說明參考有哪些功能：四種音樂盒（其中一種是倒著的聲音）、兩種房間、殘響、顫音，和每個音像流星一樣飛過去的畫面。沒有安裝、沒有使用它的取樣（錄音）、圖與程式；聲音全部由本站的程式合成，打洞紙帶、立體的盒子、小人偶、背景、隨機作曲與玩家的網頁都是本站自己做的。15 首現成的曲子都是著作權已經過期的老曲子，旋律照記得的譜寫，伴奏是本站配的。
 
+`evidence-cards`（線索卡與盤面，2026-12-28，使用者貼了一則[貼文](https://x.com/i/status/2136958994501763323)）：功能參考 Shadowgenic 的「[カード・盤面デザイナー](https://shadowgenic.booth.pm/items/9530512)」，給謀殺謎案用的免費 Windows 軟體。原作沒有採用開放授權，所以只看公開的說明與貼文，參考有哪些功能，沒有下載軟體；81 個主題、外框、角落的花飾、底紋、徽記、標題樣式、風景、質感、排版的程式與範例文字都是本站自己做的，沒有收進原作的程式、圖片與文字。
+
 `holo-popup`（科幻彈出視窗，2026-12-26，使用者貼了一則[貼文](https://x.com/i/status/2136129599293767847)）：功能參考 쏘랑（nyacha75）的「[SF 팝업 핸드아웃 생성기](https://nyacha75.github.io/SF_popup/)」。原作沒有標示授權，所以只參考有哪些功能與每一段多久；光線、展開、錯位、掃描線的畫法，12 種外框、7 種花紋、12 種儀表圖、範本與範例文字都是本站自己做的，沒有收進原作的程式、圖片與文字。
 
 `focus-zoom`（集中線放大動畫，2026-12-25，使用者貼了一則貼文說「加入這個」）：功能參考 [れとるときゃりー 的「集中線ズームメーカー」](https://asonde.me/zoom/)（[貼文](https://x.com/retoruto_carry/status/2136050489544614324)）。原作沒有標示授權，所以只參考有哪些功能；拉近的時間與鏡頭、七種集中線、字的排法、每一下的聲音、12 個現成的效果都是本站自己寫的，示範的人是本站內建的人物，沒有收進原作的程式、圖片與文字。
@@ -967,7 +971,7 @@
 
 `cloth-folds`（布料皺褶參考，2026-12-24，使用者貼了一則介紹它的貼文）參考 [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，授權全文在 `web/src/tools/cloth-folds/UPSTREAM_LICENSE`）改寫：位置式的布料計算（XPBD）、把裁片縫起來、布碰布與布碰身體、用手拉布的做法。原作的授權說明寫明 AC03 衣服、貼圖、人體、動作、碰撞資料與它們的算圖**不在 MIT 範圍內**，本站完全沒有使用：衣服的版型（`cut.ts`、`wardrobe.ts`）、布料的數值、練習、縮圖都是本站自己做的，人偶與姿勢是人物姿勢參考那一份（`web/src/core/doll`）。
 
-`avatar-studio`（立體捏角色，2026-12-24，使用者貼了它的 GitHub 連結）參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，授權全文在 `web/src/tools/avatar-studio/UPSTREAM_LICENSE`）改寫：在瀏覽器裡捏身體與臉、梳剪頭髮、穿衣服、擺姿勢、存 VRM 的整套流程。原作的 `LICENSES.md` 寫明它附的角色、衣服、頭髮、貼圖另外照發行者的條款，本站完全沒有使用：身體、頭、五官、髮型、衣服、配件、花紋、瞳孔、縮圖都是本站用算式做的（`web/src/tools/avatar-studio/`），姿勢與手上的東西是人物姿勢參考那一份（`web/src/core/doll`）。頭髮的撫平、捏成束、蓬鬆、長短筆刷與鬍子，功能參考 [vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT）的說明，程式是自己寫的，沒有沿用它的程式碼。
+`avatar-studio`（立體捏角色，2026-12-24，使用者貼了它的 GitHub 連結）參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，授權全文在 `web/src/tools/avatar-studio/UPSTREAM_LICENSE`）改寫：在瀏覽器裡捏身體與臉、梳剪頭髮、穿衣服、擺姿勢、存 VRM 的整套流程。原作的 `LICENSES.md` 寫明它附的角色、衣服、頭髮、貼圖另外照發行者的條款，本站完全沒有使用：身體、頭、五官、髮型、衣服、配件、花紋、瞳孔、縮圖都是本站用算式做的（`web/src/tools/avatar-studio/`），姿勢與手上的東西是人物姿勢參考那一份（`web/src/core/doll`）。頭髮的撫平、捏成束、蓬鬆、長短筆刷與鬍子，功能參考 [vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT）的說明，程式是自己寫的，沒有沿用它的程式碼。載入動漫人體（2026-12-28，使用者貼了介紹它的貼文，要求可以用它的模型並附上下載連結）參考 [aigamedev916/anime-body](https://github.com/aigamedev916/anime-body)（程式 Apache-2.0，授權全文與 `NOTICE` 在同一個 `UPSTREAM_LICENSE`）改寫：模型檔的格式、尺寸換成變形量、皮膚的上色、表情與視線。**改了什麼**：用 TypeScript 重新寫（`web/src/tools/avatar-studio/anime/`），沒有用原作的 Rust／WebAssembly；量身、換骨架、套上本站的衣服與頭髮、存成 VRM 與 GLB 是自己寫的。**沒有放進來的**：模型檔 `body_gen.bin` 與用它做出來的任何模型——作者的「モデルデータ利用条件 1.0」不允許別的網站附上，所以由使用者自己到作者的頁面下載；測試用的是假資料，說明與縮圖也沒有它的圖。畫面上附出處與條款的連結，存出來的 VRM、GLB 會寫上出處與「不可再散布」。
 
 `sheet-model`（設定圖與 3D 模型，2026-12-25，使用者貼了介紹它的貼文）參考 [king78122/dollkit](https://github.com/king78122/dollkit)（MIT，Copyright (c) 2026 寒冬冰心，授權全文在 `web/src/tools/sheet-model/UPSTREAM_LICENSE`）改寫：把設定圖切成一個一個角度、量中心軸與高度、找出互相矛盾的地方、算剪影重疊與外框差、檢查破洞與骨頭權重、擺姿勢找穿模、展示動畫的順序，以及它讀的 `views.json` 格式。原作是給 Claude Code 用的技能加 Blender 腳本，由 AI 在自己電腦上寫建模程式；本站沒有 AI，草模（`hull.ts`）、顏色貼圖、讀各種 3D 檔、認骨頭名字都是自己寫的，也沒有使用原作的示範圖與影片。範例的設定圖與模型是用本站的立體捏角色做的（`web/scripts/sheet-model-sample.mjs`），姿勢是 `web/src/core/doll` 那一份。
 

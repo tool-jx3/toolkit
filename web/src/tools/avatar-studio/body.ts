@@ -21,6 +21,16 @@ import {
   tube,
   union,
 } from '@/core/sdf';
+import {
+  type Girth,
+  girthShape,
+  hoopAt,
+  lying,
+  type Mold,
+  mirrorShape,
+  radiusAt,
+  trunkHoopsOf,
+} from './anime/mold';
 import { fromSolid, type Geo, keep } from './mesh';
 import { FLAT, type Rig } from './rig';
 
@@ -30,7 +40,11 @@ export interface Figure extends Omit<Body, 'muscle' | 'fat'> {
   bust: number;
   /** 線條：0＝柔和、100＝陽剛（肩、腰、手腳的粗細分布） */
   frame: number;
+  /** 載入的人體：下面的形狀都改用量到的 */
+  mold?: Mold;
 }
+/** 滑桿調的那些 */
+export type FigureKey = Exclude<keyof Figure, 'mold'>;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const deep = (k: number) => 0.35 + 0.65 * k;
 
@@ -43,6 +57,7 @@ const easeAt = (e: Ease, y: number) => (typeof e === 'number' ? e : e(y));
  * flat＝把胸前、腰的起伏拉平多少（寬鬆的衣服不會貼著身體）
  */
 export function trunkHoops(r: Rig, f: Figure, ease: Ease = 0, flat = 0): Hoop[] {
+  if (f.mold) return trunkHoopsOf(f.mold, ease, flat);
   const y0 = r.m.rest.hips.y;
   const t = f.frame / 100;
   const hip = f.hip / 100;
@@ -74,11 +89,13 @@ export function trunkHoops(r: Rig, f: Figure, ease: Ease = 0, flat = 0): Hoop[] 
   });
 }
 export const trunkShape = (r: Rig, f: Figure, ease: Ease = 0, flat = 0): Shape =>
-  tube(trunkHoops(r, f, ease, flat), { end: 3, steep: 1.25 });
+  f.mold
+    ? girthShape(f.mold.trunk, ease, flat)
+    : tube(trunkHoops(r, f, ease, flat), { end: 3, steep: 1.25 });
 
 export function bustShape(r: Rig, f: Figure, by = 0): Shape | null {
   const v = f.bust / 100;
-  if (v < 0.04) return null;
+  if (v < 0.04 || f.mold) return null;
   const c = f.chest / 100;
   const y = r.m.rest.chest.y + 12.4;
   const s = 4.4 + 2.5 * v;
@@ -101,14 +118,15 @@ export function yokeShape(r: Rig, f: Figure, by = 0): Shape {
       const p = r.place[`arm${s}`].p;
       return stick(
         [signOf(s) * 3.6, y - 2.6, p.z - 1],
-        [p.x * 0.97, p.y + 0.5, p.z],
-        3.2 + by,
-        a * 0.98 + by,
+        f.mold ? [p.x * 0.92, p.y - 0.5, p.z] : [p.x * 0.97, p.y + 0.5, p.z],
+        (f.mold ? 2.2 : 3.2) + by,
+        a * (f.mold ? 0.72 : 0.98) + by,
       );
     }),
   );
 }
 export const neckShape = (r: Rig, f: Figure, by = 0): Shape => {
+  if (f.mold) return girthShape(f.mold.neck, by);
   const y = r.m.rest.neck.y;
   const k =
     mix(0.88, 1.12, f.frame / 100) *
@@ -128,11 +146,25 @@ export const neckShape = (r: Rig, f: Figure, by = 0): Shape => {
 
 const thick = (f: Figure) => (f.limb / 100) * mix(0.84, 1.02, f.frame / 100);
 export const armRadii = (f: Figure): [number, number, number, number, number] => {
+  if (f.mold) {
+    const { arm, fore, metrics } = f.mold;
+    return [
+      radiusAt(arm, -4),
+      radiusAt(arm, -metrics.upper * 0.45),
+      radiusAt(fore, 0),
+      radiusAt(fore, -metrics.fore * 0.24),
+      radiusAt(fore, -metrics.fore * 0.92),
+    ];
+  }
   const t = thick(f);
   return [4.5 * t, 3.9 * t, 3.35 * t, 3.4 * t, 2.35 * t];
 };
 /** 上手臂，在關節的座標：往 −y */
 export function upperArm(r: Rig, f: Figure, side: Side, by = 0): Shape {
+  if (f.mold) {
+    const g = girthShape(f.mold.arm, by, 0, 2.4);
+    return side === 'L' ? g : mirrorShape(g);
+  }
   const L = r.m.upper;
   const [a, b, c] = armRadii(f);
   const s = signOf(side);
@@ -156,7 +188,11 @@ export function upperArm(r: Rig, f: Figure, side: Side, by = 0): Shape {
     { end: 2.4 },
   );
 }
-export function foreArm(r: Rig, f: Figure, by = 0): Shape {
+export function foreArm(r: Rig, f: Figure, by = 0, side: Side = 'L'): Shape {
+  if (f.mold) {
+    const g = girthShape(f.mold.fore, by);
+    return side === 'L' ? g : mirrorShape(g);
+  }
   const L = r.m.fore;
   const [, , c, d, e] = armRadii(f);
   const h = (y: number, q: number, k = 1): Hoop => [y, q + by, q * k + by, -q * k - by];
@@ -173,11 +209,25 @@ export function foreArm(r: Rig, f: Figure, by = 0): Shape {
   );
 }
 export const legRadii = (f: Figure): [number, number, number, number, number] => {
+  if (f.mold) {
+    const { thigh, shin, metrics } = f.mold;
+    return [
+      radiusAt(thigh, -metrics.thigh * 0.12),
+      radiusAt(thigh, -metrics.thigh * 0.5),
+      radiusAt(shin, 0),
+      radiusAt(shin, -metrics.shin * 0.26),
+      radiusAt(shin, -metrics.shin + 1),
+    ];
+  }
   const t = thick(f);
   const u = (f.limb / 100) * mix(0.93, 0.98, f.frame / 100);
   return [8.7 * u, 6.7 * u, 5.05 * t, 5.3 * t, 3.2 * t];
 };
 export function thighShape(r: Rig, f: Figure, side: Side, by = 0): Shape {
+  if (f.mold) {
+    const g = girthShape(f.mold.thigh, by, 0, 2);
+    return side === 'L' ? g : mirrorShape(g);
+  }
   const L = r.m.thigh;
   const k = L / THIGH;
   const [a, b, c] = legRadii(f);
@@ -194,7 +244,11 @@ export function thighShape(r: Rig, f: Figure, side: Side, by = 0): Shape {
     { end: 2 },
   );
 }
-export function shinShape(r: Rig, f: Figure, by = 0): Shape {
+export function shinShape(r: Rig, f: Figure, by = 0, side: Side = 'L'): Shape {
+  if (f.mold) {
+    const g = girthShape(f.mold.shin, by);
+    return side === 'L' ? g : mirrorShape(g);
+  }
   const L = r.m.shin;
   const k = L / SHIN;
   const [, , c, d, e] = legRadii(f);
@@ -211,8 +265,23 @@ export function shinShape(r: Rig, f: Figure, by = 0): Shape {
     { end: 1 },
   );
 }
+/** 載入的人體的腳踝：小腿最下面那一段，接到腳掌 */
+const ankleShape = (shin: Girth, length: number, by: number): Shape => {
+  const [w, zf, zb, x] = hoopAt(shin, -length + 1);
+  const c = (zf + zb) / 2;
+  const r = Math.min(w, (zf - zb) / 2);
+  return stick([x, 2.5, c], [x, -3.2, c + 0.3], r + by, r * 1.04 + by);
+};
 /** 腳掌：腳踝的座標（腳底 −7.5） */
 export function footShape(f: Figure, side: Side, by = 0): Shape {
+  if (f.mold) {
+    const { foot, shin, metrics } = f.mold;
+    const g = union(
+      [lying(girthShape(foot, by + 0.3, 0, 2.4, by + 0.9)), ankleShape(shin, metrics.shin, by)],
+      1.4,
+    );
+    return side === 'L' ? g : mirrorShape(g);
+  }
   const e = legRadii(f)[4] * 1.02;
   const t = 0.35 + 0.65 * thick(f) + 0.08;
   const s = signOf(side);
@@ -262,7 +331,7 @@ export const legShapes = (r: Rig, f: Figure): Shape[] =>
   SIDES.map((s) =>
     union([
       place(r.frame(`thigh${s}`), thighShape(r, f, s)),
-      place(r.frame(`shin${s}`), shinShape(r, f)),
+      place(r.frame(`shin${s}`), shinShape(r, f, 0, s)),
     ]),
   );
 export function bodyShapes(r: Rig, f: Figure): Shape[] {
@@ -273,11 +342,11 @@ export function bodyShapes(r: Rig, f: Figure): Shape[] {
     out.push(
       union([
         place(r.frame(`arm${s}`), upperArm(r, f, s)),
-        place(r.frame(`fore${s}`), foreArm(r, f)),
+        place(r.frame(`fore${s}`), foreArm(r, f, 0, s)),
       ]),
       union([
         place(r.frame(`thigh${s}`), thighShape(r, f, s)),
-        place(r.frame(`shin${s}`), shinShape(r, f)),
+        place(r.frame(`shin${s}`), shinShape(r, f, 0, s)),
       ]),
     );
   return out;
@@ -318,7 +387,7 @@ export function makeBody(r: Rig, f: Figure, coarse = false): BodyMesh {
       meshSolids(
         [
           solid(place(hf, palmShape(s, armRadii(f)[4] / size)), 0, 0.9),
-          solid(place(r.frame(`fore${s}`), foreArm(r, f)), 0, 0.9),
+          solid(place(r.frame(`fore${s}`), foreArm(r, f, 0, s)), 0, 0.9),
           ...fingerShapes(s).map((v) => solid(place(hf, v), 0, 0.42)),
         ],
         { cell: coarse ? 0.42 : 0.3, crumb: 0.01 },
@@ -337,7 +406,7 @@ export function makeBody(r: Rig, f: Figure, coarse = false): BodyMesh {
       meshSolids(
         [
           solid(place(r.frame(`foot${s}`), footShape(f, s)), 0, 2),
-          solid(place(r.frame(`shin${s}`), shinShape(r, f)), 0, 2),
+          solid(place(r.frame(`shin${s}`), shinShape(r, f, 0, s)), 0, 2),
         ],
         { cell: coarse ? 0.75 : 0.5, crumb: 0.1 },
       ).mesh,

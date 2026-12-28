@@ -1,5 +1,8 @@
 /** 穿衣服：照順序做好每一件，被蓋住的皮膚與裡面的布拿掉，才不會穿出來。 */
 import type { Side } from '@/core/doll/skeleton';
+import type { AnimeFace } from './anime/face';
+import { type AnimeBody, animeBody } from './anime/person';
+import type { Sizes } from './anime/sizes';
 import { type BodyMesh, type Figure, makeBody } from './body';
 import { type Cloth, type Covers, type Garment, Tailor } from './cloth';
 import type { Geo } from './mesh';
@@ -38,7 +41,16 @@ export interface SkinPiece {
   geo: Geo;
   skin: Skin;
 }
+/** 要做的東西：身材、穿什麼；anime＝用載入的人體，值是它的尺寸 */
+export interface Order {
+  body: Figure;
+  outfit: Outfit;
+  anime?: Sizes | null;
+}
 export interface Wardrobe {
+  /** 實際做出來的身材（載入的人體會換成量到的） */
+  body: Figure;
+  face?: AnimeFace;
   skin: SkinPiece[];
   clothes: Dressed[];
 }
@@ -106,6 +118,8 @@ function compact(geo: Geo, skin: Skin, sway?: Float32Array): Left {
       normal: pick(geo.normal, 3),
       uv: pick(geo.uv, 2),
       index,
+      ...(geo.tangent ? { tangent: pick(geo.tangent, 4) } : {}),
+      ...(geo.shade ? { shade: pick(geo.shade, 4) } : {}),
     },
     skin: { bones, weights: pick(skin.weights, 4) },
     ...(sway ? { sway: pick(sway, 1) } : {}),
@@ -141,12 +155,22 @@ function bodyOf(fig: Figure, coarse: boolean) {
   return out;
 }
 
-export function dressUp(fig: Figure, o: Outfit, coarse = false): Wardrobe {
-  const { rig, mesh, pieces } = bodyOf(fig, coarse);
+/** 載入的人體：皮膚直接用它的 */
+const loadedBody = ({ figure, body, hands }: AnimeBody) => ({
+  rig: rigOf(figure),
+  mesh: { hands },
+  pieces: [{ id: 'body', ...body }] as SkinPiece[],
+});
+export function dressUp(order: Order, coarse = false): Wardrobe {
+  const o = order.outfit;
+  const own = order.anime ? animeBody(order.anime) : null;
+  const fig = own?.figure ?? order.body;
+  const { rig, mesh, pieces } = own ? loadedBody(own) : bodyOf(fig, coarse);
   const tailor = (slot: Slot) => new Tailor(rig, fig, slot, coarse);
   const joined = o.bottom.joined && o.top.on;
   const list: { slot: Slot; garment: Garment }[] = [];
-  list.push({ slot: 'suit', garment: makeSuit(tailor('suit')) });
+  /* 載入的人體身上已經畫了內衣 */
+  if (!own) list.push({ slot: 'suit', garment: makeSuit(tailor('suit')) });
   list.push({ slot: 'socks', garment: makeSocks(tailor('socks'), o.socks) });
   list.push({ slot: 'shoes', garment: makeShoes(tailor('shoes'), o.shoes) });
   list.push({ slot: 'gloves', garment: makeGloves(tailor('gloves'), o.gloves, mesh.hands) });
@@ -230,5 +254,5 @@ export function dressUp(fig: Figure, o: Outfit, coarse = false): Wardrobe {
       }),
     };
   });
-  return { skin, clothes };
+  return { body: fig, ...(own ? { face: own.face } : {}), skin, clothes };
 }

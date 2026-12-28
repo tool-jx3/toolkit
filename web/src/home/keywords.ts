@@ -336,7 +336,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'magic-school':
     '分院 分類帽 入學 測驗 心理測驗 魔法學校 錄取通知書 學院 入学 診断 組分け 寮 quiz 性格 問卷',
   'holo-card':
-    '卡片 收藏卡 集換式 閃卡 亮面 全像 雷射 SSR SR 稀有度 推し トレカ ホロ holographic card 交換卡',
+    '卡片 收藏卡 集換式 閃卡 亮面 全像 雷射 SSR SR 稀有度 推し トレカ ホロ holographic card 交換卡 燙金 金屬 foil 箔押し 亮粉 glitter 珍珠 局部上光 UV 鐳射 鍍膜 metal 打凸',
   'spell-book':
     '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
   'cursor-maker':
@@ -389,6 +389,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '角色圖鑑 角色介紹 手遊 角色卡 立繪 語音 好感度 換裝 造型 差分 檔案 character profile キャラ紹介 立ち絵 ボイス 陣營 名冊 自創角色 OC',
   'hand-prop':
     '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
+  'evidence-cards':
+    '線索卡 證物卡 證詞 調查 卡片 盤面 桌面 版面 謀殺 謎案 劇本殺 推理 murder mystery マーダーミステリー マダミス 情報カード 手がかり 証拠 カード 盤面 デザイナー 花邊 外框 邊框 花飾 底紋 主題 背面 秘密 handout ho 卡背 牌組 一次很多張 批次 ccfolia 螢幕面板 房間 zip 列印 a4 雪山 山莊 洋館 哥德 和風 塔羅 賽博 card board designer evidence clue 단서 카드 머더 미스터리',
   'holo-popup':
     '科幻 彈出 視窗 面板 投影 全像 全息 hud ui 介面 賽博龐克 駭客 終端機 系統 警報 警告 通報 任務 簡報 秘密 handout ho 身分 檔案 掃描 雷達 故障 雜訊 掃描線 光線 展開 切入 cut-in ccfolia 螢幕面板 動圖 webp apng 無聲 mp3 ポップアップ ホログラム サイバー sf ハンドアウト カットイン 팝업 핸드아웃 홀로그램 hologram popup sci-fi cyberpunk glitch overlay',
   'focus-zoom':
@@ -426,7 +428,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'figure-viewer':
     '3D 角色 模型 檢視 檢視器 看模型 打開 daz daz3d daz studio duf dsf genesis victoria michael vrm vroid glb gltf fbx mixamo bvh 換裝 換衣服 髮型 姿勢 動作 走路 跳舞 物理 重力 布娃娃 ragdoll 肌力 頭髮 裙子 搖晃 立繪 去背 動圖 光影 viewer model poser ビューア モデルビューア ダズ 3Dモデル 着せ替え 揺れもの ラグドール 뷰어 3D 모델',
   'avatar-studio':
-    '捏角色 捏臉 捏人 換裝 角色製作 角色建立 立體 3D 模型 虛擬人偶 紙娃娃 立繪 差分 表情差分 VRM VRoid VTuber 皮套 vroid studio 髮型 剪頭髮 染髮 梳頭髮 鬍子 山羊鬍 衣服 服裝 制服 女僕 獸耳 翅膀 異色瞳 姿勢 GLB blender 動漫 二次元 character creator avatar maker humanoit anime 3d キャラクリ キャラメイク アバター 着せ替え 立ち絵 表情差分 髪型 캐릭터 커스터마이징 아바타',
+    '捏角色 捏臉 捏人 換裝 角色製作 角色建立 立體 3D 模型 虛擬人偶 紙娃娃 立繪 差分 表情差分 VRM VRoid VTuber 皮套 vroid studio 髮型 剪頭髮 染髮 梳頭髮 鬍子 山羊鬍 衣服 服裝 制服 女僕 獸耳 翅膀 異色瞳 姿勢 GLB blender 動漫 二次元 character creator avatar maker humanoit anime-body 動漫人體 素體 素体 anime 3d キャラクリ キャラメイク アバター 着せ替え 立ち絵 表情差分 髪型 캐릭터 커스터마이징 아바타',
   'sheet-model':
     '設定圖 三視圖 四視圖 八面圖 三面図 キャラシート 設定画 3D 建模 模型 立體 草模 灰模 白模 比對 對照 對齊 疊圖 剪影 輪廓 穿模 破洞 法線 骨架 權重 姿勢 blender glb vrm fbx obj stl 轉一圈 turnaround character sheet model sheet reference silhouette overlay clay turntable dollkit 캐릭터 시트 모델링',
   'log-theater':

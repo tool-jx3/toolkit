@@ -1,8 +1,10 @@
 /** 介面文字與選項的名稱 */
+
 import type { HandShape } from '@/core/doll/hands';
 import { motionOf } from '@/core/doll/motions';
+import type { SizeKey } from './anime/sizes';
 import type { ClothSlot, GEAR_KINDS, GearSlot, Hues } from './avatar';
-import type { Figure } from './body';
+import type { FigureKey } from './body';
 import type { RollPart } from './characters';
 import type { BrowKind, EyeShape, Face, LashKind, MarkKind, MouthKind, NoseKind } from './face';
 import type { EarKind, HeadShape } from './head';
@@ -36,7 +38,7 @@ import type {
 
 type GearNames = { [K in GearSlot]: Record<(typeof GEAR_KINDS)[K][number], string> };
 
-export const BODY_LABEL: Record<keyof Figure, string> = {
+export const BODY_LABEL: Record<FigureKey, string> = {
   height: '身高',
   head: '頭的大小',
   shoulder: '肩寬',
@@ -689,6 +691,32 @@ export const ANGLE_CHIPS: readonly { id: string; label: string; yaw: number; pit
   { id: 'high', label: '由上往下', yaw: 22, pitch: 32 },
   { id: 'low', label: '由下往上', yaw: 18, pitch: -18 },
 ];
+/** 載入的動漫人體的滑桿 */
+export const SIZE_LABEL: Record<SizeKey, string> = {
+  height: '身高',
+  bust: '胸圍',
+  waist: '腰圍',
+  hip: '臀圍',
+  thigh: '大腿圍',
+  calf: '小腿圍',
+  neck: '脖子圍',
+  shoulder: '肩寬',
+  leg: '腿長',
+  arm: '手臂長',
+  faceWidth: '臉寬',
+  jawWidth: '下顎寬',
+  chinLength: '下巴長短',
+  chinForward: '下巴前後',
+  noseForward: '鼻子高低',
+  noseLength: '鼻子長短',
+  mouthWidth: '嘴巴寬度',
+  mouthHeight: '嘴巴上下',
+  eyeSpacing: '兩眼距離',
+  eyeHeight: '眼睛上下',
+  eyeTilt: '眼尾上揚',
+  faceFat: '臉頰的肉',
+  bodyFat: '身體的肉',
+};
 export const S = {
   file: '立體角色',
   canvas: '角色的立體預覽：拖曳轉動、滾輪縮放',
@@ -701,6 +729,7 @@ export const S = {
     '拖曳預覽轉動，滾輪或兩指縮放。',
     '預覽上面切到「姿勢」，拖圓點可以直接擺姿勢；切到「頭髮」，可以一縷一縷梳、撫平、弄蓬、剪、染、加。',
     '「頭髮」的「左右一起」打開時，兩邊會一起改。',
+    '「身體」可以換成動漫人體（anime-body）：照畫面上的連結下載模型檔，再載入一次就好；臉、眼睛、皮膚都是它的，衣服、髮型、表情、姿勢照樣能用。',
     '「匯出」有四種：透明的圖片、整組表情差分、會動的圖，還有 GLB 與 VRM 3D 檔。',
     '表情差分的每一張位置都一樣，可以直接當 CCFOLIA 的立繪差分。',
     'VRM 有骨架、表情、頭髮與裙子的搖晃，可以放進 VTuber 用的軟體。',

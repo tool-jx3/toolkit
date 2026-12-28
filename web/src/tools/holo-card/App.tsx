@@ -1,11 +1,11 @@
 /** 角色閃卡：一張會反光的角色收藏卡。規格：docs/refactor/specs/holo-card.md */
 
-import { Dices } from 'lucide-react';
-import { useCallback, useDeferredValue, useMemo } from 'react';
+import { Eye } from 'lucide-react';
+import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { faceFrame } from '@/core/image/face';
-import { withKit } from '@/core/interactive/playerKit';
-import { Button, Field, Section, TextOutputPanel } from '@/ui';
+import { playerKit } from '@/core/interactive/playerKit';
+import { Button, Field, Section, Segmented, Slider, TextOutputPanel } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
@@ -13,28 +13,30 @@ import { FaceButton } from '@/ui/FaceButton';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { backPicture, CARD_H, CARD_W, frontPicture, PLACE, WINDOW } from './art';
-import { mountCard } from './engine';
-import { buildHtml, htmlFileName, playConfig, playCss } from './exportHtml';
-import { glazed, maskLayers, raster, tiltClip } from './foil';
+import { type CardConfig, mountCard } from './engine';
+import { backSheet, buildHtml, htmlFileName, playConfig, playCss } from './exportHtml';
+import { glazed, tiltClip } from './foil';
+import { foilGlaze } from './glaze';
+import { LayerPanel } from './LayerPanel';
 import {
-  AREAS,
-  type Area,
   assets,
   type CardDoc,
-  FOILS,
-  type Foil,
+  type FoilLayer,
   FRAMES,
-  HUES,
-  type Hue,
   imageIds,
+  MAX_PICKS,
   type Move,
   tool,
 } from './model';
-import { AREA_LABEL, cardText, FOIL_LABEL, FRAME_LABEL, HUE_LABEL, S } from './strings';
+import { type Mode, Overlay } from './Overlay';
+import { ctxOf, type Sheet } from './region';
+import { FACE_K, useSheets } from './sheets';
+import { cardText, FRAME_LABEL, S } from './strings';
 
 const F = createDocFields(tool);
 const files = docAssets(tool, assets, imageIds);
-const mount = withKit(mountCard);
+const mount = (root: HTMLElement, config: CardConfig) =>
+  mountCard(root, config, { kit: playerKit, glaze: foilGlaze });
 const options = <V extends string>(list: readonly V[], label: Record<V, string>) =>
   list.map((value) => ({ value, label: label[value] }));
 const moveOn = (i: 0 | 1, k: keyof Move) => ({
@@ -57,6 +59,7 @@ function PictureTab() {
           onChange={(v) =>
             tool.edit((d) => {
               d.image = v;
+              d.cut = null;
             })
           }
         />
@@ -128,96 +131,141 @@ function TextTab() {
     </div>
   );
 }
-function FoilTab() {
-  const foil = tool.use((d) => d.foil);
-  const off = foil === 'none';
-  return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <Section title="閃膜" persistKey="holo-card:foil">
-        <F.Pick<Foil> label="花樣" {...F.on('foil')} options={options(FOILS, FOIL_LABEL)} />
-        <F.Seg<Hue>
-          label="顏色"
-          {...F.on('hue')}
-          options={options(HUES, HUE_LABEL)}
-          disabled={off}
-        />
-        <F.Seg<Area>
-          label="貼在哪裡"
-          {...F.on('area')}
-          options={options(AREAS, AREA_LABEL)}
-          disabled={off}
-        />
-        <F.Slide label="多亮" unit="%" min={0} max={100} {...F.on('power')} disabled={off} />
-        <F.Slide
-          label="花樣大小"
-          unit="%"
-          min={40}
-          max={250}
-          {...F.on('size')}
-          disabled={off || foil === 'rainbow'}
-        />
-        <Button
-          icon={<Dices />}
-          disabled={!['stardust', 'ice', 'leaf', 'grid', 'aurora'].includes(foil)}
-          onClick={() =>
-            tool.edit((d) => {
-              d.seed = (d.seed % 99999) + 1;
-            })
-          }
-        >
-          換一種排法
-        </Button>
-      </Section>
-      <Section title="角度與動畫" persistKey="holo-card:motion">
-        <F.Slide
-          label="圖片的反光角度"
-          hint="「正面」那張圖從哪邊看。"
-          min={-100}
-          max={100}
-          {...F.on('angle')}
-        />
-        <F.Slide label="傾斜多少" unit="%" min={10} max={100} {...F.on('tilt')} />
-        <F.Slide label="晃一圈" unit="秒" min={1.5} max={10} step={0.5} {...F.on('time')} />
-      </Section>
-    </div>
-  );
-}
 const cardImage = (source: CanvasImageSource) => ({
   width: CARD_W,
   height: CARD_H,
   items: [{ type: 'image' as const, source, x: 0, y: 0, w: CARD_W, h: CARD_H }],
 });
+/** 卡面上那一點的顏色（5 × 5 的平均） */
+function colorAt(front: Sheet, x: number, y: number): string {
+  const c = document.createElement('canvas');
+  c.width = 1;
+  c.height = 1;
+  const g = ctxOf(c, true);
+  const s = 5 * FACE_K;
+  g.drawImage(front, x * FACE_K - s / 2, y * FACE_K - s / 2, s, s, 0, 0, 1, 1);
+  const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
+  return `#${[r, gr, b].map((v) => v!.toString(16).padStart(2, '0')).join('')}`;
+}
+const PAINT = [
+  { value: 'look', label: '不塗' },
+  { value: 'add', label: '補上' },
+  { value: 'erase', label: '擦掉' },
+] as const;
+/** 預覽下面的筆：塗的時候手不用離開卡片太遠 */
+function PaintBar({
+  mode,
+  setMode,
+  brush,
+  setBrush,
+  show,
+  setShow,
+}: {
+  mode: Mode;
+  setMode: (m: Mode) => void;
+  brush: number;
+  setBrush: (v: number) => void;
+  show: boolean;
+  setShow: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+      <Segmented<Exclude<Mode, 'pick'>>
+        aria-label="在卡片上塗"
+        value={mode === 'pick' ? 'look' : mode}
+        onValueChange={setMode}
+        options={PAINT}
+      />
+      <Button size="sm" icon={<Eye />} pressed={show} onClick={() => setShow(!show)}>
+        顯示範圍
+      </Button>
+      {mode === 'add' || mode === 'erase' ? (
+        <div className="min-w-56 flex-1">
+          <Field label="筆的粗細">
+            <Slider value={brush} min={4} max={300} unit="px" onChange={setBrush} />
+          </Field>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export function App() {
   const d: CardDoc = useDeferredValue(usePictureDoc(tool));
+  const layers = tool.use((v) => v.layers);
   useAssetCleanup(tool, assets, imageIds);
-  const { bitmaps } = useAssetBitmaps(assets, d.image ? [d.image.id] : []);
-  const raw = d.image ? bitmaps.get(d.image.id) : undefined;
-  const image = useMemo(
-    () => (raw ? { source: raw, width: raw.width, height: raw.height } : null),
-    [raw],
+  const { bitmaps } = useAssetBitmaps(
+    assets,
+    imageIds(d).filter((v): v is string => !!v),
   );
-  const { foil, size, seed, area, frame, text } = d;
-  const masks = useMemo(
-    () => (foil === 'none' ? [] : maskLayers({ foil, size, seed, area, frame, text })),
-    [foil, size, seed, area, frame, text],
+  const pictureOf = useCallback(
+    (ref: { id: string } | null) => {
+      const raw = ref ? bitmaps.get(ref.id) : undefined;
+      return raw ? { source: raw, width: raw.width, height: raw.height } : null;
+    },
+    [bitmaps],
   );
-  const base = useMemo(() => raster(frontPicture(d, image)), [d, image]);
-  const clip = useMemo(() => tiltClip(d, base, masks), [d, base, masks]);
-  const config = useMemo(() => playConfig(d, image), [d, image]);
-  const build = useCallback(() => buildHtml(tool.now(), image), [image]);
-  const views = useMemo(
-    () => [
-      {
-        value: 'front',
-        label: '正面',
-        picture: () => cardImage(glazed(d, base, masks, d.angle / 100)),
-      },
-      { value: 'plain', label: '不閃的正面', picture: () => frontPicture(d, image) },
-      { value: 'back', label: '背面', picture: () => backPicture(d) },
-    ],
-    [d, base, masks, image],
+  const image = useMemo(() => pictureOf(d.image), [pictureOf, d.image]);
+  const sheets = useSheets(d, pictureOf);
+  const { front, regions } = sheets;
+
+  const [tab, setTab] = useState('picture');
+  const [view, setView] = useState('front');
+  const [picked, setPicked] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>('look');
+  const [brush, setBrush] = useState(60);
+  const [show, setShow] = useState(false);
+  /** 剛按下「點顏色」：第一個點到的取代原本的 */
+  const [fresh, setFresh] = useState(true);
+  const layer: FoilLayer | null = layers.find((l) => l.id === picked) ?? layers[0] ?? null;
+  const editing = tab === 'foil' && !!layer;
+  const go = useCallback((m: Mode) => {
+    setMode(m);
+    if (m !== 'look') setView('front');
+  }, []);
+
+  const clip = useMemo(() => tiltClip(d, front, sheets.layers), [d, front, sheets.layers]);
+  const back = useMemo(() => backSheet(d), [d]);
+  const config = useMemo(
+    () => playConfig(d, front, back, sheets.layers),
+    [d, front, back, sheets.layers],
   );
+  const build = useCallback(() => buildHtml(tool.now(), config), [config]);
+  /* 塗、搬動時只換疊在上面的東西，正面不重畫 */
+  const shiny = useMemo(
+    () => () => cardImage(glazed(d, front, sheets.layers, d.angle / 100, FACE_K)),
+    [d, front, sheets.layers],
+  );
+  const plain = useMemo(() => () => frontPicture(d, image), [d, image]);
+  const behind = useMemo(() => () => backPicture(d), [d]);
+  const views = [
+    {
+      value: 'front',
+      label: '正面',
+      picture: shiny,
+      overlay: editing ? (
+        <Overlay
+          layer={layer}
+          region={regions.get(layer.id)}
+          mode={mode}
+          brush={brush}
+          show={show}
+          onPick={(x, y) => {
+            const c = colorAt(front, x, y);
+            tool.edit((v) => {
+              const l = v.layers.find((q) => q.id === layer.id);
+              if (!l) return;
+              /* 第一次點是換掉原本的，之後是再加一個 */
+              l.picks = fresh ? [c] : [...l.picks.filter((p) => p !== c), c].slice(-MAX_PICKS);
+            });
+            setFresh(false);
+          }}
+        />
+      ) : undefined,
+    },
+    { value: 'plain', label: '不閃的正面', picture: plain },
+    { value: 'back', label: '背面', picture: behind },
+  ];
   return (
     <PictureToolShell
       polish={POLISH}
@@ -226,11 +274,38 @@ export function App() {
       name={S.name}
       title={d.name}
       usage={S.usage}
-      start="front"
+      view={view}
+      onView={(v) => {
+        setView(v);
+        setMode('look');
+      }}
+      tab={tab}
+      onTab={(v) => {
+        setTab(v);
+        setMode('look');
+      }}
       tabs={[
         { value: 'picture', label: '圖與卡框', content: <PictureTab /> },
         { value: 'text', label: '文字', content: <TextTab /> },
-        { value: 'foil', label: '閃膜', content: <FoilTab /> },
+        {
+          value: 'foil',
+          label: '閃膜',
+          content: (
+            <LayerPanel
+              layer={layer}
+              select={(id) => {
+                setPicked(id);
+                setMode('look');
+              }}
+              mode={mode}
+              setMode={(m) => {
+                setFresh(m === 'pick');
+                go(m);
+              }}
+              ground={sheets.ground}
+            />
+          ),
+        },
       ]}
       play={{
         config,
@@ -242,6 +317,18 @@ export function App() {
       }}
       motion={{ label: '動畫', clip, fps: 20 }}
       views={views}
+      strip={
+        editing && view === 'front' ? (
+          <PaintBar
+            mode={mode}
+            setMode={go}
+            brush={brush}
+            setBrush={setBrush}
+            show={show}
+            setShow={setShow}
+          />
+        ) : undefined
+      }
       files={files}
       output={<TextOutputPanel title="文字版" text={cardText(d)} />}
     />

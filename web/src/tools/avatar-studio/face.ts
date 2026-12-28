@@ -522,6 +522,7 @@ export interface EyePlace {
   tilt: number;
 }
 export function eyePlace(f: Face, h: HeadModel): EyePlace {
+  if (h.spots) return { ...h.spots.eye, tilt: 0 };
   const a = 2.12 * (f.eyeSize / 100) * (f.eyeWidth / 100);
   const wide = 1 + (h.shape.width / 100) * 0.08;
   return {
@@ -533,7 +534,7 @@ export function eyePlace(f: Face, h: HeadModel): EyePlace {
   };
 }
 export const mouthPlace = (f: Face, h: HeadModel): { y: number; w: number } => ({
-  y: 2.45 + (f.mouthY / 100) * 0.7 - (h.shape.chinLength / 100) * 0.4,
+  y: h.spots?.mouthY ?? 2.45 + (f.mouthY / 100) * 0.7 - (h.shape.chinLength / 100) * 0.4,
   w: 1.22 * (f.mouthSize / 100),
 });
 

@@ -61,4 +61,6 @@ export function standFor(
   });
 }
 export const matricesOf = (st: Standing, s: Stance, body: Figure): Matrix4[] =>
-  boneMatrices(st.place, s.hands, body.hand / 100).map((m) => m.premultiply(st.matrix));
+  boneMatrices(st.place, s.hands, body.hand / 100, body.mold?.digits).map((m) =>
+    m.premultiply(st.matrix),
+  );

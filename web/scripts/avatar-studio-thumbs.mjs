@@ -296,7 +296,7 @@ async function setup() {
     const key = JSON.stringify([body, outfit]);
     if (!worn.has(key)) {
       worn.clear();
-      worn.set(key, dress.dressUp(body, outfit));
+      worn.set(key, dress.dressUp({ body, outfit }));
     }
     studio.show(doc);
     studio.dress({ body, outfit }, worn.get(key));

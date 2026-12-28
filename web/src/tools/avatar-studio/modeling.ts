@@ -9,13 +9,16 @@ import { type Matrix4, Vector3 } from 'three';
 import { hand } from '@/core/doll/hands';
 import { zeroJoints } from '@/core/doll/skeleton';
 import { canvasToBlob } from '@/core/image';
+import { type Print, Prints } from './anime/print';
+import { lookNow } from './anime/skin';
+import { ANIME_BODY } from './anime/terms';
 import type { Avatar } from './avatar';
 import type { Order } from './client';
 import { lineOf, rgb, shadeOf } from './color';
 import type { Wardrobe } from './dress';
 import { type Expression, eyePlace, NEUTRAL } from './face';
 import { GltfWriter, type Json } from './gltf';
-import { headModel } from './head';
+import { headFor } from './head';
 import { gearParts, hairParts, headParts, seatOf, wearParts } from './look';
 import { type Scene, stanceOf } from './model';
 import { MOODS } from './moods';
@@ -49,8 +52,50 @@ interface Baked {
   position: Float32Array;
   normal: Float32Array;
 }
+/** 載入的人體的五官共用同一組點：各自只留用得到的 */
+const slim = new WeakMap<Part, Part>();
+function lean(part: Part): Part {
+  if (!part.paint.anime || part.paint.anime.part === 'body') return part;
+  const hit = slim.get(part);
+  if (hit) return hit;
+  const { geo, skin } = part;
+  const to = new Map<number, number>();
+  const index = geo.index.map((i) => {
+    const at = to.get(i) ?? to.size;
+    to.set(i, at);
+    return at;
+  });
+  const keep = [...to.keys()];
+  const pick = <T extends Float32Array | Uint8Array | Uint16Array>(from: T, n: number): T => {
+    const out = from.slice(0, keep.length * n) as T;
+    keep.forEach((i, at) => {
+      for (let k = 0; k < n; k++) out[at * n + k] = from[i * n + k] as number;
+    });
+    return out;
+  };
+  const { shade } = geo;
+  const position = pick(geo.position, 3);
+  const normal = pick(geo.normal, 3);
+  /* 臉的面轉向算影子的方向，影子才不會東一塊西一塊 */
+  if (shade && part.paint.anime.part !== 'eye')
+    keep.forEach((i, at) => {
+      const w = shade[i * 4 + 3] as number;
+      for (let k = 0; k < 3; k++) {
+        const v = normal[at * 3 + k] as number;
+        normal[at * 3 + k] = v + ((shade[i * 4 + k] as number) - v) * w;
+      }
+    });
+  const out: Part = {
+    ...part,
+    geo: { position, normal, uv: pick(geo.uv, 2), index },
+    skin: { bones: pick(skin.bones, 4), weights: pick(skin.weights, 4) },
+  };
+  slim.set(part, out);
+  return out;
+}
 /** 骨頭帶到姿勢上，換成公尺 */
-function bake(part: Part, m: readonly Matrix4[], up = 0): Baked {
+function bake(full: Part, m: readonly Matrix4[], up = 0): Baked {
+  const part = lean(full);
   const { position: p, normal: n } = part.geo;
   const { bones, weights } = part.skin;
   const position = new Float32Array(p.length);
@@ -97,21 +142,26 @@ const skinned = (rig: Rig, now: readonly Matrix4[]): Matrix4[] =>
 class Materials {
   private readonly made = new Map<Paint, number>();
   private readonly pictures = new Map<unknown, number>();
+  private readonly prints: Prints | null;
   constructor(
     private readonly g: GltfWriter,
     private readonly toon: Scene | null,
-  ) {}
+    parts: readonly Part[],
+  ) {
+    const look = lookNow();
+    this.prints = look && new Prints(look, parts);
+  }
   private async texture(p: Paint): Promise<number | null> {
     const map = p.map;
-    if (!map) return null;
-    const hit = this.pictures.get(map);
+    return map ? this.picture(map, map.image as HTMLCanvasElement, map.wrapS) : null;
+  }
+  private async picture(id: unknown, image: HTMLCanvasElement, wrapS = 1001): Promise<number> {
+    const hit = this.pictures.get(id);
     if (hit !== undefined) return hit;
-    const png = new Uint8Array(
-      await (await canvasToBlob(map.image as HTMLCanvasElement, 'image/png')).arrayBuffer(),
-    );
+    const png = new Uint8Array(await (await canvasToBlob(image, 'image/png')).arrayBuffer());
     const source = this.g.image(png, `tex${this.pictures.size + 1}`);
     /* 1000＝重複、1001＝到邊為止（three.js 的編號） */
-    const wrap = map.wrapS === 1000 ? 10497 : 33071;
+    const wrap = wrapS === 1000 ? 10497 : 33071;
     const sampler = this.g.add('samplers', {
       magFilter: 9729,
       minFilter: 9987,
@@ -119,27 +169,31 @@ class Materials {
       wrapT: wrap,
     });
     const made = this.g.add('textures', { source, sampler });
-    this.pictures.set(map, made);
+    this.pictures.set(id, made);
     return made;
   }
   async of(p: Paint, name: string): Promise<number> {
     const hit = this.made.get(p);
     if (hit !== undefined) return hit;
-    const index = await this.texture(p);
-    const base = rgb(p.color);
+    const print = (p.anime && this.prints?.of(p.anime)) ?? null;
+    const index = print ? await this.picture(print.key, print.picture) : await this.texture(p);
+    const bumps = print?.bumps ? await this.picture('bumps', print.bumps) : null;
+    const base = print ? [1, 1, 1] : rgb(p.color);
+    const factor = print?.base ?? lin(base);
     const alpha = p.alpha ?? 1;
     const clear = alpha < 1 || !!p.map?.userData.clear;
     const extensions: Json = {};
-    if (this.toon) extensions.VRMC_materials_mtoon = this.mtoon(p, base, clear, index);
+    if (this.toon) extensions.VRMC_materials_mtoon = this.mtoon(p, base, clear, index, print);
     if (p.flat || this.toon) extensions.KHR_materials_unlit = {};
     const made = this.g.add('materials', {
       name,
       pbrMetallicRoughness: {
-        baseColorFactor: [...lin(base), alpha],
+        baseColorFactor: [...factor, alpha],
         ...(index === null ? {} : { baseColorTexture: { index } }),
         metallicFactor: 0,
         roughnessFactor: p.stuff === 'metal' ? 0.45 : 0.9,
       },
+      ...(bumps === null ? {} : { normalTexture: { index: bumps } }),
       alphaMode: clear ? 'BLEND' : 'OPAQUE',
       doubleSided: !!p.double,
       ...(p.glow ? { emissiveFactor: lin(base) } : {}),
@@ -148,13 +202,22 @@ class Materials {
     this.made.set(p, made);
     return made;
   }
-  private mtoon(p: Paint, base: number[], clear: boolean, index: number | null): Json {
+  private mtoon(
+    p: Paint,
+    base: number[],
+    clear: boolean,
+    index: number | null,
+    print: Print | null,
+  ): Json {
     const s = this.toon as Scene;
-    const dark = shadeOf(p.color, p.stuff);
+    const dark = print
+      ? print.shade.map((v, i) => v * (print.base[i] as number) ** (1 / 2.4))
+      : shadeOf(p.color, p.stuff);
     const line = (p.line ?? 1) * (s.lineWidth / 100);
     const drawn = s.lines && line > 0 && !p.flat && !clear;
-    const edge = 0.5 + s.shade * 0.0028;
-    const soft = 0.012 + s.soft * 0.0016;
+    const more = s.shade * 0.0028;
+    const edge = (print?.border ?? 0.5) + more;
+    const soft = (0.012 + s.soft * 0.0016) * (print ? print.blur / 0.036 : 1);
     return {
       specVersion: '1.0',
       transparentWithZWrite: false,
@@ -219,7 +282,7 @@ function shape(
     POSITION: g.floats(joined(l.items.map((b) => b.position)), 'VEC3', true),
     NORMAL: g.floats(joined(l.items.map((b) => b.normal)), 'VEC3'),
   };
-  if (l.paint.map) {
+  if (l.paint.map || l.paint.anime) {
     const uv = joined(l.items.map((b) => b.part.geo.uv));
     /* glTF 的圖片從上面算起 */
     for (let i = 1; i < uv.length; i += 2) uv[i] = 1 - (uv[i] as number);
@@ -227,8 +290,13 @@ function shape(
   }
   return { attributes, indices: g.indices(index, points), points, faces: index.length / 3 };
 }
-const ROOT = (extra: Json = {}): Json => ({
-  asset: { version: '2.0', generator: 'TRPG Toolkit' },
+/** 用了載入的人體：出處和利用條件跟著檔案走（作者的條款要求） */
+const ROOT = (own: boolean, extra: Json = {}): Json => ({
+  asset: {
+    version: '2.0',
+    generator: 'TRPG Toolkit',
+    ...(own ? { copyright: ANIME_BODY.credit.replaceAll('\n', ' ') } : {}),
+  },
   scene: 0,
   ...extra,
 });
@@ -241,7 +309,7 @@ export async function makeGlb(
   name: string,
 ): Promise<ModelStats> {
   const g = new GltfWriter();
-  const mats = new Materials(g, null);
+  const mats = new Materials(g, null, parts);
   const m = skinned(rig, now);
   const primitives: Json[] = [];
   let [points, faces] = [0, 0];
@@ -258,7 +326,12 @@ export async function makeGlb(
   g.add('meshes', { name, primitives });
   g.add('nodes', { name, mesh: 0 });
   g.add('scenes', { nodes: [0] });
-  return { bytes: g.finish(ROOT({ extensionsUsed: ['KHR_materials_unlit'] })), points, faces };
+  const own = parts.some((p) => p.paint.anime);
+  return {
+    bytes: g.finish(ROOT(own, { extensionsUsed: ['KHR_materials_unlit'] })),
+    points,
+    faces,
+  };
 }
 
 /* ---------- VRM ---------- */
@@ -375,7 +448,6 @@ export async function makeVrm(
   const a: Avatar = { ...a0, body: order.body, outfit: order.outfit };
   const rig = rigOf(a.body);
   const g = new GltfWriter();
-  const mats = new Materials(g, scene);
 
   /* 站成 T 字 */
   const pose = {
@@ -389,7 +461,9 @@ export async function makeVrm(
   const now = matricesOf(stand, pose, a.body);
   const m = skinned(rig, now);
 
-  const head = headParts(a, rig, NEUTRAL);
+  const own = wardrobe.face;
+  const head = headParts(a, rig, NEUTRAL, own);
+  const mats = new Materials(g, scene, head);
   const hair = hairParts(a, rig);
   const gear = gearParts(a, rig);
   const wear = wearParts(a, wardrobe);
@@ -516,7 +590,7 @@ export async function makeVrm(
   let [points, tris] = [0, 0];
   const roots = [armature];
   const list = faces();
-  const moods = list.map((f) => new Map(headParts(a, rig, f.x).map((p) => [p.id, p])));
+  const moods = list.map((f) => new Map(headParts(a, rig, f.x, own).map((p) => [p.id, p])));
   let faceNode = -1;
   let blushMat = -1;
   let blushBase: number[] = [];
@@ -562,7 +636,8 @@ export async function makeVrm(
                 POSITION: g.shift(
                   joined(
                     l.items.map((b) => {
-                      const p = other.get(b.part.id);
+                      const found = other.get(b.part.id);
+                      const p = found && lean(found);
                       if (!p || p.geo === b.part.geo || p.geo.position.length !== b.position.length)
                         return new Float32Array(b.position.length);
                       return bake(p, m, up).position.map((v, i) => {
@@ -612,7 +687,10 @@ export async function makeVrm(
               {
                 material: blushMat,
                 type: 'color',
-                targetValue: [...blushBase, Math.min(1, a.face.blush / 100 + f.x.blush) * 0.8],
+                targetValue: [
+                  ...blushBase,
+                  Math.min(1, (own ? 0 : a.face.blush / 100) + f.x.blush) * 0.8,
+                ],
               },
             ],
           }
@@ -630,7 +708,9 @@ export async function makeVrm(
   /* 碰撞：先估一個大小，再縮到不會碰到原本垂著的頭髮 */
   const k = rig.m.scale;
   const seat = seatOf(rig);
-  const limb = a.body.limb / 100;
+  /* 載入的人體不看原本的體型設定 */
+  const limb = own ? 1 : a.body.limb / 100;
+  const chest = own ? 1 : a.body.chest / 100;
   interface Ball {
     bone: number;
     from: Vector3;
@@ -655,21 +735,21 @@ export async function makeVrm(
       bone: B.chest,
       from: boneAt(B.chest).add(beside(-5, 1, 2)),
       to: boneAt(B.chest).add(beside(5, 1, 2)),
-      r: 14 * (a.body.chest / 100),
+      r: 14 * chest,
       group: 'head',
     },
     {
       bone: B.chest,
       from: boneAt(B.chest).add(beside(-9, 9, 2)),
       to: boneAt(B.chest).add(beside(9, 9, 2)),
-      r: 11 * (a.body.chest / 100),
+      r: 11 * chest,
       group: 'head',
     },
     {
       bone: B.chest,
       from: boneAt(B.chest).add(beside(-8, 14, 1)),
       to: boneAt(B.chest).add(beside(8, 14, 1)),
-      r: 9 * (a.body.chest / 100),
+      r: 9 * chest,
       group: 'head',
     },
     { bone: B.armL, from: boneAt(B.armL), to: boneAt(B.foreL), r: 4.4 * limb, group: 'head' },
@@ -710,7 +790,7 @@ export async function makeVrm(
     });
   }
   const names = (['head', 'legs'] as const).filter((n) => groups[n].length);
-  const eye = eyePlace(a.face, headModel(a.head));
+  const eye = eyePlace(a.face, headFor(a.head, rig.body.mold));
   const eyes = new Vector3(0, eye.y * seat.k + seat.at[1], 8 * seat.k + seat.at[2]).applyMatrix4(
     m[B.head] as Matrix4,
   );
@@ -722,17 +802,23 @@ export async function makeVrm(
       meta: {
         name: info.name,
         version: '1.0',
-        authors: [info.author || '（沒有填寫）'],
+        authors: [info.author || '（沒有填寫）', ...(own ? [ANIME_BODY.name] : [])],
         licenseUrl: 'https://vrm.dev/licenses/1.0/',
-        avatarPermission: 'everyone',
+        avatarPermission: own ? 'onlyAuthor' : 'everyone',
         allowExcessivelyViolentUsage: false,
         allowExcessivelySexualUsage: false,
         commercialUsage: 'corporation',
         allowPoliticalOrReligiousUsage: false,
         allowAntisocialOrHateUsage: false,
-        creditNotation: 'unnecessary',
-        allowRedistribution: true,
-        modification: 'allowModificationRedistribution',
+        creditNotation: own ? 'required' : 'unnecessary',
+        allowRedistribution: !own,
+        modification: own ? 'allowModification' : 'allowModificationRedistribution',
+        ...(own
+          ? {
+              copyrightInformation: ANIME_BODY.credit.replaceAll('\n', ' '),
+              otherLicenseUrl: ANIME_BODY.terms,
+            }
+          : {}),
         ...(info.cover ? { thumbnailImage: g.image(info.cover, 'thumbnail') } : {}),
       },
       humanoid: {
@@ -779,7 +865,7 @@ export async function makeVrm(
     };
   return {
     bytes: g.finish(
-      ROOT({
+      ROOT(!!own, {
         extensionsUsed: [
           'KHR_materials_unlit',
           'VRMC_vrm',

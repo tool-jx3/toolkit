@@ -1,5 +1,6 @@
 /** 髮型：前髮、鬢髮、後髮、綁起來的頭髮，用參數產生一縷一縷的髮束（hair.ts）。 */
 
+import { EYE_Y } from './face';
 import { add, cross, dot, type Lock, len, mix3, sub, unit, type V3 } from './hair';
 import type { HeadModel } from './head';
 import { type Geo, keep, puff, sheet, warp, withNormals } from './mesh';
@@ -235,6 +236,8 @@ export function strandsOf(
     });
   };
   const fl = h.frontLength / 100;
+  /* 載入的人體眼睛比較高：瀏海跟著往上，才不會蓋住眼睛 */
+  const higher = head.spots ? Math.max(0, head.spots.eye.y - EYE_Y) * 1.15 : 0;
   /** 臉前面：平面上 (x, y) 那一點，離臉 lift */
   const face = (x: number, y: number, lift: number): V3 => {
     const v = on([x, y, 9], 0);
@@ -261,7 +264,7 @@ export function strandsOf(
     } = {},
   ) => {
     const top = o.from ?? add(whorl, [x * 0.12, 0, 1.2]);
-    const ty = 14.6 - (14.6 - y) * fl;
+    const ty = 14.6 - (14.6 - y) * fl + higher * clamp((y - 3) / 4, 0, 1);
     const up = o.layer ?? 0;
     /* 髮際線附近的轉折點 */
     const ex = x * (o.edge ?? 0.82) + (o.bow ?? 0) * 0.4;

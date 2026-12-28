@@ -1557,6 +1557,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'evidence-cards',
+    name: '線索卡與盤面',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'カード・盤面デザイナー（Shadowgenic）',
+      url: 'https://shadowgenic.booth.pm/items/9530512',
+    },
+  },
+  {
     id: 'item-card',
     name: '道具與怪物卡',
     group: 'G12',
