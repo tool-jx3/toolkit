@@ -686,7 +686,9 @@ function SiteTab({
         const sample =
           f.sample ??
           (f.latinOnly && !/[A-Za-z0-9]/.test(previewText)
-            ? 'ABCDE abcde 0123456789'
+            ? f.bigSample
+              ? 'ABC abc 0123'
+              : 'ABCDE abcde 0123456789'
             : previewText);
         return (
           <span
@@ -699,7 +701,11 @@ function SiteTab({
             >
               {f.label} {f.family}
             </span>
-            <span className="truncate text-sm text-muted">{sample}</span>
+            <span
+              className={f.bigSample ? 'truncate text-3xl text-fg' : 'truncate text-sm text-muted'}
+            >
+              {sample}
+            </span>
             <span className="mt-0.5 text-xs text-muted" style={{ fontFamily: 'var(--font-ui)' }}>
               {f.note}
             </span>

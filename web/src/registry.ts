@@ -1557,6 +1557,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'evidence-cards',
+    name: '線索卡與盤面',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'カード・盤面デザイナー（Shadowgenic）',
+      url: 'https://shadowgenic.booth.pm/items/9530512',
+    },
+  },
+  {
     id: 'item-card',
     name: '道具與怪物卡',
     group: 'G12',
@@ -1927,7 +1937,7 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: {
       name: 'みさき／Float 画像APNGメーカー',
-      url: 'https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198',
+      url: 'https://float.tamaomisaki.workers.dev/',
     },
   },
   {

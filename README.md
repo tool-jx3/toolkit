@@ -102,6 +102,7 @@
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
 [coduri](https://github.com/coduri) 與
+[カード・盤面デザイナー（Shadowgenic）](https://shadowgenic.booth.pm/items/9530512) 與
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
@@ -117,6 +118,7 @@
 [RoRoCrate](https://github.com/RoRoCrate) 與
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
+[みさき](https://float.tamaomisaki.workers.dev/) 與
 [SF 팝업 핸드아웃 생성기（쏘랑](https://github.com/nyacha75) 與
 [集中線ズームメーカー](https://asonde.me/zoom/) 與
 [legions-developer](https://github.com/legions-developer) 與
@@ -169,7 +171,7 @@
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
 [それもうあった？](https://existed.tools.niwatoliver.dev/) 與
-[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 308 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 309 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -377,6 +379,7 @@
 | [撲克牌](https://tool-jx3.github.io/toolkit/tools/playing-cards/) | 畫一手撲克牌當線索圖，或直接發牌：手牌照你寫的排、從一副牌隨機發給每個人不重複，算出誰的牌型最大與二十一點的點數；整副 54 張一張一個檔給 CCFOLIA 當牌組，或印成 A4 剪下來用 |
 | [剪影背景](https://tool-jx3.github.io/toolkit/tools/scene-backdrop/) | 沒有版權問題的背景圖：山、森林、城市、村莊、海邊、廢墟、沙漠、雪地八種剪影風景，清晨、白天、黃昏、夜晚、血月、陰天六種天色，按一下換一張；同一張風景換時間形狀不變，適合做日夜差分；每一層分開存成透明的圖，放進影片或 CCFOLIA 做出景深 |
 | [足跡](https://tool-jx3.github.io/toolkit/tools/footprint-trail/) | 在地圖上拖幾個點，腳印就沿著路線自己排好：鞋印、赤腳、狗、熊、鳥、馬、蛇的爬痕、觸手拖痕等 17 種，雪地、泥地、血腳印，可以跛腳、拖著腳、越走越淡；匯出透明的 PNG 疊在 CCFOLIA 的地圖上，或放自己的地圖 |
+| [線索卡與盤面](https://tool-jx3.github.io/toolkit/tools/evidence-cards/) | 線索卡、證物卡、證詞卡：打上標題與內文，選一個主題（81 種：雪山山莊、洋館、哥德、和風、塔羅、賽博…）就有整套花飾，外框、角落、底紋、徽記、標題樣式、風景、質感、飄的東西每一項都能交給主題，也能攤開來比較後自己指定；同一個主題換編號就是另一種搭配，六種方案一次看。內文可以只替幾個字加粗、畫線、換顏色，放照片，做背面，照一張圖配色，一次貼上整批。再把卡片與自己的圖拖到盤面上排好：吸附格線、對齊、平均分布、疊的順序、混合模式。存成圖、整疊正反面的 ZIP、實際大小的 PDF，或 CCFOLIA 的房間 ZIP（每張卡是一個可以翻面的螢幕面板） |
 | [道具與怪物卡](https://tool-jx3.github.io/toolkit/tools/item-card/) | 把道具、武器、法術、怪物、線索、能力做成一疊卡片：數值、說明、可以打勾的次數格、一句話、圖示或自己的圖，說明太長字會自動縮小；從試算表一次貼上整批，印成 A4 一頁九張附卡背，或一張一個檔 |
 | [拼貼場景組](https://tool-jx3.github.io/toolkit/tools/collage-set/) | 用網頁做一整套 CCFOLIA 的場景組：場景（16:9 與橫長）、團務卡、立繪卡、SD 卡與六種會動的判定 cut-in 共用同一組顏色、字型和圖，黑白拼貼、單色和風、螢光城市、深海玻璃、白色 HUD、哥德血紅、古董雕花、粉紅蕾絲、雨夜、星空占星、證物室、漂浮（沒有背景）、墨書拼貼、螢光剪貼、全像薄荷、票券與蕾絲、白底星圖、光碟播放、黃色實驗室、星燭夜會 20 種風格；內建 61 件去背的館藏物品、20 張老照片和 20 種程式畫的景，還有愛心氣球、膠囊、燒瓶、光碟、票券、緞帶這類小物與氣球字、剪貼字，自己的圖也會套上雙色、網點、雕版等質感；每個元素都能拖曳、換樣式、加動態，存成整張、每個元素各一張透明圖、六種判定的動圖或 CCFOLIA 房間 ZIP |
 | [遊戲標題畫面](https://tool-jx3.github.io/toolkit/tools/title-screen/) | 把劇本做成遊戲的樣子：標題選單、讀取進度、結局、遊戲結束四種畫面，視覺小說、奇幻、復古點陣、恐怖、未來五種風格；內建剪影背景或自己的圖，光點、雪、花瓣會飄，存成圖片或會動的 GIF、WebP、APNG |
@@ -422,7 +425,7 @@
 | [Q 版貼圖](https://tool-jx3.github.io/toolkit/tools/chibi-sticker/) | 粗黑輪廓線、平塗、大圓眼的 Q 版角色：從瀏海、後髮、帽子、獸耳與角、眼鏡、衣服、翅膀等兩百多種零件拼出自己的角色（14 組配色、每個顏色都能改，也可以隨機抽），再一次做一整組表情貼圖：45 張範本（含大成功、大失敗、理智檢定、撕卡這些跑團常用的），眼睛、嘴巴、27 種手勢、台詞、汗與愛心等小東西都能換、能拖曳，還有 10 種動作。存成 PNG、SVG、GIF／WebP／APNG、整組一覽圖、CCFOLIA 差分用的 ZIP，或 Discord 貼圖大小的打包 |
 | [打字桌寵](https://tool-jx3.github.io/toolkit/tools/typing-pet/) | 跟著打字的桌面小角色：和 Q 版貼圖同一套零件拼一個人、28 種小動物（貓、寶箱怪、二十面骰、克蘇魯…），或放自己的立繪與差分；桌子 15 種、鍵盤到大釜 21 種、擺設 28 種、整套桌面 24 組。平常、左手、右手之外最多 20 個按鍵反應（49 個範本：Enter 拍桌、Esc 躲起來、大成功、理智歸零…），姿勢、表情、28 種特效、台詞都能換，在頁面上打字就能試。存成 Typing Pet 用的圖包（PNG／APNG）、單一檔案的網頁版，或配合 OBS 的 input-overlay 外掛、在任何視窗打字都會動的 OBS 版 |
 | [小說本排版](https://tool-jx3.github.io/toolkit/tools/novel-book/) | 貼上小說或跑團紀錄，馬上排成一本書：直書、橫書、上下兩欄，25 開、文庫本、四六判等紙張；注音與讀音、著重號、縱中橫、避頭尾，書名頁、目錄、頁碼、書眉、版權頁、插圖與封面；會列出要改的地方，在書頁上按兩下就跳回原稿；存成向量文字的 PDF（可以加出血）或 PNG |
-| [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | 一張去背的圖（道具、立繪、標誌）做成透明的動圖：23 種動作（漂浮、鐘擺、硬幣翻轉、卡片翻面、心跳、旗子…）與 33 種效果（反光、發光、光芒、全像投影、故障、火星、黑霧、愛心、花瓣…）可以疊好幾個、各自調幅度與次數，登場 39 種、退場 38 種（從火中出現、化成沙、碎掉、傳送…），加上文字、背面的圖與 23 個現成的組合；循環一定接得起來，畫面自動留邊，匯出 APNG、WebP、GIF |
+| [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | 一張去背的圖（道具、立繪、標誌）做成透明的動圖：25 種動作（漂浮、鐘擺、硬幣翻轉、卡片翻面、心跳、隨風搖曳…）與 49 種效果（反光、發光、火焰、氣場、全像投影、錄影帶、熱浪、閃電、愛心、花瓣…）可以疊好幾個、各自調幅度、次數與用在哪一段，也能在小地圖上拉出自己的移動路線；登場 55 種、退場 54 種（從火中出現、化成沙、被斬開、結冰、變成花瓣散掉…），加上文字、背面的圖、背景與 34 個現成的組合，自己調的也能存起來；循環一定接得起來，畫面自動留邊，匯出 APNG、WebP、GIF，可以自動壓到 1 MB、5 MB 以下 |
 | [科幻彈出視窗](https://tool-jx3.github.io/toolkit/tools/holo-popup/) | 像全像投影一樣彈出來的科幻面板：直接打字做（小標、標題、一行一筆的資料、重點與警告、按鈕），12 種外框、7 種花紋、12 種會照顏色畫的儀表圖（雷達、指紋、心電圖、DNA、等高線、城市…），或一次放很多張自己做好的圖（透明的邊自動裁掉、光貼著輪廓）。10 種打開方式（一條光上下展開、左右拉開、四角拉開、方格拼出來、百葉窗、由下往上投影、訊號不良…），紅藍錯位、雜訊、掃描線、速度都能調；字可以一行一行打出來，停住時光掃過或忽明忽暗，最後留著、收回去或像關掉螢幕。16 種外觀範本只換樣子不動內容，11 種現成的內容（秘密 HO、任務簡報、系統警告、身分檔案、來電…）。存成 WebP、APNG、GIF，整批打包自動壓到 CCFOLIA 的面板 5 MB 或切入 1 MB，切入附一樣長的無聲 MP3，也有只追加螢幕面板或切入的房間 ZIP |
 | [集中線放大動畫](https://tool-jx3.github.io/toolkit/tools/focus-zoom/) | 集中線放大動畫：放一張圖，點一下臉或眼睛，畫面就咚、咚、咚地拉近，加上漫畫的集中線和大字。拉近 1～6 下、慢慢逼近或不拉近，咚一下、彈幾下、直接跳，可以歪頭、震動、閃白、負片、最後一下變黑白；集中線七種（細線、一束一束、粗尖刺、塗滿尖牙、短針、放射光束、左右流線），顏色、粗細、中間留多大都能調，去背的圖還能把線畫在後面；字可以直書、最後一下才砸下來，或一下換一行。大失敗、大成功、兇手就是你、理智斷線等 12 個現成的效果，縮圖就是自己的圖。存成 GIF、WebP、APNG，或帶著咚、碰、咻咚音效的 MP4 與透明 WebM |
 | [局部動態圖](https://tool-jx3.github.io/toolkit/tools/cinemagraph/) | 圈出插圖或照片裡的幾個地方讓它們動，其他地方和原圖一模一樣：窗外的雨與玻璃上的水滴、雪和花瓣、熱氣、水面、流動的雲、搖擺的頭髮與樹枝、呼吸、爐火與蠟燭、霓虹燈、星星、眨眼（可以幫忙畫閉眼），電視和手機的畫面可以放自己的影片。範圍用拖的圈，可以再補上、擦掉，或只挑暗的、亮的、某個顏色的地方；每一種都能調快慢、大小、顏色，頭尾一定接得起來。存成 WebP、GIF、APNG、MP4。沒有圖時有四張範例可以先玩 |
@@ -727,6 +730,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `playing-cards` | [撲克牌](https://tool-jx3.github.io/toolkit/tools/playing-cards/) | （本站原創） |
 | `scene-backdrop` | [剪影背景](https://tool-jx3.github.io/toolkit/tools/scene-backdrop/) | （本站原創） |
 | `footprint-trail` | [足跡](https://tool-jx3.github.io/toolkit/tools/footprint-trail/) | （本站原創） |
+| `evidence-cards` | [線索卡與盤面](https://tool-jx3.github.io/toolkit/tools/evidence-cards/) | [Shadowgenic／カード・盤面デザイナー](https://shadowgenic.booth.pm/items/9530512)（只參考功能） |
 | `item-card` | [道具與怪物卡](https://tool-jx3.github.io/toolkit/tools/item-card/) | [crobi/rpg-cards](https://github.com/crobi/rpg-cards) |
 | `collage-set` | [拼貼場景組](https://tool-jx3.github.io/toolkit/tools/collage-set/) | （本站原創；內建圖片是大都會藝術博物館、克里夫蘭美術館、NASA 的公有領域收藏） |
 | `title-screen` | [遊戲標題畫面](https://tool-jx3.github.io/toolkit/tools/title-screen/) | （本站原創） |
@@ -772,7 +776,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `chibi-sticker` | [Q 版貼圖](https://tool-jx3.github.io/toolkit/tools/chibi-sticker/) | [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（只參考畫風） |
 | `typing-pet` | [打字桌寵](https://tool-jx3.github.io/toolkit/tools/typing-pet/) | [Typing Pet](https://github.com/swoonqx/TypingPet)（只照公開的說明做它能用的圖，沒有用它的程式與圖） |
 | `novel-book` | [小說本排版](https://tool-jx3.github.io/toolkit/tools/novel-book/) | [ビブリオPDF](https://10to.sub.jp/tool/biblio/) |
-| `image-motion` | [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（只看過示範影片，只參考功能） |
+| `image-motion` | [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | [みさき／Float 画像APNGメーカー](https://float.tamaomisaki.workers.dev/)（只參考功能） |
 | `holo-popup` | [科幻彈出視窗](https://tool-jx3.github.io/toolkit/tools/holo-popup/) | [쏘랑（nyacha75）／SF 팝업 핸드아웃 생성기](https://nyacha75.github.io/SF_popup/)（只參考功能） |
 | `focus-zoom` | [集中線放大動畫](https://tool-jx3.github.io/toolkit/tools/focus-zoom/) | [れとるときゃりー／集中線ズームメーカー](https://asonde.me/zoom/)（只參考功能） |
 | `cinemagraph` | [局部動態圖](https://tool-jx3.github.io/toolkit/tools/cinemagraph/) | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（只參考做法） |

@@ -1,5 +1,6 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import type { FontValue } from '@/core/fonts';
+import { POP_SHAPES, type PopShape } from '@/core/popfx';
 import {
   asArray,
   asBool,
@@ -11,13 +12,15 @@ import {
   asText,
   createDocTool,
 } from '@/core/storage';
-import { EASE, type EasingName } from '@/core/timeline';
+import { EASE } from '@/core/timeline';
 import { CHARM_IDS, type CharmId, METALS, type Metal } from '@/core/vector/charms';
 import { asImageRef } from '@/ui/DocImage';
 import {
+  type EaseKey,
   EFFECT_IDS,
   EFFECTS,
   type EffectId,
+  ENTRY_COLOR,
   type EntryId,
   IN_IDS,
   MOTION_IDS,
@@ -26,6 +29,11 @@ import {
   type MotionItem,
   type MoveSettings,
   OUT_IDS,
+  PATH_FACES,
+  PATH_WAYS,
+  PHASES,
+  type Phase,
+  PIVOTS,
   type Timing,
 } from './rules';
 
@@ -43,8 +51,15 @@ export const EASES = [
   'in',
   'back',
   'bounce',
-] as const satisfies readonly EasingName[];
+  'snap',
+  'slam',
+  'spring',
+] as const satisfies readonly EaseKey[];
 export type EaseId = (typeof EASES)[number];
+export const BACKGROUNDS = ['none', 'color', 'image'] as const;
+export type Background = (typeof BACKGROUNDS)[number];
+/** 自訂移動中間最多幾個點 */
+export const MAX_BENDS = 6;
 export const MAX_TIMES = 40;
 export const MAX_EFFECT_TIMES = 12;
 
@@ -57,6 +72,8 @@ export interface EffectItem {
   /** 不規則（%） */
   random: number;
   color: string;
+  /** 用在哪幾段（至少一段） */
+  phases: Phase[];
 }
 export interface MotionDoc extends Timing, MoveSettings {
   source: Source;
@@ -70,9 +87,22 @@ export interface MotionDoc extends Timing, MoveSettings {
   fit: Fit;
   width: number;
   height: number;
+  /** 圖在固定大小的畫面裡往右、往下移（畫面的 %） */
+  shiftX: number;
+  shiftY: number;
+  /** 跟著匯出的背景 */
+  backdrop: Background;
+  backdropColor: string;
+  backdropImage: AssetImageRef | null;
   inEase: EaseId;
   outEase: EaseId;
   ease: EaseId;
+  /** 登場、退場的顏色（空的＝那一種預設的顏色）與「圖案聚攏」用的圖案 */
+  inColor: string;
+  outColor: string;
+  inMotif: PopShape;
+  outMotif: PopShape;
+  pathBends: [number, number][];
   effects: EffectItem[];
   motions: MotionItem[];
   text: string;
@@ -100,6 +130,7 @@ export const newEffect = (id: EffectId): EffectItem => {
     times: s.times,
     random: s.random ?? 0,
     color: s.color ?? '#ffffff',
+    phases: [...PHASES],
   };
 };
 const FONT: FontValue = { source: 'google', family: 'Noto Sans TC', weight: 700 };
@@ -113,6 +144,11 @@ export const initialDoc = (): MotionDoc => ({
   fit: 'auto',
   width: 640,
   height: 640,
+  shiftX: 0,
+  shiftY: 0,
+  backdrop: 'none',
+  backdropColor: '#1b2430',
+  backdropImage: null,
   inKind: 'none',
   inSeconds: 0.8,
   inEase: 'out',
@@ -120,6 +156,12 @@ export const initialDoc = (): MotionDoc => ({
   outKind: 'none',
   outSeconds: 0.8,
   outEase: 'in',
+  inColor: '',
+  outColor: '',
+  inMotif: 'flower',
+  outMotif: 'flower',
+  inMoves: true,
+  outMoves: true,
   holdIn: 0,
   holdOut: 0,
   gap: 0,
@@ -130,7 +172,11 @@ export const initialDoc = (): MotionDoc => ({
   ease: 'linear',
   pathX: 40,
   pathY: 0,
-  pathBack: true,
+  pathBends: [],
+  pathCurve: true,
+  pathWay: 'back',
+  pathFace: 'keep',
+  pivot: 'center',
   reverse: false,
   effects: [newEffect('shine')],
   text: '',
@@ -149,6 +195,21 @@ const seconds = (v: unknown, f: number, min: number, max: number): number =>
   Math.round(asNumber(v, f, min, max) * 20) / 20;
 const unique = <T extends { id: string }>(list: T[]): T[] =>
   list.filter((v, i) => list.findIndex((o) => o.id === v.id) === i);
+
+const asPhases = (v: unknown): Phase[] => {
+  const on = Array.isArray(v) ? PHASES.filter((p) => v.includes(p)) : [];
+  return on.length ? on : [...PHASES];
+};
+const asBends = (v: unknown): [number, number][] =>
+  Array.isArray(v)
+    ? v
+        .filter((p): p is unknown[] => Array.isArray(p))
+        .slice(0, MAX_BENDS)
+        .map((p) => [asInt(p[0], 0, -150, 150), asInt(p[1], 0, -150, 150)])
+    : [];
+/** 這一種登場、退場現在用的顏色；沒有顏色可以選的是 null */
+export const entryColor = (id: EntryId, own: string): string | null =>
+  ENTRY_COLOR[id] ? own || ENTRY_COLOR[id] : null;
 
 export function normalize(raw: unknown): MotionDoc {
   const d = asRecord(raw);
@@ -183,6 +244,7 @@ export function normalize(raw: unknown): MotionDoc {
             times: asInt(r.times, n.times, 1, MAX_EFFECT_TIMES),
             random: asInt(r.random, n.random, 0, 100),
             color: asHex(r.color, n.color),
+            phases: asPhases(r.phases),
           },
         ];
       })
@@ -197,6 +259,11 @@ export function normalize(raw: unknown): MotionDoc {
     fit: asOneOf(d.fit, FITS, f.fit),
     width: asInt(d.width, f.width, 32, 1920),
     height: asInt(d.height, f.height, 32, 1920),
+    shiftX: asInt(d.shiftX, f.shiftX, -100, 100),
+    shiftY: asInt(d.shiftY, f.shiftY, -100, 100),
+    backdrop: asOneOf(d.backdrop, BACKGROUNDS, f.backdrop),
+    backdropColor: asHex(d.backdropColor, f.backdropColor),
+    backdropImage: asImageRef(d.backdropImage),
     inKind: asOneOf<EntryId>(d.inKind as EntryId, IN_IDS, f.inKind),
     inSeconds: seconds(d.inSeconds, f.inSeconds, 0.1, 5),
     inEase: asOneOf(d.inEase, EASES, f.inEase),
@@ -204,6 +271,12 @@ export function normalize(raw: unknown): MotionDoc {
     outKind: asOneOf<EntryId>(d.outKind as EntryId, OUT_IDS, f.outKind),
     outSeconds: seconds(d.outSeconds, f.outSeconds, 0.1, 5),
     outEase: asOneOf(d.outEase, EASES, f.outEase),
+    inColor: asHex(d.inColor, ''),
+    outColor: asHex(d.outColor, ''),
+    inMotif: asOneOf<PopShape>(d.inMotif, POP_SHAPES, f.inMotif),
+    outMotif: asOneOf<PopShape>(d.outMotif, POP_SHAPES, f.outMotif),
+    inMoves: asBool(d.inMoves, f.inMoves),
+    outMoves: asBool(d.outMoves, f.outMoves),
     holdIn: seconds(d.holdIn, f.holdIn, 0, 5),
     holdOut: seconds(d.holdOut, f.holdOut, 0, 5),
     gap: seconds(d.gap, f.gap, 0, 5),
@@ -214,7 +287,12 @@ export function normalize(raw: unknown): MotionDoc {
     ease: asOneOf(d.ease, EASES, f.ease),
     pathX: asInt(d.pathX, f.pathX, -150, 150),
     pathY: asInt(d.pathY, f.pathY, -150, 150),
-    pathBack: asBool(d.pathBack, f.pathBack),
+    pathBends: asBends(d.pathBends),
+    pathCurve: asBool(d.pathCurve, f.pathCurve),
+    /* 以前只有「走過去再走回來」的開關 */
+    pathWay: asOneOf(d.pathWay, PATH_WAYS, d.pathBack === false ? 'once' : f.pathWay),
+    pathFace: asOneOf(d.pathFace, PATH_FACES, f.pathFace),
+    pivot: asOneOf(d.pivot, PIVOTS, f.pivot),
     reverse: asBool(d.reverse, f.reverse),
     effects: unique(effects),
     text: asText(d.text, f.text, 80),
@@ -236,4 +314,4 @@ export function normalize(raw: unknown): MotionDoc {
 export const easeOf = (id: EaseId) => EASE[id];
 export const tool = createDocTool<MotionDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
 export const assets = createAssetStore(TOOL_ID);
-export const imageIds = (d: MotionDoc) => [d.image?.id, d.back?.id];
+export const imageIds = (d: MotionDoc) => [d.image?.id, d.back?.id, d.backdropImage?.id];
