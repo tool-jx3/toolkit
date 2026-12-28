@@ -1,6 +1,7 @@
 /** 一個角色的全部設定：身體、臉、頭髮、衣服、配件、顏色。滑桿的範圍也在這裡，介面與讀檔共用。 */
 import { asArray, asBool, asHex, asNumber, asOneOf, asRecord, asText } from '@/core/storage';
-import type { Figure } from './body';
+import { plainSizes, type Sizes, sizesOf } from './anime/sizes';
+import type { Figure, FigureKey } from './body';
 import {
   BROW_KINDS,
   type Expression,
@@ -121,8 +122,23 @@ export interface Hues {
   suit: string;
   metal: string;
 }
+/** 用載入的動漫人體當身體（模型檔在使用者的瀏覽器裡，這裡只記尺寸） */
+export interface LoadedBody {
+  on: boolean;
+  sizes: Sizes;
+  /** 皮膚、眼睛用模型原本的顏色 */
+  ownSkin: boolean;
+  ownEyes: boolean;
+}
+export const plainLoaded = (): LoadedBody => ({
+  on: false,
+  sizes: plainSizes(),
+  ownSkin: true,
+  ownEyes: false,
+});
 export interface Avatar {
   name: string;
+  loaded: LoadedBody;
   body: Figure;
   head: HeadShape;
   ear: EarKind;
@@ -163,6 +179,7 @@ const fabric = (main: string, sub: string, trim: string, ink = '#ffffff'): Fabri
 const gear = (a: string, b: string): Gear => ({ kind: 'none', a, b, size: 100 });
 export const plainAvatar = (): Avatar => ({
   name: '',
+  loaded: plainLoaded(),
   body: plainBody(),
   head: plainHead(),
   ear: 'human',
@@ -218,7 +235,7 @@ export const plainAvatar = (): Avatar => ({
 
 /* ---------- 滑桿的範圍 ---------- */
 type Range = readonly [min: number, max: number];
-export const BODY_LIMITS: Record<keyof Figure, Range> = {
+export const BODY_LIMITS: Record<FigureKey, Range> = {
   height: [90, 210],
   head: [90, 220],
   shoulder: [66, 130],
@@ -358,10 +375,17 @@ export function avatarOf(raw: unknown): Avatar {
     d.outfit,
   ].map(asRecord) as [Rec, Rec, Rec, Rec, Rec, Rec];
   const [top, bottom, outer] = [out.top, out.bottom, out.outer].map(asRecord) as [Rec, Rec, Rec];
+  const own = asRecord(d.loaded);
   const o = f.outfit;
   const pct = (v: unknown, base: number, a = 0, b = 100) => asNumber(v, base, a, b);
   return {
     name: asText(d.name, '', 24),
+    loaded: {
+      on: asBool(own.on, false),
+      sizes: sizesOf(own.sizes),
+      ownSkin: asBool(own.ownSkin, true),
+      ownEyes: asBool(own.ownEyes, false),
+    },
     body: { ...f.body, ...numbers(d.body, f.body, BODY_LIMITS) },
     head: {
       ...f.head,

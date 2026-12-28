@@ -8,6 +8,7 @@ import {
   legRadii,
   legShapes,
   neckShape,
+  shinShape,
   yokeShape,
 } from './body';
 import {
@@ -1587,6 +1588,7 @@ export function makeBottom(
     return lerp(a[1], b[1], q * q * (3 - 2 * q));
   };
   const hip = t.trunk((y) => (y > t.hipY + 8 ? by + 0.2 : Math.max(by * 0.8, s.hip)));
+  const bare = legShapes(t.rig, t.fig);
   const legs = SIDES.map((side) => {
     const sg = signOf(side);
     const hoops: Hoop[] = [-0.1, 0.05, 0.18, 0.32, 0.46, 0.6, 0.75, 0.9, 1.05].map((v) => {
@@ -1594,7 +1596,11 @@ export function makeBottom(
         (legAt(Math.max(0, v)) + extra(Math.max(0, v))) * (v < 0 ? 0.6 : v < 0.1 ? 0.96 : 1);
       return [-v * L, w, w * 1.02, -w * 1.02, sg * (s.gap ?? 0) * Math.min(1, Math.max(0, v) * 2)];
     });
-    return place(t.legFrame(side), tube(hoops, { end: 1, steep: 1.3 }));
+    return t.around(
+      place(t.legFrame(side), tube(hoops, { end: 1, steep: 1.3 })),
+      [bare[side === 'L' ? 0 : 1] as Shape],
+      0.55,
+    );
   });
   const shapes = [hip, ...legs];
   const f = field(shapes, 2);
@@ -2265,7 +2271,10 @@ export function makeShoes(t: Tailor, kind: Shoe): Garment {
           ),
         )
       : null;
-    const shapes = tubeUp ? [foot, tubeUp] : [foot];
+    const shaft =
+      tubeUp &&
+      t.around(tubeUp, [place(rig.frame(`shin${s}`), shinShape(rig, fig, 0, s))], by + 0.45);
+    const shapes = shaft ? [foot, shaft] : [foot];
     const f = field(shapes, 2);
     const slope = low ? 0.34 : kind === 'long' || kind === 'greave' ? -0.12 : 0;
     const vamp =

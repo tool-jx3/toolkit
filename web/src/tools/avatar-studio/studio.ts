@@ -72,7 +72,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
   const face = (a: Avatar, rig: Rig, x: Expression) => {
     const key = `${x.openL},${x.openR},${x.open},${x.round}`;
     faceNow = key;
-    stage.set('head', headParts(a, rig, x));
+    stage.set('head', headParts(a, rig, x, worn?.wardrobe.face));
   };
   /** acting＝播動作的那一刻；手上的東西照角色自己的 */
   const place = (d: AvatarDoc, breath = 0, acting: Moment | null = null) => {
@@ -104,9 +104,11 @@ export function createStudio(canvas: HTMLCanvasElement) {
     const n = d.now;
     const { body, outfit } = worn.order;
     const w = worn.wardrobe;
-    once('wear', [w, n.cloth, n.hue], () => stage.set('wear', wearParts(a, w)));
-    once('head', [body, n.head, n.ear, n.face, n.iris, n.hue, n.gear.ears.kind, d.x], () =>
-      face(a, rig, d.x),
+    once('wear', [w, n.cloth, n.hue, n.loaded], () => stage.set('wear', wearParts(a, w)));
+    once(
+      'head',
+      [body, n.head, n.ear, n.face, n.iris, n.hue, n.loaded, n.gear.ears.kind, d.x],
+      () => face(a, rig, d.x),
     );
     once(
       'hair',
@@ -246,7 +248,8 @@ export function createStudio(canvas: HTMLCanvasElement) {
     blended,
     bounds,
     dress(order: Order, wardrobe: Wardrobe) {
-      worn = { order, wardrobe };
+      /* 載入的人體：實際的身材是量出來的 */
+      worn = { order: { ...order, body: wardrobe.body }, wardrobe };
       if (doc) show(doc);
     },
     get ready() {

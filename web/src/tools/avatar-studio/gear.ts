@@ -1338,11 +1338,19 @@ export function glassesParts(kind: (typeof GLASSES)[number], h: HeadModel, eye: 
         ),
       ),
     );
-    return (x: number, y: number): V3 => [
-      x,
-      y,
-      c - Math.max(0, Math.abs(x) - ex) ** 1.5 * 0.34 - Math.abs(y - ey) * 0.03,
-    ];
+    const back = (x: number, y: number) =>
+      Math.max(0, Math.abs(x) - ex) ** 1.5 * 0.34 + Math.abs(y - ey) * 0.03;
+    /* 載入的人體鼻樑與臉頰比較立體：整圈框都要在臉前面 */
+    const lift = h.spots
+      ? Math.max(
+          0,
+          ...Array.from({ length: 16 }, (_, i) => {
+            const [x, y] = oval(s, 1, (i / 16) * TAU);
+            return f.z(x, y) + 0.3 + back(x, y) - c;
+          }),
+        )
+      : 0;
+    return (x: number, y: number): V3 => [x, y, c + lift - back(x, y)];
   };
   const oval = (s: number, k: number, a: number): [number, number] => {
     const [c, d] = [Math.cos(a), Math.sin(a)];

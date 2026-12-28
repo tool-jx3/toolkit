@@ -13,6 +13,7 @@ import {
   JOINTS,
   type Joint,
   type Joints,
+  type Measured,
   type Metrics,
   metricsOf,
   type Placement,
@@ -25,15 +26,21 @@ import {
   zeroJoints,
 } from '@/core/doll/skeleton';
 import type { Frame, P3 } from '@/core/sdf';
+import type { Mold } from './anime/mold';
 
 /** 做衣服的姿勢：手張開幾度 */
 export const OPEN = 48;
-export const buildJoints = (open = OPEN): Joints => ({
+/** 載入的人體腳靠得比較近：稍微分開幾度，褲管、襪子才不會黏在一起 */
+const APART = 4;
+export const buildJoints = (open = OPEN, apart = 0): Joints => ({
   ...zeroJoints(),
   armL: [0, 0, open],
   armR: [0, 0, open],
+  thighL: [0, 0, apart],
+  thighR: [0, 0, apart],
+  footL: [0, 0, -apart],
+  footR: [0, 0, -apart],
 });
-/** 腳稍微分開，褲管、裙子才不會黏在一起 */
 export const FLAT: Fingers = { ...hand('flat'), spread: 34, thumb: 0 };
 
 const DIGITS = ['thumb', 'index', 'middle', 'ring', 'pinky'] as const;
@@ -83,13 +90,19 @@ export function boneMatrices(
   place: Placement,
   hands: Record<Side, Fingers>,
   handSize: number,
+  /** 載入的人體：手指的位置照它的 */
+  digits?: Mold['digits'],
 ): Matrix4[] {
   const out = JOINTS.map((j) => new Matrix4().compose(place[j].p, place[j].q, one));
   for (const side of SIDES) {
     const rest = fingerBones(FLAT, side);
     const now = fingerBones(hands[side], side);
     const base = place[`hand${side}`];
-    for (const digit of DIGITS)
+    for (const digit of DIGITS) {
+      const own = digits?.[digit].map(([x, y, z]) =>
+        new Vector3(x * signOf(side), y, z).applyQuaternion(base.q),
+      );
+      const at = own?.[0]?.clone().add(base.p);
       for (let i = 0; i < 3; i++) {
         const a = rest[digit]?.[i];
         const b = now[digit]?.[i];
@@ -98,25 +111,32 @@ export function boneMatrices(
           a.b.clone().sub(a.a).normalize(),
           b.b.clone().sub(b.a).normalize(),
         );
+        const q = base.q.clone().multiply(turn);
         out.push(
           new Matrix4().compose(
-            b.a.clone().multiplyScalar(handSize).applyQuaternion(base.q).add(base.p),
-            base.q.clone().multiply(turn),
+            at?.clone() ?? b.a.clone().multiplyScalar(handSize).applyQuaternion(base.q).add(base.p),
+            q,
             one,
           ),
         );
+        /* 下一節接在這一節轉過以後的尾端 */
+        const [from, to] = [own?.[i], own?.[i + 1]];
+        if (at && from && to)
+          at.add(to.clone().sub(from).applyQuaternion(base.q.clone().invert()).applyQuaternion(q));
       }
+    }
   }
   return out;
 }
 
 /** 骨架要的身材（沒有肌肉、脂肪：那兩項只改人體的外形，不動骨架） */
-type Build = Omit<Body, 'muscle' | 'fat'>;
+type Build = Omit<Body, 'muscle' | 'fat'> & { mold?: Mold };
 /** 交給 core/doll 時補上標準的肌肉與脂肪 */
-export const dollBody = (b: Build): Body => ({
+export const dollBody = (b: Build): Body & Measured => ({
   ...b,
   muscle: STANDARD.muscle,
   fat: STANDARD.fat,
+  ...(b.mold ? { metrics: b.mold.metrics } : {}),
 });
 export interface Rig {
   body: Build;
@@ -131,13 +151,21 @@ export interface Rig {
   at(j: Joint): P3;
 }
 const cache = new Map<string, Rig>();
+/** 載入的人體原本的 T 字站姿：每根骨頭在哪裡 */
+export const tMatrices = (mold: Mold): Matrix4[] =>
+  boneMatrices(
+    placeJoints(mold.metrics, buildJoints(90), mold.metrics.rest.hips.clone()),
+    { L: FLAT, R: FLAT },
+    1,
+    mold.digits,
+  );
 export function rigOf(body: Build): Rig {
-  const key = JSON.stringify(body);
+  const key = body.mold?.id ?? JSON.stringify(body);
   const hit = cache.get(key);
   if (hit) return hit;
   const m = metricsOf(dollBody(body));
-  const place = placeJoints(m, buildJoints(), m.rest.hips.clone());
-  const matrices = boneMatrices(place, { L: FLAT, R: FLAT }, body.hand / 100);
+  const place = placeJoints(m, buildJoints(OPEN, body.mold ? APART : 0), m.rest.hips.clone());
+  const matrices = boneMatrices(place, { L: FLAT, R: FLAT }, body.hand / 100, body.mold?.digits);
   const rig: Rig = {
     body,
     m,

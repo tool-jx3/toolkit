@@ -441,6 +441,31 @@ test('從人物姿勢參考把姿勢送過來', async ({ page, context }) => {
   expect((await doc(next)).pose.pose).not.toBe('contrapposto');
 });
 
+test('動漫人體：附作者的下載頁，選錯檔案會說原因，換回內建照舊', async ({ page }) => {
+  const errors = await open(page);
+  await tab(page, '身體');
+  await radio(page, '動漫人體');
+  await expect(page.getByTestId('avatar-model-page')).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\/aigamedev916\/anime-body\/releases\//,
+  );
+  await page
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({ name: 'body_gen.bin', mimeType: '', buffer: Buffer.from('hello, world') });
+  await expect(page.getByText('這不是 anime-body 的 body_gen.bin。')).toBeVisible();
+  /* 還沒載入前，畫面上還是內建的，內建的滑桿也在 */
+  await expect(page.getByText('頭的大小', { exact: true })).toBeVisible();
+  await tab(page, '開始');
+  await page.getByTestId('avatar-roll-all').click();
+  await tab(page, '身體');
+  await expect(page.getByRole('radio', { name: '動漫人體', exact: true })).toBeChecked();
+  await radio(page, '內建');
+  await expect(page.getByTestId('avatar-model-page')).toHaveCount(0);
+  await ready(page);
+  expect(errors).toEqual([]);
+});
+
 visualTests(ID, async (page) => {
   await ready(page);
   await page.waitForTimeout(500);

@@ -11,6 +11,7 @@ import {
   type Vector2,
   Vector3,
 } from 'three';
+import { type AnimePaint, animeMaterial, lookNow } from './anime/skin';
 import { lineOf, type RGB, rgb, type Stuff, shadeOf } from './color';
 
 export interface Paint {
@@ -37,6 +38,8 @@ export interface Paint {
   /** 影子用正反兩面一起投：緊貼在一起的地方（下巴和脖子）才不會漏光 */
   solid?: boolean;
   receive?: boolean;
+  /** 載入的人體的皮膚與五官（圖已經讀好才有用） */
+  anime?: AnimePaint;
 }
 
 const VERTEX = /* glsl */ `
@@ -185,6 +188,12 @@ export interface ToonShared {
 }
 const v3 = (c: RGB) => new Vector3(...c);
 export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
+  const look = p.anime && lookNow();
+  if (p.anime && look) {
+    const m = animeMaterial(p.anime, look, shared);
+    if (p.solid) m.shadowSide = DoubleSide;
+    return m;
+  }
   const base = rgb(p.color);
   const dark = shadeOf(p.color, p.stuff);
   const shade = base.map((v, i) => (v > 0.004 ? (dark[i] as number) / v : 1)) as RGB;

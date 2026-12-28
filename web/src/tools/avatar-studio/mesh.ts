@@ -6,6 +6,9 @@ export interface Geo {
   normal: Float32Array;
   uv: Float32Array;
   index: Uint32Array;
+  /** 載入的人體才有：凹凸圖要的切線、臉上算影子的方向 */
+  tangent?: Float32Array;
+  shade?: Float32Array;
 }
 export type Fn = (x: number, y: number, z: number) => number;
 export type UvFn = (

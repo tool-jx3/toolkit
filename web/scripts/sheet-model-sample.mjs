@@ -51,7 +51,7 @@ async function make(who) {
   studio.stage.controls.minDistance = 0;
   studio.stage.camera.far = 1e5;
   studio.show(doc);
-  studio.dress(order, dress.dressUp(order.body, order.outfit));
+  studio.dress(order, dress.dressUp(order));
   /* 兩排四個：正面、左前、左側、左後｜背面、右後、右側、右前 */
   const [W, H] = [720, 780];
   const sheet = document.createElement('canvas');
@@ -116,7 +116,7 @@ async function make(who) {
   now.hair.tail = 'none';
   now.outfit.bottom = { ...now.outfit.bottom, kind: 'flare', length: 135 };
   const o2 = { body: now.body, outfit: now.outfit };
-  const vrm = await modeling.makeVrm(now, o2, dress.dressUp(o2.body, o2.outfit, true), doc.scene, {
+  const vrm = await modeling.makeVrm(now, o2, dress.dressUp(o2, true), doc.scene, {
     name: '範例',
     author: '',
     cover: null,
