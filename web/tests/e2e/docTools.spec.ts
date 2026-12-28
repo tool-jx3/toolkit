@@ -287,6 +287,7 @@ const CASES: Case[] = [
   },
   { id: 'ink-story', tab: '樣子', label: '標題', canvas: 'ink-canvas', view: '每一節的地圖' },
   { id: 'iso-pixel', label: '場景的名字', canvas: 'iso-canvas', ready: '樣東西；存成' },
+  { id: 'icon-ring', tab: '匯出', label: '檔名', canvas: 'ring-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
