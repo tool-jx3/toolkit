@@ -2,6 +2,7 @@
  * 載入的人體怎麼上色：皮膚的兩階影子、交界的一圈紅、鼻頭的光。
  * 算式改寫自 anime-body 的 view.js（Apache-2.0），改成跟著這個工具的光、影子與色調。
  */
+
 import {
   DoubleSide,
   FrontSide,
@@ -12,6 +13,7 @@ import {
   UniformsUtils,
   Vector3,
 } from 'three';
+import { bending } from '../bend';
 import { rgb } from '../color';
 import type { ToonShared } from '../toon';
 import type { PictureName } from './grow';
@@ -228,7 +230,7 @@ export function animeMaterial(p: AnimePaint, look: AnimeLook, shared: ToonShared
   const [border, blur, range, border2, blur2] = look.numbers as unknown as number[];
   const v = (hex: string) => new Vector3(...rgb(hex));
   const m = new ShaderMaterial({
-    vertexShader: VERTEX,
+    vertexShader: bending(VERTEX),
     fragmentShader: FRAGMENT,
     defines,
     lights: true,

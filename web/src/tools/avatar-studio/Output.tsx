@@ -1,6 +1,6 @@
 /** 匯出：圖片、表情差分、動圖、3D 檔 */
-import { ExternalLink } from 'lucide-react';
-import { useState } from 'react';
+import { ExternalLink, Pause, Play } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { motionOf } from '@/core/doll/motions';
 import { keepThings } from '@/core/mine/shelf';
 import { getTool, hrefToToolId } from '@/registry';
@@ -8,6 +8,7 @@ import {
   Button,
   Chips,
   ExportPanel,
+  type ExportPanelProps,
   type ExportSettings,
   Notice,
   Section,
@@ -19,6 +20,7 @@ import { SpinPageButton } from '@/ui/SpinPageButton';
 import { useSendOver } from '@/ui/useSendOver';
 import {
   exportImage,
+  exportMaking,
   exportModel,
   exportMoods,
   exportMotion,
@@ -29,6 +31,7 @@ import { CreditBox, useLoadedBody } from './LoadBody';
 import { TermsLine, useWornPieces } from './LoadPieces';
 import {
   ASPECTS,
+  type AvatarDoc,
   CAMERA_MOTIONS,
   type CameraMotion,
   DOLL_MOTIONS,
@@ -41,10 +44,17 @@ import { MOODS } from './moods';
 import { getStudio, type OutputKind, patchView, useView } from './session';
 import { MOTION_HINT, MOTION_LABEL, OUTPUT_LABEL, S } from './strings';
 import type { Studio } from './studio';
+import { FACES } from './thin';
 import { useTrack } from './tracks';
 
 const F = createDocFields(tool);
-const KINDS = ['image', 'moods', 'motion', 'model'] as const satisfies readonly OutputKind[];
+const KINDS = [
+  'image',
+  'moods',
+  'motion',
+  'making',
+  'model',
+] as const satisfies readonly OutputKind[];
 const start = (format: string): ExportSettings => ({
   format,
   fps: 20,
@@ -165,12 +175,42 @@ function ToolLink({ id }: { id: string }) {
     </a>
   );
 }
+/** 會動的檔案格式 */
+function useMoving(): ExportPanelProps['formats'] {
+  const webp = useWebpSupport();
+  const moving = { animated: true, supportsLoop: true };
+  return [
+    {
+      id: 'webp',
+      label: '動態 WebP',
+      description: '檔案小、顏色完整；CCFOLIA 可以用。',
+      ...moving,
+      disabled: !webp,
+      disabledReason: webp ? undefined : '這個瀏覽器不支援輸出 WebP。',
+    },
+    { id: 'gif', label: 'GIF', description: '哪裡都能貼；最多 256 色。', ...moving },
+    { id: 'apng', label: 'APNG', description: '最清楚，檔案最大。', ...moving },
+    { id: 'mp4', label: 'MP4', description: '影片，不能透明。', animated: true },
+  ];
+}
+/** 動作的選單：待機與鏡頭、人自己動、送來的 */
+const motionOptions = (track: AvatarDoc['track']) => [
+  {
+    label: '待機與鏡頭',
+    options: CAMERA_MOTIONS.map((value) => ({ value, label: MOTION_LABEL[value] })),
+  },
+  {
+    label: '人自己動',
+    options: DOLL_MOTIONS.map((id) => ({ value: `doll:${id}` as const, label: motionOf(id).name })),
+  },
+  ...(track
+    ? [{ label: '送來的動作', options: [{ value: 'own' as const, label: track.name }] }]
+    : []),
+];
 function MotionOut() {
   const track = useTrack();
   const d = tool.use((v) => v);
-  const webp = useWebpSupport();
   const [set, setSet] = useState(start('webp'));
-  const moving = { animated: true, supportsLoop: true };
   return (
     <>
       <Section title="動作" persistKey="avatar-studio:motion">
@@ -188,22 +228,7 @@ function MotionOut() {
             if (id) v.seconds = motionOf(id).seconds;
             v.motion = x;
           }}
-          options={[
-            {
-              label: '待機與鏡頭',
-              options: CAMERA_MOTIONS.map((value) => ({ value, label: MOTION_LABEL[value] })),
-            },
-            {
-              label: '人自己動',
-              options: DOLL_MOTIONS.map((id) => ({
-                value: `doll:${id}` as const,
-                label: motionOf(id).name,
-              })),
-            },
-            ...(d.track
-              ? [{ label: '送來的動作', options: [{ value: 'own' as const, label: d.track.name }] }]
-              : []),
-          ]}
+          options={motionOptions(d.track)}
         />
         {track === 'missing' && d.motion === 'own' ? (
           <Notice tone="warning">送來的動作不見了，請再送一次。</Notice>
@@ -229,19 +254,7 @@ function MotionOut() {
       </Section>
       <Frame />
       <ExportPanel
-        formats={[
-          {
-            id: 'webp',
-            label: '動態 WebP',
-            description: '檔案小、顏色完整；CCFOLIA 可以用。',
-            ...moving,
-            disabled: !webp,
-            disabledReason: webp ? undefined : '這個瀏覽器不支援輸出 WebP。',
-          },
-          { id: 'gif', label: 'GIF', description: '哪裡都能貼；最多 256 色。', ...moving },
-          { id: 'apng', label: 'APNG', description: '最清楚，檔案最大。', ...moving },
-          { id: 'mp4', label: 'MP4', description: '影片，不能透明。', animated: true },
-        ]}
+        formats={useMoving()}
         settings={set}
         onSettingsChange={setSet}
         baseSize={sizeOf(d.scene.aspect, 'motion')}
@@ -254,6 +267,83 @@ function MotionOut() {
     </>
   );
 }
+function MakingOut() {
+  const track = useTrack();
+  const d = tool.use((v) => v);
+  const busy = useView((s) => s.data.busy);
+  const play = useView((s) => s.data.play);
+  const [set, setSet] = useState({ ...start('mp4'), fps: 24 });
+  const formats = useMoving();
+  return (
+    <>
+      <Section
+        title="建模過程"
+        description="從線框開始，越來越細，塑形、上色，最後動起來。線框是真的用這個角色減面做的。"
+        persistKey="avatar-studio:making"
+      >
+        <Button icon={play ? <Pause /> : <Play />} onClick={() => patchView({ play: !play })}>
+          {play ? '停下來' : '在預覽裡播放'}
+        </Button>
+        <F.Slide
+          label="建模的部分"
+          min={3}
+          max={20}
+          step={0.5}
+          unit="秒"
+          get={(v) => v.making.build}
+          set={(v, x) => {
+            v.making.build = x;
+          }}
+        />
+        <F.Pick<Motion>
+          label="最後怎麼動"
+          get={(v) => v.making.motion}
+          set={(v, x) => {
+            v.making.motion = x;
+          }}
+          options={motionOptions(d.track)}
+        />
+        {track === 'missing' && d.making.motion === 'own' ? (
+          <Notice tone="warning">送來的動作不見了，請再送一次。</Notice>
+        ) : null}
+        <F.Slide
+          label="動多久"
+          min={1}
+          max={20}
+          step={0.5}
+          unit="秒"
+          get={(v) => v.making.dance}
+          set={(v, x) => {
+            v.making.dance = x;
+          }}
+        />
+        <F.Switch
+          label="寫上步驟與面數"
+          get={(v) => v.making.words}
+          set={(v, x) => {
+            v.making.words = x;
+          }}
+        />
+      </Section>
+      <Frame />
+      <ExportPanel
+        formats={formats.map((f) => ({
+          ...f,
+          disabled: f.disabled || busy,
+          disabledReason: busy ? S.building : f.disabledReason,
+        }))}
+        settings={set}
+        onSettingsChange={setSet}
+        baseSize={sizeOf(d.scene.aspect, 'motion')}
+        fpsOptions={[10, 12, 15, 20, 24, 30]}
+        scaleOptions={[0.5, 0.75, 1, 1.5, 2]}
+        resetKey={d}
+        headerShortcut
+        onExport={(s, ctx) => exportMaking(studio(), tool.now(), s, ctx)}
+      />
+    </>
+  );
+}
 function ModelOut() {
   const { send, busy: sending } = useSendOver(TOOL_ID);
   const d = tool.use((v) => v);
@@ -261,6 +351,9 @@ function ModelOut() {
   const own = useLoadedBody();
   const borrowed = useWornPieces().length > 0;
   const [set, setSet] = useState(start('vrm'));
+  const [most, setMost] = useState(0);
+  /* 角色或面數改了，之前的結果就不算數 */
+  const state = useMemo(() => [d, most], [d, most]);
   return (
     <>
       {set.format === 'vrm' ? (
@@ -284,6 +377,22 @@ function ModelOut() {
           />
         </Section>
       ) : null}
+      <Section
+        title="面數"
+        description="越少越順。手機、遊戲和多人連線的平台常常有上限；臉會留多一點。"
+        persistKey="avatar-studio:faces"
+      >
+        <Segmented
+          aria-label="三角形的數量"
+          fullWidth
+          value={`${most}`}
+          onValueChange={(v) => setMost(Number(v))}
+          options={FACES.map((n) => ({
+            value: `${n}`,
+            label: n ? `${n / 10_000} 萬以內` : '照原本',
+          }))}
+        />
+      </Section>
       <ExportPanel
         formats={[
           {
@@ -306,9 +415,9 @@ function ModelOut() {
         ]}
         settings={set}
         onSettingsChange={setSet}
-        resetKey={d}
+        resetKey={state}
         headerShortcut
-        onExport={(s, ctx) => exportModel(studio(), tool.now(), s.format, ctx)}
+        onExport={(s, ctx) => exportModel(studio(), tool.now(), s.format, ctx, most)}
       />
       <Section
         title="在別的工具用這個角色"
@@ -355,7 +464,12 @@ export function Output() {
         aria-label="要匯出什麼"
         fullWidth
         value={kind}
-        onValueChange={(output) => patchView({ output })}
+        onValueChange={(output) =>
+          patchView({
+            output,
+            ...(output === 'making' || kind === 'making' ? { play: output === 'making' } : {}),
+          })
+        }
         options={KINDS.map((value) => ({ value, label: OUTPUT_LABEL[value] }))}
       />
       {kind === 'image' ? (
@@ -364,6 +478,8 @@ export function Output() {
         <MoodsOut />
       ) : kind === 'motion' ? (
         <MotionOut />
+      ) : kind === 'making' ? (
+        <MakingOut />
       ) : (
         <ModelOut />
       )}

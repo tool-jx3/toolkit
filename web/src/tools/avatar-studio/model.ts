@@ -73,6 +73,8 @@ export interface AvatarDoc {
   scene: Scene;
   motion: Motion;
   seconds: number;
+  /** 建模過程短片：前面幾步幾秒、最後動幾秒、動什麼、要不要寫字 */
+  making: { build: number; dance: number; motion: Motion; words: boolean };
   /** 別的工具送來的一段動作（內容在資產庫） */
   track: { id: string; name: string } | null;
   /** 表情差分要存哪幾個 */
@@ -123,6 +125,7 @@ export const initialDoc = (): AvatarDoc => ({
   scene: plainScene(),
   motion: 'idle',
   seconds: 3,
+  making: { build: 7, dance: 5, motion: 'doll:step', words: true },
   track: null,
   set: ['calm', 'happy', 'angry', 'sad', 'surprise', 'shy'],
   kept: [],
@@ -138,6 +141,8 @@ export function normalize(raw: unknown): AvatarDoc {
       ? { id: t.id.slice(0, 80), name: asText(t.name, '動作', 60) }
       : null;
   const motion = asOneOf(d.motion, MOTIONS, f.motion);
+  const film = asRecord(d.making);
+  const last = asOneOf(film.motion, MOTIONS, f.making.motion);
   const b = f.scene;
   const num = (k: keyof Scene, lo: number, hi: number) => asNumber(s[k], b[k] as number, lo, hi);
   const set = asArray(d.set).filter((v): v is string => MOODS.some((m) => m.id === v));
@@ -165,6 +170,12 @@ export function normalize(raw: unknown): AvatarDoc {
     },
     motion: motion === 'own' && !track ? f.motion : motion,
     seconds: asNumber(d.seconds, f.seconds, 0.5, 30),
+    making: {
+      build: asNumber(film.build, f.making.build, 3, 20),
+      dance: asNumber(film.dance, f.making.dance, 1, 20),
+      motion: last === 'own' && !track ? f.making.motion : last,
+      words: asBool(film.words, f.making.words),
+    },
     track,
     set: set.length || Array.isArray(d.set) ? [...new Set(set)] : f.set,
     kept: asArray(d.kept).slice(0, MAX_KEPT).map(avatarOf),

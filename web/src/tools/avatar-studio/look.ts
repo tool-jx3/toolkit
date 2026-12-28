@@ -555,6 +555,7 @@ export function wearParts(a: Avatar, w: Wardrobe): Part[] {
         geo: p.geo,
         skin: p.skin,
         ...(p.sway ? { sway: p.sway } : {}),
+        ...(p.drape ? { drape: p.drape } : {}),
         paint: paint({
           color: map ? '#ffffff' : color,
           ...(map ? { map, ink: color } : {}),

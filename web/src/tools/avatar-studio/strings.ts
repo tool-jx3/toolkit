@@ -8,7 +8,7 @@ import type { FigureKey } from './body';
 import type { RollPart } from './characters';
 import type { BrowKind, EyeShape, Face, LashKind, MarkKind, MouthKind, NoseKind } from './face';
 import type { EarKind, HeadShape } from './head';
-import { type AvatarDoc, type CameraMotion, dollOf } from './model';
+import { type AvatarDoc, type CameraMotion, dollOf, type Motion } from './model';
 import type { HairTool, OutputKind } from './session';
 import type {
   AhogeKind,
@@ -664,15 +664,20 @@ export const MOTION_HINT: Record<CameraMotion, string> = {
   talk: '待機的動作，嘴巴一直開合。',
 };
 /** 動作的名字；送來的用它自己的名字 */
-export const motionName = (d: Pick<AvatarDoc, 'motion' | 'track'>): string => {
-  if (d.motion === 'own') return d.track?.name ?? '';
-  const id = dollOf(d.motion);
-  return id ? motionOf(id).name : MOTION_LABEL[d.motion as CameraMotion];
+export const actName = (m: Motion, track: AvatarDoc['track']): string => {
+  if (m === 'own') return track?.name ?? '';
+  const id = dollOf(m);
+  return id ? motionOf(id).name : MOTION_LABEL[m as CameraMotion];
 };
+export const motionName = (d: Pick<AvatarDoc, 'motion' | 'track'>): string =>
+  actName(d.motion, d.track);
+/** 建模過程的每一步 */
+export const MAKING_STEP = ['線框', '變細', '再細一點', '塑形', '上色'] as const;
 export const OUTPUT_LABEL: Record<OutputKind, string> = {
   image: '圖片',
   moods: '表情差分',
   motion: '動圖',
+  making: '建模過程',
   model: '3D 檔',
 };
 export const ROLL_LABEL: Record<RollPart, string> = {
@@ -732,8 +737,8 @@ export const S = {
     '「身體」可以換成動漫人體（anime-body）：照畫面上的連結下載模型檔，再載入一次就好；臉、眼睛、皮膚都是它的，衣服、髮型、表情、姿勢照樣能用。',
     '「身體」也可以換成寫實人體：先挑一個現成的樣子，再拉性別、年齡、身高、體重；「臉」裡有五十支五官的滑桿，也可以放一張照片自動對出臉型。照片只在這台裝置上看。',
     '「頭髮」「衣服」最上面可以載入自己下載的檔案（VRM、GLB、FBX、OBJ）：整個角色的檔案也可以，只會拿它的頭髮或衣服；可以下載的地方列在同一區。',
-    '「匯出」有四種：透明的圖片、整組表情差分、會動的圖，還有 GLB 與 VRM 3D 檔。',
+    '「匯出」有五種：透明的圖片、整組表情差分、會動的圖、建模過程短片，還有 GLB 與 VRM 3D 檔。',
     '表情差分的每一張位置都一樣，可以直接當 CCFOLIA 的立繪差分。',
-    'VRM 有骨架、表情、頭髮與裙子的搖晃，可以放進 VTuber 用的軟體。',
+    'VRM 有骨架、表情、頭髮與裙子的搖晃，可以放進 VTuber 用的軟體。放進手機、遊戲或多人連線的平台前，可以先選少一點的面數。',
   ],
 } as const;

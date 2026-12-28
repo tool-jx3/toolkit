@@ -6,6 +6,7 @@ import { Viewport3D } from '@/ui/Viewport3D';
 import { findSaved, modelBytes, modelFailed, openSaved, useModel } from './anime/file';
 import { wornOutfit } from './avatar';
 import { createDresser, type Dresser } from './client';
+import { createFilming } from './filming';
 import { HairTools } from './HairTools';
 import { aspectOf, tool } from './model';
 import { rawOf } from './pieces/now';
@@ -117,6 +118,13 @@ export function Preview() {
     stage.controls.addEventListener('change', () => {
       dirty = true;
     });
+    /* 建模過程：線框和上好色的要拼在一起，另外用一張畫布蓋在上面 */
+    const film = document.createElement('canvas');
+    film.dataset.testid = 'avatar-film';
+    film.setAttribute('aria-hidden', 'true');
+    Object.assign(film.style, { position: 'absolute', pointerEvents: 'none', display: 'none' });
+    el.after(film);
+    const filming = createFilming(studio, film);
     let raf = 0;
     let began = 0;
     let home: Camera3 | null = null;
@@ -127,7 +135,11 @@ export function Preview() {
         began = 0;
         return;
       }
-      const { play } = viewNow();
+      const { play, tab, output } = viewNow();
+      if (filming.step(now, play && tab === 'output' && output === 'making', size)) {
+        dirty = true;
+        return;
+      }
       if (play && studio.ready) {
         if (!began) {
           began = now;
@@ -153,6 +165,8 @@ export function Preview() {
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      filming.stop();
+      film.remove();
       window.clearTimeout(save);
       watch.disconnect();
       dresser.current?.dispose();

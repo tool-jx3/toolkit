@@ -3,6 +3,7 @@ import type { Side } from '@/core/doll/skeleton';
 import type { AnimeFace } from './anime/face';
 import { type AnimeBody, animeBody } from './anime/person';
 import type { Sizes } from './anime/sizes';
+import { drapeOf } from './bend';
 import { type BodyMesh, type Figure, makeBody } from './body';
 import { type Cloth, type Covers, type Garment, Tailor } from './cloth';
 import type { Geo } from './mesh';
@@ -20,6 +21,7 @@ import { type RealOrder, realBody } from './real/person';
 import { B, binder, type Rig, rigOf, type Skin, skinOf } from './rig';
 import {
   bootTop,
+  isSkirt,
   makeBottom,
   makeGloves,
   makeOuter,
@@ -196,6 +198,23 @@ function fleshFor(pieces: readonly SkinPiece[], tight: readonly Cloth[], key: st
   fleshes.set(pieces, { key, flesh });
   return flesh;
 }
+/** 腿的正面在哪裡（每 4 公分量一次） */
+function thighFront(pieces: readonly SkinPiece[]): (y: number) => number {
+  const most: number[] = [];
+  for (const { geo, skin } of pieces)
+    for (let i = 0; i < geo.position.length; i += 3) {
+      if (!LEGS.has(skin.bones[(i / 3) * 4] as number)) continue;
+      const k = Math.max(0, Math.floor((geo.position[i + 1] as number) / 4));
+      most[k] = Math.max(most[k] ?? -99, geo.position[i + 2] as number);
+    }
+  const at = (k: number) => most[Math.min(most.length - 1, Math.max(0, k))] ?? 99;
+  return (y) => {
+    const s = y / 4 - 0.5;
+    const k = Math.floor(s);
+    return at(k) + (at(k + 1) - at(k)) * (s - k);
+  };
+}
+const LEGS = new Set([B.thighL, B.thighR, B.shinL, B.shinR]);
 export function dressUp(order: Order, coarse = false): Wardrobe {
   const o = order.outfit;
   const own = order.real ? realBody(order.real) : order.anime ? animeBody(order.anime) : null;
@@ -296,6 +315,14 @@ export function dressUp(order: Order, coarse = false): Wardrobe {
       if (foot.has(piece.skin.bones[i * 4] as number))
         sole = Math.max(sole, -(piece.geo.position[i * 3 + 1] as number));
 
+  /* 寬的裙子：抬腿時前面的布貼到大腿上（貼身的本來就跟著腿） */
+  const lap =
+    isSkirt(o.bottom.kind) && !['tight', 'mermaid'].includes(o.bottom.kind)
+      ? thighFront(pieces)
+      : null;
+  const drape = (geo: Geo) =>
+    lap && { drape: drapeOf(geo.position, lap, rig.m.rest.thighL.y, rig.m.rest.shinL.y) };
+
   const all = list.flatMap((v) => v.garment.covers);
   const skin = pieces.flatMap((p) => {
     const c = cull(p.geo, p.skin, all, undefined, under(p.geo));
@@ -312,7 +339,15 @@ export function dressUp(order: Order, coarse = false): Wardrobe {
       parts: garment.parts.flatMap((p) => {
         const c = cull(p.geo, p.skin, above, p.sway, under(p.geo));
         return c.geo.index.length
-          ? [{ ...p, geo: c.geo, skin: c.skin, ...(c.sway ? { sway: c.sway } : {}) }]
+          ? [
+              {
+                ...p,
+                geo: c.geo,
+                skin: c.skin,
+                ...(c.sway ? { sway: c.sway } : {}),
+                ...(slot === 'bottom' ? drape(c.geo) : null),
+              },
+            ]
           : [];
       }),
     };

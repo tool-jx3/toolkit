@@ -35,7 +35,7 @@ export const HOLD_TOOLS = ['smooth', 'pinch', 'puff', 'length'] as const;
 export type HoldTool = (typeof HOLD_TOOLS)[number];
 export const isHold = (t: HairTool): t is HoldTool => (HOLD_TOOLS as readonly string[]).includes(t);
 export const hasRing = (t: HairTool): boolean => t === 'comb' || isHold(t);
-export type OutputKind = 'image' | 'moods' | 'motion' | 'model';
+export type OutputKind = 'image' | 'moods' | 'motion' | 'making' | 'model';
 interface View {
   tab: TabId;
   mode: Mode;

@@ -7,7 +7,8 @@ import { exportAnimation } from '@/core/timeline';
 import { encodeMovie, findMoviePlan } from '@/core/video';
 import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
 import type { MakeSpin } from '@/ui/SpinPageButton';
-import { type Aspect, type AvatarDoc, aspectOf } from './model';
+import { createFilm, makingSeconds } from './making';
+import { type Aspect, type AvatarDoc, aspectOf, type Motion } from './model';
 import { makeGlb, makeVrm, type Source } from './modeling';
 import { faceOf, moodOf } from './moods';
 import { wornPieces } from './pieces/shelf';
@@ -144,87 +145,133 @@ export const exportMoods = (
     };
   });
 
+/** 會動的圖或影片；draw 畫第 t 秒 */
+async function film(
+  d: AvatarDoc,
+  set: ExportSettings,
+  { signal, onProgress }: ExportContext,
+  {
+    name,
+    seconds,
+    draw,
+  }: {
+    name: string;
+    seconds: number;
+    draw: (ctx: Ctx, w: number, h: number, t: number, fill: string | null) => void;
+  },
+): Promise<ExportOutput> {
+  const base = sizeOf(d.scene.aspect, 'motion');
+  const back = backOf(d, set.format === 'mp4');
+  if (set.format === 'mp4') {
+    const even = (v: number) => Math.floor((v * set.scale) / 2) * 2;
+    const size = { width: even(base.width), height: even(base.height) };
+    const shape = { ...size, fps: set.fps };
+    const plan = await findMoviePlan({
+      ...shape,
+      audio: null,
+      videoCodecs: ['avc1'],
+      profiles: ['high', 'main', 'baseline'],
+    }).catch(() => null);
+    if (!plan) throw new Error('這個瀏覽器不能存 MP4，請改用 GIF、WebP 或 APNG。');
+    throwIfAborted(signal);
+    const frameCount = Math.max(2, Math.round(seconds * set.fps));
+    const { canvas, ctx } = page(size.width, size.height);
+    const blob = await encodeMovie({
+      ...shape,
+      plan,
+      frameCount,
+      signal,
+      audio: null,
+      keyFrameInterval: set.fps,
+      renderFrame: (i: number) => {
+        draw(ctx, size.width, size.height, i / set.fps, back);
+        return canvas;
+      },
+      onProgress: (done: number, total: number) => onProgress(done / total),
+    });
+    return {
+      blob,
+      fileName: `${name}.mp4`,
+      ...size,
+      frames: frameCount,
+      duration: frameCount / set.fps,
+    };
+  }
+  const r = await exportAnimation(
+    {
+      ...base,
+      duration: seconds,
+      loop: true,
+      render: (ctx, t) => draw(ctx, ctx.canvas.width, ctx.canvas.height, t, back),
+    },
+    {
+      format: set.format as 'gif' | 'webp' | 'apng',
+      fps: set.fps,
+      plays: set.plays,
+      scale: set.scale,
+      quantize: set.quantize,
+      webpQuality: 0.86,
+      background: back,
+      fileName: name,
+      signal,
+      onProgress,
+    },
+  );
+  return {
+    blob: r.blob,
+    fileName: r.fileName,
+    width: r.width,
+    height: r.height,
+    frames: r.frames,
+    duration: r.duration,
+  };
+}
+
+const fileOf = (d: AvatarDoc, act: string) =>
+  `${nameOf(d)}_${safeFileName(act, { fallback: '動作', maxLength: 30 })}`;
+const needTrack = async (d: AvatarDoc, motion: Motion) => {
+  if (motion === 'own' && !(await loadTrack(d))) throw new Error('送來的動作不見了，請再送一次。');
+};
 export const exportMotion = (
   studio: Studio,
   d: AvatarDoc,
   set: ExportSettings,
-  { signal, onProgress }: ExportContext,
+  ctx: ExportContext,
 ): Promise<ExportOutput> =>
   taking(studio, d, async () => {
-    if (d.motion === 'own' && !(await loadTrack(d)))
-      throw new Error('送來的動作不見了，請再送一次。');
-    const base = sizeOf(d.scene.aspect, 'motion');
+    await needTrack(d, d.motion);
     const home = studio.stage.getCamera();
-    const back = backOf(d, set.format === 'mp4');
-    const draw = (ctx: Ctx, w: number, h: number, t: number, fill: string | null) => {
-      const turn = studio.move(d.motion, t, d.seconds, d);
-      studio.stage.setCamera({ ...home, yaw: home.yaw + turn });
-      shot(studio, ctx, w, h, fill);
-    };
-    const name = `${nameOf(d)}_${safeFileName(motionName(d), { fallback: '動作', maxLength: 30 })}`;
-    if (set.format === 'mp4') {
-      const even = (v: number) => Math.floor((v * set.scale) / 2) * 2;
-      const size = { width: even(base.width), height: even(base.height) };
-      const shape = { ...size, fps: set.fps };
-      const plan = await findMoviePlan({
-        ...shape,
-        audio: null,
-        videoCodecs: ['avc1'],
-        profiles: ['high', 'main', 'baseline'],
-      }).catch(() => null);
-      if (!plan) throw new Error('這個瀏覽器不能存 MP4，請改用 GIF、WebP 或 APNG。');
-      throwIfAborted(signal);
-      const frameCount = Math.max(2, Math.round(d.seconds * set.fps));
-      const { canvas, ctx } = page(size.width, size.height);
-      const blob = await encodeMovie({
-        ...shape,
-        plan,
-        frameCount,
-        signal,
-        audio: null,
-        keyFrameInterval: set.fps,
-        renderFrame: (i: number) => {
-          draw(ctx, size.width, size.height, i / frameCount, back);
-          return canvas;
-        },
-        onProgress: (done: number, total: number) => onProgress(done / total),
+    return film(d, set, ctx, {
+      name: fileOf(d, motionName(d)),
+      seconds: d.seconds,
+      draw: (to, w, h, t, fill) => {
+        const turn = studio.move(d.motion, t / d.seconds, d.seconds, d);
+        studio.stage.setCamera({ ...home, yaw: home.yaw + turn });
+        shot(studio, to, w, h, fill);
+      },
+    });
+  });
+/** 建模過程短片 */
+export const exportMaking = (
+  studio: Studio,
+  d: AvatarDoc,
+  set: ExportSettings,
+  ctx: ExportContext,
+): Promise<ExportOutput> =>
+  taking(studio, d, async () => {
+    await needTrack(d, d.making.motion);
+    const home = studio.stage.getCamera();
+    const made = await createFilm(studio, d, d.making);
+    try {
+      throwIfAborted(ctx.signal);
+      return await film(d, set, ctx, {
+        name: fileOf(d, '建模過程'),
+        seconds: makingSeconds(d.making),
+        draw: (to, w, h, t, back) => made.draw(to, w, h, t, back, home),
       });
-      return {
-        blob,
-        fileName: `${name}.mp4`,
-        ...size,
-        frames: frameCount,
-        duration: frameCount / set.fps,
-      };
+    } finally {
+      made.dispose();
     }
-    const r = await exportAnimation(
-      {
-        ...base,
-        duration: d.seconds,
-        loop: true,
-        render: (ctx, t) => draw(ctx, ctx.canvas.width, ctx.canvas.height, t / d.seconds, null),
-      },
-      {
-        format: set.format as 'gif' | 'webp' | 'apng',
-        fps: set.fps,
-        plays: set.plays,
-        scale: set.scale,
-        quantize: set.quantize,
-        webpQuality: 0.86,
-        background: back,
-        fileName: name,
-        signal,
-        onProgress,
-      },
-    );
-    return {
-      blob: r.blob,
-      fileName: r.fileName,
-      width: r.width,
-      height: r.height,
-      frames: r.frames,
-      duration: r.duration,
-    };
   });
 
 /** 用了哪些載入的髮型、服裝檔：出處與條件要寫進檔案 */
@@ -240,6 +287,8 @@ export const exportModel = (
   d: AvatarDoc,
   format: string,
   { signal, onProgress }: ExportContext,
+  /** 最多幾個三角形；0＝照原本 */
+  most = 0,
 ): Promise<ExportOutput> =>
   taking(studio, d, async () => {
     const { worn, rig } = studio;
@@ -261,6 +310,7 @@ export const exportModel = (
         author: d.author.trim(),
         cover,
         sources: sourcesOf(d),
+        most,
       });
       more.push({ label: '會搖的', value: v.chains ? `${v.chains} 串` : '沒有' });
       r = v;
@@ -272,12 +322,18 @@ export const exportModel = (
         matricesOf(studio.stand, d.pose, worn.order.body),
         name,
         sourcesOf(d),
+        most,
+        {
+          Face: studio.stage.parts('head'),
+          Hair: studio.stage.parts('hair'),
+          Accessory: studio.stage.parts('gear'),
+        },
       );
     }
     throwIfAborted(signal);
     return {
       blob: new Blob([r.bytes], { type: 'model/gltf-binary' }),
-      fileName: `${name}.${format}`,
+      fileName: `${name}${most ? '-low' : ''}.${format}`,
       details: [{ label: '三角形', value: `${r.faces.toLocaleString('zh-TW')} 個` }, ...more],
     };
   });
