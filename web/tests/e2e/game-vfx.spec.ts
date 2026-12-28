@@ -235,6 +235,27 @@ test('匯出：動圖、精靈圖、透明影片', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('檔案上限：大型招式壓到 1 MB 以下', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = await open(page, 0.5, 360, 360);
+  await wear(page, '七彩黑洞');
+  await tab(page, '畫面');
+  await setNumber(page, '從第幾秒', 3);
+  await setNumber(page, '到第幾秒', 5);
+  await tab(page, '匯出');
+  await page.getByRole('combobox', { name: '檔案上限' }).click();
+  await page.getByRole('option', { name: '1 MB', exact: true }).click();
+  await button(page, /匯出 WebP/).click();
+  const result = page.getByTestId('export-result');
+  const link = result.getByRole('link', { name: '下載' });
+  await expect(link).toBeVisible({ timeout: 200_000 });
+  await expect(result.getByText('自動調整')).toBeVisible();
+  expect((await bytesOf(await download(page, () => link.click()))).length).toBeLessThanOrEqual(
+    1_000_000,
+  );
+  expect(errors).toEqual([]);
+});
+
 test('特效下載不到：說明原因，換別的就好', async ({ page }) => {
   test.setTimeout(120_000);
   await open(page);

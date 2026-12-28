@@ -9,6 +9,8 @@ import { tool } from './model';
 import { FPS_CHOICES } from './rules';
 import { F } from './shared';
 
+/** 大型招式的動圖很容易超過 CCFOLIA 的上限 */
+const MAX_BYTES = [0, 1_000_000, 3_000_000, 5_000_000, 10_000_000] as const;
 const RATES = [24, 30, 60] as const;
 const onto = (clip: PictureClip, color: string): PictureClip => ({
   ...clip,
@@ -58,6 +60,7 @@ export function OutputTab({
             webpQuality={0.86}
             colorOptions={[0, 256, 128]}
             sequence
+            maxBytesOptions={MAX_BYTES}
             fps={20}
             fpsOptions={FPS_CHOICES}
             scaleOptions={[0.25, 0.5, 0.75, 1, 1.5, 2]}
