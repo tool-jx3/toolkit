@@ -30,6 +30,7 @@ import {
 } from './gear';
 import type { Lock, LockEdit, V3 } from './hair';
 import { EARS, type EarKind, type HeadShape, plainHead } from './head';
+import { KITS } from './kit';
 import type { HairOrder } from './pieces/hair';
 import { PIN_AT, type Pin, type WearOrder } from './pieces/wear';
 import { plainReal, type RealSizes, realOf } from './real/sizes';
@@ -56,6 +57,7 @@ import {
   TAILS,
 } from './strands';
 import { IRISES, type IrisKind, PATTERNS, type PatternKind } from './textures';
+import { GLEAMS, type Gleam } from './toon';
 import {
   BOTTOMS,
   COLLARS,
@@ -82,6 +84,7 @@ export const CLOTH_SLOTS = [
   'gloves',
   'tie',
   'waist',
+  'kit',
 ] as const;
 export type ClothSlot = (typeof CLOTH_SLOTS)[number];
 /** 一件衣服的布：三個顏色、印花 */
@@ -182,6 +185,9 @@ export interface OwnWear extends WearOrder {
   /** 穿上時脫掉內建的哪幾件 */
   off: ClothSlot[];
 }
+/** 頭髮的光圈 */
+export const SHINES = ['soft', 'cut'] as const;
+export type ShineKind = (typeof SHINES)[number];
 export const MAX_OWN = 6;
 export const plainPin = (): Pin => ({ at: 'chest', size: 30, x: 0, y: 0, z: 0, turn: 0 });
 export interface Avatar {
@@ -193,6 +199,10 @@ export interface Avatar {
   ear: EarKind;
   face: Face;
   iris: IrisKind;
+  /** 眼睛裡的亮點 */
+  gleam: Gleam;
+  /** 頭髮的光圈：柔柔的、一塊一塊的；多亮（%） */
+  shine: { kind: ShineKind; power: number };
   hair: HairStyle;
   /** 自己改過的髮束 */
   edits: Record<string, LockEdit>;
@@ -241,6 +251,8 @@ export const plainAvatar = (): Avatar => ({
   ear: 'human',
   face: plainFace(),
   iris: 'clear',
+  gleam: 'dot',
+  shine: { kind: 'soft', power: 50 },
   hair: plainHair(),
   edits: {},
   extra: [],
@@ -257,6 +269,7 @@ export const plainAvatar = (): Avatar => ({
     gloves: fabric('#f6f3ee', '#e2dccf', '#ffffff'),
     tie: fabric('#b9343f', '#b9343f', '#ffffff'),
     waist: fabric('#6b4634', '#f2ead9', '#ffffff'),
+    kit: fabric('#30333d', '#4a4e5b', '#f0a03c'),
   },
   gear: {
     hat: gear('#2f3a5f', '#e9e2cf'),
@@ -542,10 +555,12 @@ export function wornOutfit(
     gloves: small('gloves', o.gloves),
     tie: small('tie', o.tie),
     waist: small('waist', o.waist),
+    kit: off.has('kit') ? [] : o.kit,
   };
 }
 export function avatarOf(raw: unknown): Avatar {
   const d = asRecord(raw);
+  const shine = asRecord(d.shine);
   const f = plainAvatar();
   const [face, hair, hue, cloth, gears, out] = [
     d.face,
@@ -607,6 +622,11 @@ export function avatarOf(raw: unknown): Avatar {
       ),
     },
     iris: asOneOf(d.iris, IRISES, f.iris),
+    gleam: asOneOf(d.gleam, GLEAMS, f.gleam),
+    shine: {
+      kind: asOneOf(shine.kind, SHINES, f.shine.kind),
+      power: asNumber(shine.power, f.shine.power, 0, 100),
+    },
     hair: {
       ...f.hair,
       ...numbers(hair, f.hair, HAIR_LIMITS),
@@ -665,6 +685,7 @@ export function avatarOf(raw: unknown): Avatar {
       gloves: asOneOf(out.gloves, GLOVES, o.gloves),
       tie: asOneOf(out.tie, TIES, o.tie),
       waist: asOneOf(out.waist, WAISTS, o.waist),
+      kit: KITS.filter((k) => asArray(out.kit).includes(k)),
     },
     cloth: Object.fromEntries(
       CLOTH_SLOTS.map((s) => {

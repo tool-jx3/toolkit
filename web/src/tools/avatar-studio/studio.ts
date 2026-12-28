@@ -2,6 +2,7 @@
 import { Matrix4, Vector3 } from 'three';
 import type { Figure as Stance } from '@/core/doll/doc';
 import type { Standing } from '@/core/doll/figures';
+import { gaitAt } from '@/core/doll/gaits';
 import { motionOf, moving } from '@/core/doll/motions';
 import { trackAt } from '@/core/doll/track';
 import type { Moment } from '@/core/doll/tween';
@@ -33,6 +34,8 @@ const RAD = Math.PI / 180;
 
 /** 眨眼：一圈裡面眨一次，t 是 0～1 */
 export const blinkAt = (t: number, seconds: number): number => {
+  /* 一圈很短的動作（跑步）每圈都眨會變成一直眨 */
+  if (seconds < 1.3) return 1;
   const d = Math.abs(t - 0.62) * seconds;
   return d < 0.05 ? 0 : d < 0.16 ? (d - 0.05) / 0.11 : 1;
 };
@@ -71,10 +74,27 @@ export function createStudio(canvas: HTMLCanvasElement) {
         }
       : null;
 
+  /** 側臉修正到第幾格（−10～10） */
+  let aside = 0;
+  let last: [Avatar, Rig, Expression] | null = null;
   const face = (a: Avatar, rig: Rig, x: Expression) => {
     const key = `${x.openL},${x.openR},${x.open},${x.round}`;
     faceNow = key;
-    stage.set('head', headParts(a, rig, x, worn?.wardrobe.face));
+    last = [a, rig, x];
+    stage.set('head', headParts(a, rig, x, worn?.wardrobe.face, aside / 10));
+  };
+  const turnFace = (to: number) => {
+    if (to === aside) return;
+    aside = to;
+    if (last && !worn?.wardrobe.face) face(...last);
+  };
+  /* 每次畫之前看鏡頭在臉的哪一邊；一格一格換，不用每一格都重做 */
+  stage.hooks.before = (eye) => {
+    if (!worn || !matrices.length) return;
+    const d = eye.clone().sub(headAt().p).transformDirection(boneAt(B.head).invert());
+    const deg = Math.atan2(d.x, d.z) / RAD;
+    const k = Math.min(1, Math.max(0, (Math.min(Math.abs(deg), 180 - Math.abs(deg)) - 25) / 60));
+    turnFace(Math.round(Math.sign(deg) * k * k * (3 - 2 * k) * 10));
   };
   /** acting＝播動作的那一刻；手上的東西照角色自己的 */
   const place = (d: AvatarDoc, breath = 0, acting: Moment | null = null) => {
@@ -92,10 +112,17 @@ export function createStudio(canvas: HTMLCanvasElement) {
     stage.setGray(s.gray);
     stage.setFloor(s.floor);
   };
-  const breeze = (s: Scene, phase: number, k = 1) => {
+  /** ahead：往前走多快；頭髮和衣服往後飄 */
+  const breeze = (s: Scene, phase: number, k = 1, ahead = 0) => {
     const p = (s.wind / 100) * k;
     const a = s.windFrom * RAD;
-    stage.setWind(p * 4.5, phase, Math.sin(a) * p * 1.4, Math.cos(a) * p * 1.4);
+    const back = ahead / 6;
+    stage.setWind(
+      p * 4.5 + back * 1.6,
+      phase,
+      Math.sin(a) * p * 1.4,
+      Math.cos(a) * p * 1.4 - back * 1.4,
+    );
   };
 
   function show(d: AvatarDoc): void {
@@ -208,6 +235,14 @@ export function createStudio(canvas: HTMLCanvasElement) {
       const track = trackNow(d);
       return track && trackAt(track, t);
     }
+    if (kind === 'gait') {
+      const { cycle, spec } = gaitAt(d.pace);
+      return moving(
+        d.pose,
+        { id: 'gait', name: '', en: '', seconds: cycle, make: { kind: 'whole', spec } },
+        t,
+      );
+    }
     const id = dollOf(kind);
     return id && moving(d.pose, motionOf(id), t);
   }
@@ -219,7 +254,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
     playing = true;
     const a = t * Math.PI * 2;
     const cycles = Math.max(1, Math.round(seconds / 2.2));
-    breeze(d.scene, a * cycles, 1.25);
+    breeze(d.scene, a * cycles, 1.25, kind === 'gait' ? d.pace : 0);
     if (kind === 'turn') return t * 360;
     place(d, Math.sin(a * Math.max(1, Math.round(seconds / 3))), actingAt(kind, t, d));
     const k = blinkAt(t, seconds);
@@ -235,6 +270,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
   }
   /** 這個動作一圈幾秒 */
   const beat = (kind: Motion, d: AvatarDoc): number => {
+    if (kind === 'gait') return gaitAt(d.pace).cycle;
     const id = dollOf(kind);
     if (id) return motionOf(id).seconds;
     return kind === 'own' ? d.seconds : 3;
@@ -275,6 +311,8 @@ export function createStudio(canvas: HTMLCanvasElement) {
     bones: () => matrices.map((_, i) => boneAt(i)),
     rest,
     mood,
+    /** 存 3D 檔之前：五官回到正面的位置（下一次畫又會照鏡頭修） */
+    straight: () => turnFace(0),
     blended,
     bounds,
     dress(order: Order, wardrobe: Wardrobe) {

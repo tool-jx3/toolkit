@@ -34,6 +34,8 @@ interface Doc {
   kept: unknown[];
   set: string[];
   seconds: number;
+  motion: string;
+  pace: number;
   making: Rec;
 }
 interface Cam {
@@ -144,6 +146,9 @@ test('身體、臉、表情、頭髮、衣服、配件', async ({ page }) => {
   await radio(page, '生氣');
   expect((await doc(page)).x.browTilt).toBe(1);
   await radio(page, '貓眼');
+  await radio(page, '星芒');
+  await radio(page, '分層上色');
+  expect((await doc(page)).now).toMatchObject({ gleam: 'star', iris: 'layer' });
   await page.getByRole('switch', { name: '兩隻眼睛不同顏色' }).click();
   await expect(page.getByText('右眼（上）').first()).toBeVisible();
 
@@ -158,10 +163,17 @@ test('身體、臉、表情、頭髮、衣服、配件', async ({ page }) => {
   expect((await doc(page)).now.outfit.top.sleeve).toBe('puff');
   await radio(page, '愛心');
   expect((await doc(page)).now.cloth.top?.pattern).toBe('hearts');
-  await radio(page, '外套');
+  await button(page, '外套').click();
   await radio(page, '斗篷');
   await ready(page);
   expect((await doc(page)).now.outfit.outer.kind).toBe('cloak');
+  await radio(page, '落肩長外套');
+  await button(page, '機能配件').click();
+  await button(page, '臂章').click();
+  await button(page, '護膝').click();
+  await button(page, '臂章').click();
+  await ready(page);
+  expect((await doc(page)).now.outfit.kit).toEqual(['knees']);
 
   await tab(page, '配件');
   await button(page, '翅膀').click();
@@ -444,6 +456,23 @@ test('動圖：GIF 有好幾格 @serial', async ({ page }) => {
   for (let i = 0; i < gif.bytes.length - 3; i++)
     if (gif.bytes[i] === 0x21 && gif.bytes[i + 1] === 0xf9 && gif.bytes[i + 2] === 4) frames++;
   expect(frames).toBeGreaterThan(8);
+  expect(errors).toEqual([]);
+});
+
+test('步伐：選一種、拉速度、存成動圖 @serial', async ({ page }) => {
+  const errors = await open(page);
+  await output(page, '動圖');
+  await page.getByRole('combobox', { name: '怎麼動' }).click();
+  await page.getByRole('option', { name: '往前走、往前跑' }).click();
+  await button(page, '衝刺').click();
+  expect(await doc(page)).toMatchObject({ motion: 'gait', pace: 7 });
+  await button(page, '散步').click();
+  expect((await doc(page)).pace).toBe(0.75);
+  await button(page, '快跑').click();
+  await page.getByRole('radio', { name: 'GIF', exact: true }).click();
+  const gif = await save(page, '匯出 GIF');
+  expect(gif.name).toContain('立體角色_');
+  expect(gif.bytes.length).toBeGreaterThan(20_000);
   expect(errors).toEqual([]);
 });
 

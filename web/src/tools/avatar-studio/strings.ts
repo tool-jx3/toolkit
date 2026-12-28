@@ -3,12 +3,13 @@
 import type { HandShape } from '@/core/doll/hands';
 import { motionOf } from '@/core/doll/motions';
 import type { SizeKey } from './anime/sizes';
-import type { ClothSlot, GEAR_KINDS, GearSlot, Hues } from './avatar';
+import type { ClothSlot, GEAR_KINDS, GearSlot, Hues, ShineKind } from './avatar';
 import type { FigureKey } from './body';
 import type { RollPart } from './characters';
 import type { BrowKind, EyeShape, Face, LashKind, MarkKind, MouthKind, NoseKind } from './face';
 import type { TrinketKind } from './gear';
 import type { EarKind, HeadShape } from './head';
+import type { Kit } from './kit';
 import { type AvatarDoc, type CameraMotion, dollOf, type Motion } from './model';
 import type { DyeKind, GrabKind, TieKind } from './salon';
 import type { HairTool, OutputKind } from './session';
@@ -23,6 +24,7 @@ import type {
 } from './strands';
 import type { Shot } from './studio';
 import type { IrisKind, PatternKind } from './textures';
+import type { Gleam } from './toon';
 import type {
   Bottom,
   Collar,
@@ -97,6 +99,16 @@ export const IRIS_LABEL: Record<IrisKind, string> = {
   swirl: '漩渦',
   dull: '無神',
   glow: '發光',
+  layer: '分層上色',
+};
+export const GLEAM_LABEL: Record<Gleam, string> = {
+  dot: '圓點',
+  star: '星芒',
+  drops: '水潤',
+};
+export const SHINE_LABEL: Record<ShineKind, string> = {
+  soft: '柔和',
+  cut: '一塊一塊',
 };
 export const LASH_LABEL: Record<LashKind, string> = {
   simple: '簡單',
@@ -105,6 +117,7 @@ export const LASH_LABEL: Record<LashKind, string> = {
   doll: '娃娃睫毛',
   heavy: '濃密',
   soft: '柔和',
+  ink: '粗墨線',
 };
 export const BROW_LABEL: Record<BrowKind, string> = {
   soft: '自然',
@@ -330,9 +343,16 @@ export const SLOT_LABEL: Record<ClothSlot, string> = {
   outer: '外套',
   tie: '領口',
   waist: '腰間',
+  kit: '機能配件',
   gloves: '手套',
   socks: '襪子',
   shoes: '鞋子',
+};
+export const KIT_LABEL: Record<Kit, string> = {
+  badge: '臂章',
+  cords: '袖口綁繩',
+  strap: '腿環',
+  knees: '護膝',
 };
 export const SLEEVE_LABEL: Record<Sleeve, string> = {
   none: '無袖',
@@ -415,6 +435,7 @@ export const OUTER_LABEL: Record<Outer, string> = {
   cardigan: '針織外套',
   coat: '大衣',
   trench: '風衣',
+  drop: '落肩長外套',
   hoodie: '連帽外套',
   bolero: '短外套',
   vest: '背心',
@@ -469,6 +490,7 @@ export const WAIST_LABEL: Record<Waist, string> = {
   backbow: '背後蝴蝶結',
   chain: '腰鍊',
   pouch: '腰包',
+  utility: '機能腰帶',
 };
 export const HEM_LABEL: Record<Hem, string> = {
   plain: '素的',
@@ -721,9 +743,11 @@ export const MOTION_HINT: Record<CameraMotion, string> = {
   swing: '待機的動作，鏡頭慢慢左右晃。',
   talk: '待機的動作，嘴巴一直開合。',
 };
+export const GAIT_LABEL = '往前走、往前跑';
 /** 動作的名字；送來的用它自己的名字 */
 export const actName = (m: Motion, track: AvatarDoc['track']): string => {
   if (m === 'own') return track?.name ?? '';
+  if (m === 'gait') return GAIT_LABEL;
   const id = dollOf(m);
   return id ? motionOf(id).name : MOTION_LABEL[m as CameraMotion];
 };

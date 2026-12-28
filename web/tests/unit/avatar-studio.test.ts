@@ -2,7 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { poseOf } from '@/core/doll/library';
 import { fingerBones } from '@/core/doll/skeleton';
-import { type Avatar, CLOTH_SLOTS, GEAR_KINDS, plainAvatar } from '@/tools/avatar-studio/avatar';
+import {
+  type Avatar,
+  CLOTH_SLOTS,
+  GEAR_KINDS,
+  plainAvatar,
+  SHINES,
+} from '@/tools/avatar-studio/avatar';
 import {
   BUILDS,
   PALETTES,
@@ -16,6 +22,7 @@ import { faceLayers, NEUTRAL } from '@/tools/avatar-studio/face';
 import { GltfWriter } from '@/tools/avatar-studio/gltf';
 import { applyEdit, hairMeshes, pathLength } from '@/tools/avatar-studio/hair';
 import { headModel } from '@/tools/avatar-studio/head';
+import { KITS, type Kit } from '@/tools/avatar-studio/kit';
 import { locksOf } from '@/tools/avatar-studio/look';
 import { initialDoc, normalize, stanceOf } from '@/tools/avatar-studio/model';
 import { MOODS } from '@/tools/avatar-studio/moods';
@@ -32,8 +39,9 @@ import {
 } from '@/tools/avatar-studio/strands';
 import * as L from '@/tools/avatar-studio/strings';
 import { blinkAt, talkAt } from '@/tools/avatar-studio/studio';
-import { PATTERNS } from '@/tools/avatar-studio/textures';
+import { IRISES, PATTERNS } from '@/tools/avatar-studio/textures';
 import { thumbUrl } from '@/tools/avatar-studio/thumbs';
+import { GLEAMS } from '@/tools/avatar-studio/toon';
 import {
   BOTTOMS,
   COLLARS,
@@ -73,7 +81,7 @@ function sound(a: Avatar, name: string): number {
 
 describe('角色', () => {
   it('現成的角色：姿勢、表情都存在，名字和縮圖都有', () => {
-    expect(SAMPLES).toHaveLength(25);
+    expect(SAMPLES).toHaveLength(26);
     for (const s of SAMPLES) {
       expect(poseOf(s.pose)?.actors, s.id).toHaveLength(1);
       expect(
@@ -82,7 +90,7 @@ describe('角色', () => {
       ).toBe(true);
       expect(thumbUrl('sample', s.id), s.id).toBeTruthy();
     }
-    expect(new Set(SAMPLES.map((s) => JSON.stringify(sampleAvatar(s.id)))).size).toBe(25);
+    expect(new Set(SAMPLES.map((s) => JSON.stringify(sampleAvatar(s.id)))).size).toBe(26);
   });
   it('每一個選項都有名稱和縮圖', () => {
     const kinds: [string, readonly string[], Record<string, string>][] = [
@@ -102,6 +110,7 @@ describe('角色', () => {
       ['tie', TIES, L.TIE_LABEL],
       ['waist', WAISTS, L.WAIST_LABEL],
       ['pattern', PATTERNS, L.PATTERN_LABEL],
+      ['iris', IRISES, L.IRIS_LABEL],
       ...Object.entries(GEAR_KINDS).map(
         ([k, v]) =>
           [`gear-${k}`, v, L.GEAR_NAMES[k as keyof typeof GEAR_KINDS]] as [
@@ -156,7 +165,48 @@ describe('角色', () => {
   });
 });
 
+it('眼神光、光圈、機能配件、步伐：每一種都有名稱，存檔後還在；舊的存檔照原來的樣子', () => {
+  for (const v of GLEAMS) expect(L.GLEAM_LABEL[v], v).toBeTruthy();
+  for (const v of SHINES) expect(L.SHINE_LABEL[v], v).toBeTruthy();
+  for (const v of KITS) expect(L.KIT_LABEL[v], v).toBeTruthy();
+  const d = initialDoc();
+  d.now = sampleAvatar('courier');
+  d.motion = 'gait';
+  d.pace = 5.7;
+  const back = normalize(JSON.parse(JSON.stringify(d)));
+  expect(back).toEqual(d);
+  expect(back.now).toMatchObject({ gleam: 'star', shine: { kind: 'cut' } });
+  expect(back.now.outfit.kit).toEqual([...KITS]);
+  const old = JSON.parse(JSON.stringify(initialDoc())) as Record<string, unknown>;
+  const now = old.now as Record<string, unknown>;
+  delete old.pace;
+  delete now.gleam;
+  delete now.shine;
+  delete (now.outfit as Record<string, unknown>).kit;
+  delete (now.cloth as Record<string, unknown>).kit;
+  expect(normalize(old)).toEqual(normalize(initialDoc()));
+  const bad = normalize({ pace: 99, now: { outfit: { kit: ['knees', '不存在', 'knees'] } } });
+  expect(bad.now.outfit.kit).toEqual(['knees']);
+  expect(bad.pace).toBeLessThanOrEqual(7.5);
+});
+
 describe('臉', () => {
+  it('側臉修正：移動前後的點數一樣，正面不動，左右對稱', () => {
+    const a = sampleAvatar('school');
+    const h = headModel(a.head);
+    const front = faceLayers(a.face, h, NEUTRAL);
+    expect(faceLayers(a.face, h, NEUTRAL, 0)).toEqual(front);
+    const shift = (aside: number) =>
+      faceLayers(a.face, h, NEUTRAL, aside).map((l, i) => {
+        const was = front[i]?.geo.position as Float32Array;
+        expect(l.geo.position.length, l.id).toBe(was.length);
+        return Math.max(...l.geo.position.map((v, k) => Math.abs(v - (was[k] as number))));
+      });
+    const [l, r] = [Math.max(...shift(1)), Math.max(...shift(-1))];
+    expect(l).toBeGreaterThan(0.2);
+    expect(l).toBeLessThan(3);
+    expect(l).toBeCloseTo(r, 1);
+  });
   it('換表情時每一片的點數都一樣，三角形也一樣', () => {
     for (const s of ['school', 'demon', 'fox']) {
       const a = sampleAvatar(s);
@@ -283,6 +333,33 @@ describe('衣服', () => {
   each('手套', GLOVES, (a, v) => void Object.assign(a.outfit, { gloves: v }));
   each('領口', TIES, (a, v) => void Object.assign(a.outfit, { tie: v }));
   each('腰間', WAISTS, (a, v) => void Object.assign(a.outfit, { waist: v }));
+  it('機能配件：配長褲、裙子、大衣、羽織、落肩外套都貼在手腳上', () => {
+    for (const [bottom, outer] of [
+      ['slim', 'none'],
+      ['pleated', 'coat'],
+      ['wide', 'haori'],
+      ['shorts', 'drop'],
+    ] as const) {
+      const a = bare();
+      a.outfit.bottom.kind = bottom;
+      a.outfit.outer.kind = outer;
+      a.outfit.kit = [...KITS];
+      sound(a, `${bottom} ${outer}`);
+      const parts = dressUp({ body: a.body, outfit: a.outfit }, true).clothes.filter(
+        (c) => c.slot === 'kit',
+      );
+      const ids = parts.flatMap((c) => c.parts.map((p) => p.id.split(':')[1]));
+      /* 腿上的可能整個被長大衣蓋住 */
+      for (const id of ['badge', 'cord', 'strap', 'knee'])
+        if (outer !== 'coat' || id === 'badge' || id === 'cord') expect(ids, outer).toContain(id);
+      for (const p of parts.flatMap((c) => c.parts))
+        for (const v of p.geo.position) expect(Math.abs(v), p.id).toBeLessThan(200);
+    }
+    const only = bare();
+    only.outfit.kit = ['knees'] satisfies Kit[];
+    const w = dressUp({ body: only.body, outfit: only.outfit }, true);
+    expect(w.clothes.filter((c) => c.slot === 'kit')).toHaveLength(1);
+  }, 60_000);
   it('每一種體型都穿得上去', () => {
     for (const b of BUILDS) {
       const a = sampleAvatar('school');

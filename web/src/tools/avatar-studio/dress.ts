@@ -6,6 +6,7 @@ import type { Sizes } from './anime/sizes';
 import { drapeOf } from './bend';
 import { type BodyMesh, type Figure, makeBody } from './body';
 import { type Cloth, type Covers, type Garment, Tailor } from './cloth';
+import { makeKit } from './kit';
 import type { Geo } from './mesh';
 import { rawOf } from './pieces/now';
 import {
@@ -44,6 +45,7 @@ export type Slot =
   | 'outer'
   | 'gloves'
   | 'waist'
+  | 'kit'
   | 'tie';
 export interface Dressed {
   slot: Slot;
@@ -263,6 +265,16 @@ export function dressUp(order: Order, coarse = false): Wardrobe {
     tieOf(t, o.tie, (x, y, z) => f(x, y, z) - lift, top ? o.top.neck : 'crew');
     list.push({ slot: 'tie', garment: t.out });
   }
+  const layers = (slots: readonly Slot[]) => [
+    ...pieces,
+    ...list.filter((v) => slots.includes(v.slot)).flatMap((v) => v.garment.parts),
+  ];
+  const kit = (part: 'arm' | 'leg', slots: readonly Slot[]) => {
+    if (!o.kit.length) return;
+    const garment = makeKit(tailor('kit'), part, o.kit, layers(slots), o.outer.kind === 'drop');
+    if (garment.parts.length) list.push({ slot: 'kit', garment });
+  };
+  kit('leg', isSkirt(o.bottom.kind) ? ['socks', 'shoes'] : ['socks', 'shoes', 'bottom']);
   if (o.outer.kind !== 'none')
     list.push({
       slot: 'outer',
@@ -273,6 +285,8 @@ export function dressUp(order: Order, coarse = false): Wardrobe {
         o.bottom.kind,
       ),
     });
+
+  kit('arm', ['top', 'gloves', 'outer']);
 
   /* 紮進去的上衣：腰以下整片拿掉，寬鬆的衣服才不會蓋到褲子外面 */
   const extra: Partial<Record<Slot, Covers>> = {};

@@ -1,7 +1,7 @@
 /**
  * 拍立體捏角色的縮圖（src/tools/avatar-studio/thumbs/*.webp）。改了零件的形狀就重拍：
  *   npx vite --port 5199            # 另一個終端機
- *   node scripts/avatar-studio-thumbs.mjs [種類,種類…]   # 不寫就全部
+ *   node scripts/avatar-studio-thumbs.mjs [種類,種類-名字…]   # 例：outer,waist-belt；不寫就全部
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -360,7 +360,7 @@ async function work() {
   await page.goto(`http://localhost:${PORT}/avatar-studio-thumbs`);
   await page.evaluate(setup);
   const list = (await page.evaluate(() => window.shots)).filter(
-    (s) => !only || only.includes(s.kind),
+    (s) => !only || only.includes(s.kind) || only.includes(`${s.kind}-${s.id}`),
   );
   while (next < list.length) {
     const s = list[next++];
