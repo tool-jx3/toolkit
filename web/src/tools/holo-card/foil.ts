@@ -1,30 +1,45 @@
-/** 閃膜：花樣（遮罩）是向量，顏色是跟著角度移動的漸層，用「加亮」疊在卡片上 */
+/** 閃膜：每一層的範圍與花樣排成一張灰階圖，交給 glaze.ts 上光 */
 import { makeCanvas } from '@/core/image';
 import { drawPicture, type Picture, type Shape } from '@/core/vector';
 import { twinklePath } from '@/core/vector/charms';
-import { createRandom, linear, num, type Pt, path, polygon, rect } from '@/core/vector/kit';
+import { createRandom, linear, mix, num, type Pt, path, polygon, rect } from '@/core/vector/kit';
 import { cutPolys } from '../panel-reveal/cuts';
-import { CARD_H, CARD_PATH, CARD_W, WINDOW } from './art';
-import type { CardDoc, Hue } from './model';
+import { CARD_H, CARD_W } from './art';
+import { foilGlaze, type Glaze, type GlazeLayer, type GlazeLight } from './glaze';
+import { type CardDoc, type FoilLayer, type Hue, MATERIALS, ROOMS } from './model';
+import { type Ctx, ctxOf, type Sheet } from './region';
 
-type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-type Layer = HTMLCanvasElement | OffscreenCanvas;
-export const HUE_STOPS: Record<Hue, readonly string[]> = {
+export const HUE_STOPS: Record<Exclude<Hue, 'art' | 'own'>, readonly string[]> = {
   rainbow: ['#ff5f8f', '#ffd35c', '#6dffa0', '#4fd8ff', '#9a7bff'],
   gold: ['#ffedb0', '#c98a1e', '#fff6d8', '#e0a93a', '#fff0b8'],
   silver: ['#ffffff', '#8f9bb0', '#eef4ff', '#aab6cc', '#ffffff'],
   pink: ['#ffd0e4', '#ff6fae', '#fff0f7', '#c78bff', '#ffc4de'],
 };
+/** 金屬、亮粉、珍珠的主色 */
+const TINTS: Record<Exclude<Hue, 'art' | 'own'>, string> = {
+  rainbow: '#ffffff',
+  gold: '#f4b548',
+  silver: '#e4e9f2',
+  pink: '#ff9cc6',
+};
+export const stopsOf = (l: Pick<FoilLayer, 'hue' | 'own'>): readonly string[] =>
+  l.hue === 'own'
+    ? [
+        mix(l.own, '#ffffff', 0.45),
+        l.own,
+        mix(l.own, '#ffffff', 0.75),
+        mix(l.own, '#000000', 0.2),
+        mix(l.own, '#ffffff', 0.35),
+      ]
+    : HUE_STOPS[l.hue === 'art' ? 'silver' : l.hue];
 /** 兩張輪流亮的遮罩（白的地方會閃） */
-export function maskShapes(d: Pick<CardDoc, 'foil' | 'size' | 'seed'>): [Shape[], Shape[]] {
+export function maskShapes(d: Pick<FoilLayer, 'foil' | 'size' | 'seed'>): [Shape[], Shape[]] {
   const [W, H] = [CARD_W, CARD_H];
   const k = d.size / 100;
   const white = '#ffffff';
   const pair = (make: (n: 0 | 1) => Shape[]): [Shape[], Shape[]] => [make(0), make(1)];
   const r = createRandom(`foil-${d.foil}-${d.seed}`);
   switch (d.foil) {
-    case 'none':
-      return [[], []];
     case 'rainbow':
       return pair(() => [rect(0, 0, W, H, { fill: white, opacity: 0.5 })]);
     case 'stardust':
@@ -143,106 +158,95 @@ export function maskShapes(d: Pick<CardDoc, 'foil' | 'size' | 'seed'>): [Shape[]
       );
   }
 }
-const ctxOf = (c: Layer) => c.getContext('2d') as Ctx | null;
-export function maskLayers(
-  d: Pick<CardDoc, 'foil' | 'size' | 'seed' | 'area' | 'frame' | 'text'>,
-): Layer[] {
-  const b = WINDOW[d.frame];
-  const hole = `M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`;
-  return maskShapes(d).map((items) => {
-    const c = makeCanvas(CARD_W, CARD_H);
-    const g = ctxOf(c);
-    if (!g) return c;
+/** 範圍（region.ts 算的）＋花樣，排成一橫排的灰階圖 */
+export function layerMap(l: FoilLayer, region: Sheet): Sheet {
+  const patterned = l.material === 'holo';
+  const c = makeCanvas(CARD_W * (patterned ? 3 : 1), CARD_H);
+  const g = ctxOf(c);
+  if (!g) return c;
+  g.fillStyle = '#000000';
+  g.fillRect(0, 0, c.width, CARD_H);
+  if (patterned)
     drawPicture(g, {
-      width: CARD_W,
+      width: c.width,
       height: CARD_H,
       items: [
-        {
-          type: 'group',
-          clip: CARD_PATH,
-          items: d.area === 'art' ? [{ type: 'group', clip: hole, items }] : items,
-        },
+        rect(0, 0, c.width, CARD_H, { fill: '#000000' }),
+        ...maskShapes(l).map((items, n) => ({
+          type: 'group' as const,
+          x: CARD_W * (n + 1),
+          y: 0,
+          items: [{ type: 'group' as const, clip: `M0 0H${CARD_W}V${CARD_H}H0Z`, items }],
+        })),
       ],
     });
-    if (d.area === 'frame') {
-      g.globalCompositeOperation = 'destination-out';
-      /* 全圖的卡框沒有邊，留一圈 */
-      if (d.frame === 'full') g.fillRect(24, 24, CARD_W - 48, CARD_H - 48);
-      else g.fillRect(b.x, b.y, b.w, b.h);
-      g.globalCompositeOperation = 'source-over';
-    }
-    if (d.text) {
-      /* 說明文字的地方淡一點，字才看得清楚 */
-      g.globalCompositeOperation = 'destination-out';
-      const fade = g.createLinearGradient(0, 640, 0, 730);
-      fade.addColorStop(0, '#00000000');
-      fade.addColorStop(1, '#00000099');
-      g.fillStyle = fade;
-      g.fillRect(46, 640, CARD_W - 92, CARD_H - 690);
-      g.globalCompositeOperation = 'source-over';
-    }
-    return c;
-  });
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(region, 0, 0);
+  return c;
 }
-/** 把閃膜畫到卡片上（座標是卡片的 px）；u：-1～1 的左右角度 */
-export function paintFoil(ctx: Ctx, d: CardDoc, masks: readonly Layer[], u: number, v = 0): void {
-  if (d.foil === 'none' || !d.power) return;
-  const stops = HUE_STOPS[d.hue];
-  masks.forEach((m, n) => {
-    const c = makeCanvas(CARD_W, CARD_H);
-    const g = ctxOf(c);
-    if (!g) return;
-    /* 斜的彩色帶子，角度一變就往旁邊跑 */
-    const span = 900;
-    const shift = (u * 640 + v * 260 + n * 210) % span;
-    const grad = g.createLinearGradient(shift - span, -span * 0.5, shift + span * 2, span);
-    for (let i = 0; i <= 15; i++) grad.addColorStop(i / 15, stops[i % stops.length]!);
-    g.fillStyle = grad;
-    g.fillRect(0, 0, CARD_W, CARD_H);
-    g.globalCompositeOperation = 'destination-in';
-    g.drawImage(m, 0, 0);
-    ctx.save();
-    ctx.globalCompositeOperation = 'color-dodge';
-    /* 兩張輪流亮 */
-    const lit = 0.5 + 0.5 * Math.sin(u * 5 + v * 3 + n * Math.PI);
-    ctx.globalAlpha = (d.power / 100) * (0.2 + 0.7 * lit);
-    ctx.drawImage(c, 0, 0);
-    ctx.globalCompositeOperation = 'screen';
-    ctx.globalAlpha *= 0.28;
-    ctx.drawImage(c, 0, 0);
-    ctx.restore();
-  });
-  /* 一道白光 */
-  ctx.save();
-  ctx.clip(new Path2D(CARD_PATH));
-  ctx.globalCompositeOperation = 'screen';
-  ctx.globalAlpha = (d.power / 100) * 0.55;
-  const [hx, hy] = [CARD_W * (0.5 - u * 0.75), CARD_H * (0.3 - v * 0.5)];
-  const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 620);
-  glow.addColorStop(0, '#ffffffb0');
-  glow.addColorStop(0.4, '#ffffff38');
-  glow.addColorStop(1, '#ffffff00');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
-  ctx.restore();
-}
-/** 做好的卡片（一張點陣圖） */
-export function glazed(d: CardDoc, base: Layer, masks: readonly Layer[], u: number): Layer {
-  const c = makeCanvas(CARD_W, CARD_H);
-  const g = ctxOf(c);
-  if (g) {
-    g.drawImage(base, 0, 0);
-    paintFoil(g, d, masks, u);
-    /* 加亮會把圓角外面也弄出顏色，照卡片的形狀裁一次 */
-    g.globalCompositeOperation = 'destination-in';
-    g.drawImage(base, 0, 0);
+/** 一層膜怎麼上光；map 換成網址就是玩家 HTML 的設定 */
+export const glazeLayer = <M>(l: FoilLayer, map: M): GlazeLayer<M> => ({
+  map,
+  tiles: l.material === 'holo' ? 3 : 1,
+  kind: MATERIALS.indexOf(l.material),
+  stops: stopsOf(l),
+  tint: l.hue === 'own' ? l.own : l.hue === 'art' ? '#ffffff' : TINTS[l.hue],
+  tone: l.hue === 'art' ? 1 : l.hue === 'rainbow' ? 2 : 0,
+  power: l.power / 100,
+  size: l.size / 100,
+  keep: l.keep / 100,
+  raise: l.raise / 100,
+  seed: l.seed,
+});
+export const lightOf = (d: Pick<CardDoc, 'gloss' | 'glow' | 'dim' | 'room'>): GlazeLight => ({
+  gloss: d.gloss / 100,
+  glow: d.glow / 100,
+  dim: d.dim / 100,
+  room: ROOMS.indexOf(d.room),
+});
+
+/* 整頁共用一個：瀏覽器同時能開的 WebGL 不多 */
+let shared: { canvas: HTMLCanvasElement; glaze: Glaze } | null = null;
+let blocked = false;
+function glazer() {
+  if (shared && !shared.glaze.lost()) return shared;
+  if (blocked) return null;
+  const canvas = document.createElement('canvas');
+  try {
+    const glaze = foilGlaze(canvas);
+    shared = glaze && { canvas, glaze };
+  } catch (e) {
+    console.error(e);
+    shared = null;
   }
+  blocked = !shared;
+  return shared;
+}
+/** 這個瀏覽器能不能上光（不能的時候看到的是沒有閃膜的卡） */
+export const canGlaze = (): boolean => !!glazer();
+/** 做好的卡片（一張點陣圖）；u：-1～1 的左右角度、k：放大幾倍 */
+export function glazed(
+  d: Pick<CardDoc, 'gloss' | 'glow' | 'dim' | 'room'>,
+  front: Sheet,
+  layers: readonly GlazeLayer[],
+  u: number,
+  k = 1,
+): Sheet {
+  const c = makeCanvas(CARD_W * k, CARD_H * k);
+  const g = ctxOf(c);
+  if (!g) return c;
+  const s = glazer();
+  if (s) {
+    s.glaze.load(front, layers);
+    s.glaze.draw(u, 0, lightOf(d), c.width, c.height);
+  }
+  g.drawImage(s ? s.canvas : front, 0, 0, c.width, c.height);
   return c;
 }
 /** 畫成往左右轉了 deg 度的樣子（一條一條縮放，做出遠近） */
 export function turned(
   ctx: Ctx,
-  card: Layer,
+  card: Sheet,
   cx: number,
   cy: number,
   k: number,
@@ -274,21 +278,14 @@ export function turned(
   }
 }
 
-/** 正面的點陣圖 */
-export function raster(pic: Picture): Layer {
-  const c = makeCanvas(pic.width, pic.height);
-  const g = ctxOf(c);
-  if (g) drawPicture(g, pic);
-  return c;
-}
 export const TURN_W = 900;
 export const TURN_H = 1200;
 /** 左右傾斜一圈 */
-export function tiltClip(d: CardDoc, base: Layer, masks: readonly Layer[]) {
+export function tiltClip(d: CardDoc, front: Sheet, layers: readonly GlazeLayer[]) {
   const at = (t: number) => Math.sin((t / d.time) * Math.PI * 2);
   const render = (ctx: Ctx, t: number) => {
     const u = at(t);
-    turned(ctx, glazed(d, base, masks, u), TURN_W / 2, TURN_H / 2, 1, u * d.tilt * 0.55);
+    turned(ctx, glazed(d, front, layers, u), TURN_W / 2, TURN_H / 2, 1, u * d.tilt * 0.55);
   };
   return {
     width: TURN_W,

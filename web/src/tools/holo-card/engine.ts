@@ -1,22 +1,23 @@
 /** 跟著滑鼠與手指轉動的卡片（試玩與匯出的 HTML 是同一份）；用 `toString()` 放進 HTML，不可以用到函式外面的東西 */
-import type { PlayerLibs } from '@/core/interactive/playerKit';
+import type { PlayerKit } from '@/core/interactive/playerKit';
+import type { foilGlaze, GlazeLayer, GlazeLight, GlazeSource } from './glaze';
 
 export interface CardConfig {
   title: string;
   accent: string;
-  front: string;
-  back: string;
-  masks: string[];
-  stops: string[];
-  power: number;
+  /** 圖：匯出的 HTML 是網址，試玩時直接給畫布 */
+  front: string | GlazeSource;
+  back: string | GlazeSource;
+  layers: GlazeLayer<string | GlazeSource>[];
+  light: GlazeLight;
   tilt: number;
   labels: Record<string, string>;
 }
-export function mountCard(
-  root: HTMLElement,
-  cfg: CardConfig,
-  libs: PlayerLibs,
-): { destroy(): void } {
+export interface CardLibs {
+  kit: PlayerKit;
+  glaze: typeof foilGlaze;
+}
+export function mountCard(root: HTMLElement, cfg: CardConfig, libs: CardLibs): { destroy(): void } {
   const k = libs.kit(root, cfg);
   k.fresh();
   const card = k.make('button', 'hc-card');
@@ -25,25 +26,54 @@ export function mountCard(
   const inner = k.make('span', 'hc-inner');
   const front = k.make('span', 'hc-face');
   const back = k.make('span', 'hc-face hc-back');
-  const picture = (src: string) => {
-    const i = k.make('img');
+  const picture = (src: string | GlazeSource) => {
+    if (typeof src !== 'string') {
+      const c = k.make('canvas', 'hc-pic');
+      c.width = src.width;
+      c.height = src.height;
+      c.getContext('2d')?.drawImage(src, 0, 0);
+      return c;
+    }
+    const i = k.make('img', 'hc-pic');
     i.src = src;
     i.alt = '';
     i.draggable = false;
     return i;
   };
+  const ready = (src: string | GlazeSource) =>
+    typeof src !== 'string'
+      ? Promise.resolve(src)
+      : new Promise<GlazeSource>((done, fail) => {
+          const i = new Image();
+          i.onload = () => done(i);
+          i.onerror = fail;
+          i.src = src;
+        });
   front.append(picture(cfg.front));
-  const foils = cfg.masks.map((m) => {
-    const e = k.make('span', 'hc-foil');
-    e.style.maskImage = `url(${m})`;
-    e.style.webkitMaskImage = `url(${m})`;
-    const c = [...cfg.stops, ...cfg.stops, cfg.stops[0]];
-    e.style.backgroundImage = `linear-gradient(120deg,${c.join(',')})`;
-    front.append(e);
-    return e;
-  });
-  const glare = k.make('span', 'hc-glare');
-  if (cfg.masks.length) front.append(glare);
+  /* 上光的畫布蓋在圖上面；不能用 WebGL 的瀏覽器就只看到圖 */
+  const shine = k.make('canvas', 'hc-foil');
+  let glaze: ReturnType<typeof libs.glaze> = null;
+  try {
+    glaze = libs.glaze(shine);
+  } catch {
+    /* 顯示卡不支援：只看到圖 */
+  }
+  const lamp = glaze;
+  let lit = false;
+  let gone = false;
+  if (lamp)
+    Promise.all([ready(cfg.front), ...cfg.layers.map((l) => ready(l.map))])
+      .then(([face, ...maps]) => {
+        if (gone || !face) return;
+        lamp.load(
+          face,
+          cfg.layers.map((l, i) => ({ ...l, map: maps[i]! })),
+        );
+        lit = true;
+        paint();
+        front.append(shine);
+      })
+      .catch(() => undefined);
   back.append(picture(cfg.back));
   inner.append(front, back);
   card.append(inner);
@@ -55,17 +85,16 @@ export function mountCard(
   let [tx, ty, x, y, spin] = [0, 0, 0, 0, 0];
   let raf = 0;
   let held = false;
+  /* 畫太慢的電腦：先畫小一點，再隔幾格才重新上光（轉動還是順的） */
+  let fine = devicePixelRatio > 1.4 ? 1050 : 750;
+  let [slow, last, every, count] = [0, 0, 1, 0];
   const began = performance.now();
   const paint = () => {
     inner.style.transform = `rotateY(${(x * cfg.tilt + spin).toFixed(2)}deg) rotateX(${(-y * cfg.tilt * 0.8).toFixed(2)}deg)`;
-    foils.forEach((f, n) => {
-      f.style.backgroundPosition = `${(50 + x * 42 + y * 18 + n * 23).toFixed(1)}% ${(50 + y * 30).toFixed(1)}%`;
-      f.style.opacity = (
-        cfg.power *
-        (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(x * 5 + y * 3 + n * Math.PI)))
-      ).toFixed(3);
-    });
-    glare.style.background = `radial-gradient(circle at ${(50 + x * 45).toFixed(1)}% ${(35 + y * 45).toFixed(1)}%,#fff9,#fff3 35%,#fff0 70%)`;
+    /* 翻到背面時不用畫 */
+    if (!lit || !glaze || Math.cos(((x * cfg.tilt + spin) * Math.PI) / 180) < 0) return;
+    if (count++ % every) return;
+    glaze.draw(x, -y, cfg.light, fine, Math.round(fine * 1.4));
   };
   const step = (now: number) => {
     if (!held && !still) {
@@ -78,6 +107,13 @@ export function mountCard(
     y += (ty - y) * 0.12;
     spin += ((turned ? 180 : 0) - spin) * 0.14;
     paint();
+    slow = last && now - last > 45 ? slow + 1 : 0;
+    last = now;
+    if (slow > 8) {
+      if (fine > 600) fine = fine > 800 ? 750 : 560;
+      else every = Math.min(6, every + 1);
+      slow = 0;
+    }
     raf = requestAnimationFrame(step);
   };
   const follow = (e: PointerEvent) => {
@@ -113,7 +149,9 @@ export function mountCard(
   raf = requestAnimationFrame(step);
   return {
     destroy() {
+      gone = true;
       cancelAnimationFrame(raf);
+      glaze?.destroy();
       k.clear();
       root.replaceChildren();
     },

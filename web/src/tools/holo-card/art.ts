@@ -79,24 +79,28 @@ function burst(d: CardDoc, b: Box): Shape[] {
     ),
   ];
 }
-function artShapes(d: CardDoc, img: Bitmap | null, b: Box): Shape[] {
-  const items = burst(d, b);
-  if (img) {
-    const cover = Math.max(b.w / img.width, b.h / img.height) * (d.zoom / 100);
-    const [w, h] = [img.width * cover, img.height * cover];
-    items.push({
-      type: 'image',
-      source: img.source,
-      x: b.x + (b.w - w) / 2 + (d.px / PLACE) * b.w,
-      y: b.y + (b.h - h) / 2 + (d.py / PLACE) * b.h,
-      w,
-      h,
-    });
-  } else if (!d.image) {
-    /* 範例的角色 */
-    const tall = b.h > b.w * 1.2;
-    const k = ((tall ? b.w * 1.02 : b.h * 0.92) / 700) * (d.zoom / 100);
-    items.push({
+const windowPath = (b: Box) => `M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`;
+/** 圖放在框裡的哪裡 */
+export function imageBox(d: CardDoc, size: { width: number; height: number }): Box {
+  const b = WINDOW[d.frame];
+  const cover = Math.max(b.w / size.width, b.h / size.height) * (d.zoom / 100);
+  const [w, h] = [size.width * cover, size.height * cover];
+  return {
+    x: b.x + (b.w - w) / 2 + (d.px / PLACE) * b.w,
+    y: b.y + (b.h - h) / 2 + (d.py / PLACE) * b.h,
+    w,
+    h,
+  };
+}
+/** 只有圖（沒有放圖時是範例的角色），後面是透明的 */
+function figure(d: CardDoc, img: Bitmap | null): Shape[] {
+  const b = WINDOW[d.frame];
+  if (img) return [{ type: 'image', source: img.source, ...imageBox(d, img) }];
+  if (d.image) return [];
+  const tall = b.h > b.w * 1.2;
+  const k = ((tall ? b.w * 1.02 : b.h * 0.92) / 700) * (d.zoom / 100);
+  return [
+    {
       type: 'group',
       x: b.x + b.w / 2 + k * 20 + (d.px / 100) * b.w * 0.6,
       y: b.y + (tall ? b.h * 0.47 : b.h * 0.6) + (d.py / 100) * b.h * 0.6,
@@ -109,10 +113,12 @@ function artShapes(d: CardDoc, img: Bitmap | null, b: Box): Shape[] {
         charm: 'moon',
         weapon: 'book',
       }),
-    });
-  }
-  return [{ type: 'group', clip: `M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`, items }];
+    },
+  ];
 }
+const artShapes = (d: CardDoc, img: Bitmap | null, b: Box): Shape[] => [
+  { type: 'group', clip: windowPath(b), items: [...burst(d, b), ...figure(d, img)] },
+];
 const stars = (
   d: CardDoc,
   x: number,
@@ -503,30 +509,28 @@ const foot = (d: CardDoc, x: number, y: number, w: number, fill: string): Shape[
   text(d.backTitle, x + w, y, 17, { fill, anchor: 'end', opacity: 0.7 }),
 ];
 
-/** 正面（還沒貼閃膜） */
-export function frontPicture(d: CardDoc, img: Bitmap | null): Picture {
-  const v: CardDoc = d.text
-    ? d
-    : {
-        ...d,
-        moves: [
-          { name: '', power: '', text: '' },
-          { name: '', power: '', text: '' },
-        ],
-        flavor: '',
-      };
+const EMPTY_MOVE = { name: '', power: '', text: '' };
+function card(d: CardDoc, art: Shape[]): Picture {
+  const v: CardDoc = d.text ? d : { ...d, moves: [EMPTY_MOVE, EMPTY_MOVE], flavor: '' };
   return {
     width: CARD_W,
     height: CARD_H,
-    items: [
-      {
-        type: 'group',
-        clip: CARD_PATH,
-        items: DRAW[d.frame](v, artShapes(d, img, WINDOW[d.frame])),
-      },
-    ],
+    items: [{ type: 'group', clip: CARD_PATH, items: DRAW[d.frame](v, art) }],
   };
 }
+/** 正面（還沒貼閃膜） */
+export const frontPicture = (d: CardDoc, img: Bitmap | null): Picture =>
+  card(d, artShapes(d, img, WINDOW[d.frame]));
+/** 放圖的地方換成一個顏色：白的減黑的，就是圖沒被框和字蓋住的地方 */
+export const windowPicture = (d: CardDoc, fill: string): Picture => {
+  const b = WINDOW[d.frame];
+  return card(d, [rect(b.x, b.y, b.w, b.h, { fill })]);
+};
+export const figurePicture = (d: CardDoc, img: Bitmap | null): Picture => ({
+  width: CARD_W,
+  height: CARD_H,
+  items: [{ type: 'group', clip: windowPath(WINDOW[d.frame]), items: figure(d, img) }],
+});
 export function backPicture(d: CardDoc): Picture {
   const dark = mix(d.color, '#000000', 0.35);
   let net = '';

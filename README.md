@@ -102,6 +102,7 @@
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
 [coduri](https://github.com/coduri) 與
+[カード・盤面デザイナー（Shadowgenic）](https://shadowgenic.booth.pm/items/9530512) 與
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
@@ -170,7 +171,7 @@
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
 [それもうあった？](https://existed.tools.niwatoliver.dev/) 與
-[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 308 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 309 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -378,6 +379,7 @@
 | [撲克牌](https://tool-jx3.github.io/toolkit/tools/playing-cards/) | 畫一手撲克牌當線索圖，或直接發牌：手牌照你寫的排、從一副牌隨機發給每個人不重複，算出誰的牌型最大與二十一點的點數；整副 54 張一張一個檔給 CCFOLIA 當牌組，或印成 A4 剪下來用 |
 | [剪影背景](https://tool-jx3.github.io/toolkit/tools/scene-backdrop/) | 沒有版權問題的背景圖：山、森林、城市、村莊、海邊、廢墟、沙漠、雪地八種剪影風景，清晨、白天、黃昏、夜晚、血月、陰天六種天色，按一下換一張；同一張風景換時間形狀不變，適合做日夜差分；每一層分開存成透明的圖，放進影片或 CCFOLIA 做出景深 |
 | [足跡](https://tool-jx3.github.io/toolkit/tools/footprint-trail/) | 在地圖上拖幾個點，腳印就沿著路線自己排好：鞋印、赤腳、狗、熊、鳥、馬、蛇的爬痕、觸手拖痕等 17 種，雪地、泥地、血腳印，可以跛腳、拖著腳、越走越淡；匯出透明的 PNG 疊在 CCFOLIA 的地圖上，或放自己的地圖 |
+| [線索卡與盤面](https://tool-jx3.github.io/toolkit/tools/evidence-cards/) | 線索卡、證物卡、證詞卡：打上標題與內文，選一個主題（81 種：雪山山莊、洋館、哥德、和風、塔羅、賽博…）就有整套花飾，外框、角落、底紋、徽記、標題樣式、風景、質感、飄的東西每一項都能交給主題，也能攤開來比較後自己指定；同一個主題換編號就是另一種搭配，六種方案一次看。內文可以只替幾個字加粗、畫線、換顏色，放照片，做背面，照一張圖配色，一次貼上整批。再把卡片與自己的圖拖到盤面上排好：吸附格線、對齊、平均分布、疊的順序、混合模式。存成圖、整疊正反面的 ZIP、實際大小的 PDF，或 CCFOLIA 的房間 ZIP（每張卡是一個可以翻面的螢幕面板） |
 | [道具與怪物卡](https://tool-jx3.github.io/toolkit/tools/item-card/) | 把道具、武器、法術、怪物、線索、能力做成一疊卡片：數值、說明、可以打勾的次數格、一句話、圖示或自己的圖，說明太長字會自動縮小；從試算表一次貼上整批，印成 A4 一頁九張附卡背，或一張一個檔 |
 | [拼貼場景組](https://tool-jx3.github.io/toolkit/tools/collage-set/) | 用網頁做一整套 CCFOLIA 的場景組：場景（16:9 與橫長）、團務卡、立繪卡、SD 卡與六種會動的判定 cut-in 共用同一組顏色、字型和圖，黑白拼貼、單色和風、螢光城市、深海玻璃、白色 HUD、哥德血紅、古董雕花、粉紅蕾絲、雨夜、星空占星、證物室、漂浮（沒有背景）、墨書拼貼、螢光剪貼、全像薄荷、票券與蕾絲、白底星圖、光碟播放、黃色實驗室、星燭夜會 20 種風格；內建 61 件去背的館藏物品、20 張老照片和 20 種程式畫的景，還有愛心氣球、膠囊、燒瓶、光碟、票券、緞帶這類小物與氣球字、剪貼字，自己的圖也會套上雙色、網點、雕版等質感；每個元素都能拖曳、換樣式、加動態，存成整張、每個元素各一張透明圖、六種判定的動圖或 CCFOLIA 房間 ZIP |
 | [遊戲標題畫面](https://tool-jx3.github.io/toolkit/tools/title-screen/) | 把劇本做成遊戲的樣子：標題選單、讀取進度、結局、遊戲結束四種畫面，視覺小說、奇幻、復古點陣、恐怖、未來五種風格；內建剪影背景或自己的圖，光點、雪、花瓣會飄，存成圖片或會動的 GIF、WebP、APNG |
@@ -438,7 +440,7 @@
 | [排序演出](https://tool-jx3.github.io/toolkit/tools/sort-reveal/) | 把圖切成直條、橫條或方塊打亂，再用十一種排序演算法（氣泡、插入、選擇、雞尾酒、希爾、堆積、合併、快速、基數、奇偶、猴子）一步一步拼回來；可以標出正在比較的兩條、加上資料面板與錯位的顏色，匯出 GIF、WebP、APNG 與跟著步驟響的聲音 |
 | [角色名冊](https://tool-jx3.github.io/toolkit/tools/pc-roster/) | 貼上 CCFOLIA 的角色（一次可以貼很多個）或自己填，把所有探索者排成一張表：照任何一欄排序、平均與最高最低、六版與七版都能放；另外有身高比較圖、單項排行、兩人以上的雷達圖。匯出圖片與 CSV |
 | [魔法學院入學測驗](https://tool-jx3.github.io/toolkit/tools/magic-school/) | 回答幾個問題就分到學院、測出三項資質，拿到寫著名字的錄取通知書：最多六個學院、十二題，每個選項要加誰的分自己定，算得出每個學院有多容易抽到。匯出每個學院的通知書與徽章、印出來用的題目卷、主持人計分表，與玩家自己作答、存下通知書的 HTML |
-| [角色閃卡](https://tool-jx3.github.io/toolkit/tools/holo-card/) | 把角色的圖做成收藏卡：六種卡框、稀有度、屬性、兩個招式與數值，再貼上八種閃膜（彩虹、星塵、碎冰、斜紋、同心圓、金箔、方格、極光）；匯出正面、背面、左右傾斜反光的動畫，與跟著手指轉動的 HTML |
+| [角色閃卡](https://tool-jx3.github.io/toolkit/tools/holo-card/) | 把角色的圖做成收藏卡：六種卡框、稀有度、屬性、兩個招式與數值，再貼上最多六層膜：六種材質（八種花樣的閃膜、金屬、拉絲金屬、亮粉、珍珠、局部上光），每一層各自選貼在哪裡（人物、背景、框和字、亮處、暗處、挑顏色、圖案、文字、遮罩圖、自己塗）、浮起來多少，四種燈光；匯出正面、背面、左右傾斜反光的動畫，與跟著手指轉動的 HTML |
 | [翻開的魔法書](https://tool-jx3.github.io/toolkit/tools/spell-book/) | 一本書打開、書頁一張張翻過、光點往上飛，頁面浮出咒文的名稱、說明、魔法陣或自己的圖；六種書皮、三種光點，紙的顏色與光的顏色都能改。匯出透明背景的 GIF、WebP、APNG 與打開後的一張圖 |
 | [可愛相框](https://tool-jx3.github.io/toolkit/tools/cute-frame/) | 少女風的透明相框：26 個範本（緞帶、愛心、蕾絲、櫻花、玫瑰、珍珠、羽翼、寶石、地雷系、黑玫瑰、貓咪…），角落 9 種、邊線 17 種、26 種圖案、底紙與 15 組配色自由搭配；9:16、4:5、3:4、1:1、16:9、4:3 或自訂尺寸，裝飾不會被拉長，六種尺寸可以一次打包；也能放照片、立繪直接套好，下面加一行字 |
 | [蠟筆插圖](https://tool-jx3.github.io/toolkit/tools/crayon-art/) | 蠟筆線加水彩的可愛插圖：20 張範本、45 隻現成的角色，身體、耳朵、花紋、頭髮、帽子、表情、衣服、手上拿的各自能換，63 種小物、43 種小塗鴉、手寫感的文字，在圖上直接拖曳擺放；也能用同樣質感的筆（蠟筆、圈起來塗色、水彩、腮紅、白粉筆）自己畫；背景、毛邊框、散落的小塗鴉、貼紙白邊都能調，可以輸出透明的圖、每個東西各一張，或線條輕輕抖動的 GIF、APNG、WebP |
@@ -728,6 +730,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `playing-cards` | [撲克牌](https://tool-jx3.github.io/toolkit/tools/playing-cards/) | （本站原創） |
 | `scene-backdrop` | [剪影背景](https://tool-jx3.github.io/toolkit/tools/scene-backdrop/) | （本站原創） |
 | `footprint-trail` | [足跡](https://tool-jx3.github.io/toolkit/tools/footprint-trail/) | （本站原創） |
+| `evidence-cards` | [線索卡與盤面](https://tool-jx3.github.io/toolkit/tools/evidence-cards/) | [Shadowgenic／カード・盤面デザイナー](https://shadowgenic.booth.pm/items/9530512)（只參考功能） |
 | `item-card` | [道具與怪物卡](https://tool-jx3.github.io/toolkit/tools/item-card/) | [crobi/rpg-cards](https://github.com/crobi/rpg-cards) |
 | `collage-set` | [拼貼場景組](https://tool-jx3.github.io/toolkit/tools/collage-set/) | （本站原創；內建圖片是大都會藝術博物館、克里夫蘭美術館、NASA 的公有領域收藏） |
 | `title-screen` | [遊戲標題畫面](https://tool-jx3.github.io/toolkit/tools/title-screen/) | （本站原創） |
