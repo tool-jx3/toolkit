@@ -512,3 +512,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | chara-totem、chara-prompt | 新工具「角色圖騰徽記」（使用者 2026-12-26 只貼了 VoxCat「符号化角色几何主义」的 X 貼文，解讀成站內要做得出這種風格的角色圖）；G3，零件全部自己畫，20 個範例角色、24 組配色、四種尺寸、隨機與鎖、提示詞；角色提示詞多一個畫風「幾何圖騰」 | ✅ |
 | limbus-mirror | 新工具「鏡牢攻略查詢」（使用者 2026-12-28 貼了介紹鏡牢攻略網站的 X 貼文，要參考開源專案做自己的繁中版，詞彙用自己的 limbus-translate）；G9，飾品 486、卡包 132、事件 221 頁、合成 61 種、星之恩惠、苦難、我的計畫；資料由 `web/scripts/limbus-mirror/build.mjs` 產生，繼承 CC BY-NC-SA 4.0 | ✅ |
 | game-vfx、共用層（ui/CameraPad 從 skill-fx 搬來） | 新工具「遊戲大招特效」（使用者 2026-12-28 只貼了 00GameDevs VFX Library 的網址，解讀成站內要有一樣的功能）；G2，107 種 three.js 特效（MIT，當 npm 套件用），每種自己的設定、整份換色、轉鏡頭、首尾相接的循環、鏡頭跟著飛、背景圖，匯出動圖、精靈圖、影片 | ✅ |
+| image-motion、共用層（ui/PictureMotion 的 `speed`、`maxBytesOptions`；ccfolia/cutins 的 `CutinFile.by`） | 補齊效果（使用者 2026-12-27 只貼了 Float 公開的 X 貼文，解讀成站內要有一樣的功能；加在現有的工具，不另開）：動作 25、效果 49、登場 55、退場 54、組合 34 種，自訂移動的路線、轉動的中心、效果用在哪一段、登場退場的顏色與圖案、背景、我的組合、預覽速度、檔案上限。舊存檔照常打開 | ✅ |

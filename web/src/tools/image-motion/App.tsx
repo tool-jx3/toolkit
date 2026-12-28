@@ -2,8 +2,20 @@
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { type ReactNode, useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
+import { POP_SHAPES, popShapeName } from '@/core/popfx';
 import { charmOptions, METAL_LABEL, METALS } from '@/core/vector/charms';
-import { Button, Field, FontPicker, IconButton, Notice, Section, Slider, Tabs, Toggle } from '@/ui';
+import {
+  Button,
+  Chips,
+  Field,
+  FontPicker,
+  IconButton,
+  Notice,
+  Section,
+  Slider,
+  Tabs,
+  Toggle,
+} from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
@@ -11,10 +23,13 @@ import { EffectGrid } from '@/ui/EffectGrid';
 import { PictureMotionExport, PictureMotionStage, useClipPlayback } from '@/ui/PictureMotion';
 import { ThumbToggles } from '@/ui/ThumbToggles';
 import { usePictureFonts } from '@/ui/usePictureFonts';
+import { MineSection, type Painter } from './MineSection';
 import {
   assets,
+  BACKGROUNDS,
   EASES,
   type EffectItem,
+  entryColor,
   FITS,
   imageIds,
   MAX_EFFECT_TIMES,
@@ -26,7 +41,8 @@ import {
   SPOTS,
   tool,
 } from './model';
-import { applyPreset, PRESETS, type Preset, presetPatch } from './presets';
+import { PathField } from './PathField';
+import { applyPart, PRESETS, type Preset, partPatch } from './presets';
 import {
   EFFECT_IDS,
   EFFECTS,
@@ -40,9 +56,14 @@ import {
   type MotionId,
   type MotionItem,
   OUT_IDS,
+  OWN_EASE,
+  PHASES,
+  type Phase,
+  PIVOTS,
 } from './rules';
 import { type Art, motionClip, thumbPainter, timingOf, tiny } from './scene';
 import {
+  BACKDROP_LABEL,
   EASE_LABEL,
   EFFECT_GROUP,
   EFFECT_LABEL,
@@ -53,6 +74,8 @@ import {
   MOTION_GROUP,
   MOTION_LABEL,
   OUT_LABEL,
+  PHASE_LABEL,
+  PIVOT_LABEL,
   S,
   SOURCE_LABEL,
   SPOT_LABEL,
@@ -64,7 +87,10 @@ const opts = <V extends string>(list: readonly V[], label: Record<V, string>) =>
   list.map((value) => ({ value, label: label[value] }));
 const EASE_OPTIONS = opts(EASES, EASE_LABEL);
 const COLORS = [256, 128, 64, 0] as const;
+/** CCFOLIA 的切入 1 MB、其他圖片 5 MB */
+const LIMITS = [0, 1_000_000, 3_000_000, 5_000_000, 10_000_000] as const;
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOTIF_OPTIONS = POP_SHAPES.map((value) => ({ value, label: popShapeName(value) }));
 const THUMB = { fps: 12, period: 1.8 };
 
 const MOTION_OPTIONS = MOTION_IDS.map((value) => ({
@@ -93,7 +119,7 @@ interface Demo {
   setPlaying: (v: boolean) => void;
 }
 type Patch<V extends string> = (v: V) => Partial<MotionDoc>;
-const presetThumb: Patch<string> = (id) => presetPatch(presetOf(id));
+const presetThumb: Patch<string> = (id) => partPatch(presetOf(id).part);
 /* 幅度太小在縮圖上看不出來，示範時放大一點 */
 const motionThumb: Patch<MotionId> = (id) => {
   const m = newMotion(id);
@@ -102,13 +128,15 @@ const motionThumb: Patch<MotionId> = (id) => {
     motions: [{ ...m, amount: unit === '%' ? m.amount * 1.8 : m.amount }],
     pathX: 40,
     pathY: 0,
-    pathBack: true,
+    pathWay: 'back',
+    pathFace: 'keep',
     main: THUMB.period,
   };
 };
 const effectThumb: Patch<EffectId> = (id) => ({
   effects: [newEffect(id)],
-  motions: id === 'after' ? [{ ...newMotion('leftright'), amount: 22 }] : [],
+  /* 殘影、動態模糊要在動才看得到 */
+  motions: id === 'after' || id === 'mblur' ? [{ ...newMotion('leftright'), amount: 22 }] : [],
   main: THUMB.period,
 });
 const inThumb: Patch<EntryId> = (id) => ({
@@ -132,6 +160,16 @@ function useThumb<V extends string>(art: Art, patch: Patch<V>) {
     [art, source, charm, metal, patch],
   );
 }
+/** 用現在的圖畫「我的組合」 */
+function usePainter(art: Art): Painter {
+  const source = tool.use((d) => d.source);
+  const charm = tool.use((d) => d.charm);
+  const metal = tool.use((d) => d.metal);
+  return useCallback(
+    (patch) => thumbPainter<'mine'>({ ...tool.initial(), source, charm, metal }, art, patch),
+    [art, source, charm, metal],
+  );
+}
 function PlayToggle({ demo }: { demo: Demo }) {
   return (
     <Button size="sm" pressed={demo.playing} onClick={() => demo.setPlaying(!demo.playing)}>
@@ -148,7 +186,10 @@ function PictureTab({ demo }: { demo: Demo }) {
   const back = tool.use((d) => d.back);
   const fit = tool.use((d) => d.fit);
   const flips = tool.use((d) => d.motions.some((m) => MOTIONS[m.id].group === 'flip'));
+  const backdrop = tool.use((d) => d.backdrop);
+  const backdropImage = tool.use((d) => d.backdropImage);
   const thumb = useThumb(demo.art, presetThumb);
+  const painter = usePainter(demo.art);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="要動的圖" persistKey="image-motion:picture">
@@ -201,7 +242,7 @@ function PictureTab({ demo }: { demo: Demo }) {
           items={PRESET_ITEMS}
           value={null}
           onValueChange={(id) => {
-            if (id) tool.edit((d) => applyPreset(d, presetOf(id)));
+            if (id) tool.edit((d) => applyPart(d, presetOf(id).part));
           }}
           draw={thumb}
           thumbWidth={132}
@@ -212,6 +253,7 @@ function PictureTab({ demo }: { demo: Demo }) {
           stillTime={0.62}
         />
       </Section>
+      <MineSection painter={painter} />
       <Section title="大小" persistKey="image-motion:size">
         <F.Slide
           label="圖的長邊"
@@ -228,6 +270,35 @@ function PictureTab({ demo }: { demo: Demo }) {
             <F.Num label="寬" min={32} max={1920} unit="px" {...F.on('width')} />
             <F.Num label="高" min={32} max={1920} unit="px" {...F.on('height')} />
           </>
+        )}
+        {fit !== 'auto' && (
+          <>
+            <F.Slide label="圖往右移" min={-100} max={100} unit="%" {...F.on('shiftX')} />
+            <F.Slide label="圖往下移" min={-100} max={100} unit="%" {...F.on('shiftY')} />
+          </>
+        )}
+      </Section>
+      <Section title="背景" persistKey="image-motion:backdrop">
+        <F.Seg
+          label="背景"
+          hint="會跟著匯出。要疊在別的畫面上就選透明。"
+          {...F.on('backdrop')}
+          options={opts(BACKGROUNDS, BACKDROP_LABEL)}
+        />
+        {backdrop === 'color' && <F.Color label="背景的顏色" {...F.on('backdropColor')} />}
+        {backdrop === 'image' && (
+          <Field label="背景的圖" hint="會填滿畫面，多的切掉。">
+            <DocImage
+              library="photo"
+              assets={assets}
+              value={backdropImage}
+              onChange={(v) =>
+                tool.edit((d) => {
+                  d.backdropImage = v;
+                })
+              }
+            />
+          </Field>
         )}
       </Section>
       <PlaySection />
@@ -283,7 +354,9 @@ function EntryTab({ side, demo }: { side: 'in' | 'out'; demo: Demo }) {
   const isIn = side === 'in';
   const kind = tool.use((d) => (isIn ? d.inKind : d.outKind));
   const thumb = useThumb(demo.art, isIn ? inThumb : outThumb);
-  const own = kind === 'pop' || kind === 'drop' || kind === 'hang';
+  const own = OWN_EASE.has(kind);
+  const color = tool.use((d) => entryColor(kind, isIn ? d.inColor : d.outColor));
+  const moving = tool.use((d) => d.motions.length > 0);
   const name = isIn ? '登場' : '退場';
   return (
     <Section title={name} fixed actions={<PlayToggle demo={demo} />}>
@@ -300,6 +373,26 @@ function EntryTab({ side, demo }: { side: 'in' | 'out'; demo: Demo }) {
           {!own && (
             <F.Pick label="快慢" {...F.on(isIn ? 'inEase' : 'outEase')} options={EASE_OPTIONS} />
           )}
+          {kind === 'motif' && (
+            <F.Pick label="圖案" {...F.on(isIn ? 'inMotif' : 'outMotif')} options={MOTIF_OPTIONS} />
+          )}
+          {color !== null && (
+            <F.Color
+              label="顏色"
+              get={(d) => entryColor(kind, isIn ? d.inColor : d.outColor) ?? ''}
+              set={(d, v) => {
+                if (isIn) d.inColor = v;
+                else d.outColor = v;
+              }}
+            />
+          )}
+          {moving && (
+            <F.Switch
+              label={`${name}時動作繼續`}
+              hint={isIn ? '關掉時，到位之後才開始動。' : '關掉時，先停住再退場。'}
+              {...F.on(isIn ? 'inMoves' : 'outMoves')}
+            />
+          )}
         </>
       )}
       <EffectGrid
@@ -309,8 +402,9 @@ function EntryTab({ side, demo }: { side: 'in' | 'out'; demo: Demo }) {
         onValueChange={(v) => {
           if (v)
             tool.edit((d) => {
-              if (isIn) d.inKind = v;
-              else d.outKind = v;
+              /* 每一種有自己的預設顏色，換了就用新的 */
+              if (isIn) Object.assign(d, { inKind: v, inColor: '' });
+              else Object.assign(d, { outKind: v, outColor: '' });
             });
         }}
         draw={thumb}
@@ -372,13 +466,7 @@ function MotionCard({ item }: { item: MotionItem }) {
           />
         </Row>
       )}
-      {item.id === 'path' && (
-        <>
-          <F.Slide label="往右" min={-150} max={150} unit="%" {...F.on('pathX')} />
-          <F.Slide label="往下" min={-150} max={150} unit="%" {...F.on('pathY')} />
-          <F.Switch label="走過去再走回來" {...F.on('pathBack')} />
-        </>
-      )}
+      {item.id === 'path' && <PathField />}
       <Row label={spec.group === 'shake' && item.id !== 'hit' ? '晃幾下' : '次數'}>
         <Slider
           min={1}
@@ -392,6 +480,16 @@ function MotionCard({ item }: { item: MotionItem }) {
     </div>
   );
 }
+/** 看「轉動的中心」的動作 */
+const PIVOTED: ReadonlySet<MotionId> = new Set([
+  'spin',
+  'turnback',
+  'sway',
+  'breathe',
+  'heartbeat',
+  'jelly',
+  'wind',
+]);
 function MotionTab({ demo }: { demo: Demo }) {
   const motions = tool.use((d) => d.motions);
   const thumb = useThumb(demo.art, motionThumb);
@@ -421,6 +519,14 @@ function MotionTab({ demo }: { demo: Demo }) {
           <>
             <F.Pick label="快慢" {...F.on('ease')} options={EASE_OPTIONS} />
             <F.Switch label="反方向" {...F.on('reverse')} />
+            {motions.some((m) => PIVOTED.has(m.id)) && (
+              <F.Seg
+                label="轉動的中心"
+                hint="搖晃、旋轉、放大縮小以哪裡為準。"
+                {...F.on('pivot')}
+                options={opts(PIVOTS, PIVOT_LABEL)}
+              />
+            )}
             {motions.map((m) => (
               <MotionCard key={m.id} item={m} />
             ))}
@@ -455,10 +561,13 @@ function MotionTab({ demo }: { demo: Demo }) {
 
 /* ---------- 效果 ---------- */
 
+/** 亂數是用來讓光忽明忽暗的效果 */
+const FLICKER: ReadonlySet<EffectId> = new Set(['outline', 'tint', 'vivid', 'edges']);
 function EffectCard({ item, index, count }: { item: EffectItem; index: number; count: number }) {
   const spec = EFFECTS[item.id];
   const name = EFFECT_LABEL[item.id];
   const at = (d: MotionDoc) => d.effects.find((v) => v.id === item.id) ?? item;
+  const parts = tool.use((d) => d.inKind !== 'none' || d.outKind !== 'none');
   const swap = (by: 1 | -1) =>
     tool.edit((d) => {
       const [v] = d.effects.splice(index, 1);
@@ -518,7 +627,7 @@ function EffectCard({ item, index, count }: { item: EffectItem; index: number; c
           )}
           {spec.random !== undefined && (
             <F.Slide
-              label={item.id === 'outline' ? '忽明忽暗' : '不規則'}
+              label={FLICKER.has(item.id) ? '忽明忽暗' : '不規則'}
               min={0}
               max={100}
               unit="%"
@@ -526,6 +635,23 @@ function EffectCard({ item, index, count }: { item: EffectItem; index: number; c
             />
           )}
           {spec.color && <F.Color label="顏色" {...bind('color')} />}
+          {parts && (
+            <Field label="用在哪一段">
+              <Chips
+                aria-label={`「${name}」用在哪一段`}
+                items={PHASES.map((value) => ({ value, label: PHASE_LABEL[value] }))}
+                values={item.phases}
+                onPick={(v) =>
+                  tool.edit((d) => {
+                    const now = at(d).phases;
+                    const next = PHASES.filter((p) => (p === (v as Phase)) !== now.includes(p));
+                    /* 至少留一段 */
+                    if (next.length) bind('phases').set(d, next);
+                  })
+                }
+              />
+            </Field>
+          )}
         </>
       )}
     </div>
@@ -655,9 +781,13 @@ export function App() {
   );
   const front = (d.image && bitmaps.get(d.image.id)) || null;
   const back = (d.back && bitmaps.get(d.back.id)) || null;
+  const backdrop = (d.backdropImage && bitmaps.get(d.backdropImage.id)) || null;
   const fonts = usePictureFonts(d.text ? [[d.font.family, d.font.weight]] : [], d.text);
   // biome-ignore lint/correctness/useExhaustiveDependencies: fonts 變了要重畫
-  const clip = useMemo(() => motionClip(d, { front, back }), [d, front, back, fonts]);
+  const clip = useMemo(
+    () => motionClip(d, { front, back }, backdrop),
+    [d, front, back, backdrop, fonts],
+  );
   const small = useMemo<Art>(
     () => ({ front: tiny(front, 160), back: tiny(back, 160) }),
     [front, back],
@@ -704,6 +834,7 @@ export function App() {
                   colorOptions={COLORS}
                   webpQuality={0.8}
                   sequence
+                  maxBytesOptions={LIMITS}
                 />
               ),
             },
@@ -724,6 +855,7 @@ export function App() {
             playback={playback}
             label={`${S.name}預覽`}
             testId="motion-canvas"
+            speed
             surface="plain"
             defaultBackground={{ kind: 'dark' }}
           />
