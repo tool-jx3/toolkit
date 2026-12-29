@@ -59,7 +59,7 @@ import { BROW_KINDS, type Expression, EYE_SHAPES, LASHES, MARKS, MOUTHS, NOSES }
 import { EARS, HEAD_KEYS } from './head';
 import { KITS } from './kit';
 import { BodySizes, BodySource, FACE_SIZES, SizeSlides, useBodyKind } from './LoadBody';
-import { OwnPieces } from './LoadPieces';
+import { LookPick, OwnPieces } from './LoadPieces';
 import { type AvatarDoc, MAX_KEPT, poseFrom, stanceOf, tool } from './model';
 import { faceOf, MOODS } from './moods';
 import { Output } from './Output';
@@ -643,6 +643,7 @@ function HairTab() {
   const own = tool.use((d) => (d.now.own.hair && !d.now.own.hair.both ? d.now.own.hair.name : ''));
   return (
     <Col>
+      <LookPick use="hair" />
       <OwnPieces use="hair" />
       {own ? (
         <Notice
@@ -993,9 +994,10 @@ function FabricPart({ slot }: { slot: ClothSlot }) {
 }
 function WearTab() {
   const slot = useView((s) => s.data.slot);
-  const off = tool.use((d) => d.now.own.wear.some((w) => w.off.includes(slot)));
+  const off = tool.use((d) => d.now.own.wear.find((w) => w.off.includes(slot))?.name);
   return (
     <Col>
+      <LookPick use="wear" />
       <OwnPieces use="wear" />
       <Section title="整身配色" persistKey={K('palette')} defaultOpen={false}>
         <div className="grid grid-cols-2 gap-2">
@@ -1041,7 +1043,7 @@ function WearTab() {
             </Button>
           }
         >
-          穿了載入的衣服，內建的{L.SLOT_LABEL[slot]}先脫掉了。
+          穿了「{off}」，內建的{L.SLOT_LABEL[slot]}先脫掉了。
         </Notice>
       ) : null}
       <Section title={`${L.SLOT_LABEL[slot]}的款式`} fixed>

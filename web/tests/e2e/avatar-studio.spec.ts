@@ -825,6 +825,52 @@ test('Siroino 素體：自己的滑桿、換回 VRoid 素體、重新整理還�
   expect(errors).toEqual([]);
 });
 
+test('整頂髮型與整套服裝：分開選、拿掉一塊、換一套、存 VRM、重新整理還在、拿掉', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await tab(page, '頭髮');
+  await radio(page, '貓耳雙馬尾');
+  await expect(page.getByText('瀏海往上收', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('現在戴的是「貓耳雙馬尾」', { exact: false })).toBeVisible();
+  await tab(page, '衣服');
+  await radio(page, '禮服洋裝');
+  await expect(page.getByText('寬鬆', { exact: true }).first()).toBeVisible({ timeout: 30_000 });
+  await radio(page, '黑色長大衣');
+  const parts = page.getByRole('group', { name: '要用哪幾塊' });
+  await expect(parts.getByRole('button', { name: '褲襪' })).toBeVisible({ timeout: 30_000 });
+  /* 內建的整套一次只穿一套 */
+  await expect(parts).toHaveCount(1);
+  await parts.getByRole('button', { name: '鞋子' }).click();
+  await ready(page);
+
+  await output(page, '3D 檔');
+  /* 內建的沒有使用條件要看 */
+  await expect(page.getByText('載入的髮型與服裝的使用條件')).toHaveCount(0);
+  const { bytes } = await save(page, '匯出 VRM');
+  const j = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+  expect(j.extensions.VRMC_vrm.meta.creditNotation).not.toBe('required');
+
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await ready(page);
+  await tab(page, '衣服');
+  await expect(page.getByRole('radio', { name: '黑色長大衣' })).toBeChecked();
+  await expect(parts.getByRole('button', { name: '鞋子' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+    { timeout: 30_000 },
+  );
+  await radio(page, '不穿');
+  await expect(parts).toHaveCount(0);
+  await tab(page, '頭髮');
+  await expect(page.getByRole('radio', { name: '貓耳雙馬尾' })).toBeChecked();
+  await radio(page, '不用');
+  await expect(page.getByText('現在戴的是', { exact: false })).toHaveCount(0);
+  await ready(page);
+  expect(errors).toEqual([]);
+});
+
 visualTests(ID, async (page) => {
   await ready(page);
   await page.waitForTimeout(500);
