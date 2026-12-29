@@ -798,6 +798,33 @@ test('VRoid 素體：男女、身材、膚色、眼睛、存成 VRM', async ({ p
   expect(errors).toEqual([]);
 });
 
+test('Siroino 素體：自己的滑桿、換回 VRoid 素體、重新整理還在', async ({ page }) => {
+  const errors = await open(page);
+  await tab(page, '身體');
+  await radio(page, 'Siroino 素體');
+  for (const name of ['手臂粗細', '胸部', '腰和軀幹', '臀部', '腿的粗細'])
+    await expect(page.getByRole('slider', { name })).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByRole('slider', { name: '胖瘦' })).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: '男性' })).toHaveCount(0);
+  await ready(page);
+  const hip = page.getByRole('slider', { name: '臀部' });
+  await hip.focus();
+  await page.keyboard.press('Home');
+  await expect(hip).toHaveAttribute('aria-valuenow', '-100');
+  await ready(page);
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await ready(page);
+  await tab(page, '身體');
+  await expect(page.getByRole('radio', { name: 'Siroino 素體' })).toBeChecked();
+  await expect(hip).toHaveAttribute('aria-valuenow', '-100');
+  await radio(page, 'VRoid 素體');
+  await expect(page.getByRole('radio', { name: '女性' })).toBeChecked();
+  await expect(page.getByRole('slider', { name: '胖瘦' })).toBeVisible();
+  await ready(page);
+  expect(errors).toEqual([]);
+});
+
 visualTests(ID, async (page) => {
   await ready(page);
   await page.waitForTimeout(500);

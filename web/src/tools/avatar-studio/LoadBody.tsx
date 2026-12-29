@@ -21,7 +21,7 @@ import { tool } from './model';
 import { RealState } from './RealBody';
 import { useReal } from './real/store';
 import { SIZE_LABEL } from './strings';
-import { VroidState } from './VroidBody';
+import { setSex, VroidState } from './VroidBody';
 import { useVroid } from './vroid/store';
 
 const F = createDocFields(tool);
@@ -177,32 +177,41 @@ export function SizeSlides({
   });
 }
 
-/** 身體分頁最上面：用內建的還是載入的 */
+/** 身體分頁最上面：用內建的還是載入的。Siroino 素體和 VRoid 素體是同一種資料，只差選哪一個 */
+type Choice = BodyKind | 'siroino';
 export function BodySource() {
-  const want = tool.use((d): BodyKind => (d.now.loaded.on ? d.now.loaded.kind : 'plain'));
+  const want = tool.use(({ now: { loaded: l } }): Choice => {
+    if (!l.on) return 'plain';
+    return l.kind === 'vroid' && l.vroid.sex === 'siroino' ? 'siroino' : l.kind;
+  });
   const on = want === 'anime';
   const { state, note } = useModel();
   const confirm = useConfirm();
   return (
     <Section title="用哪個身體" persistKey={K('body-source')}>
-      <Segmented<BodyKind>
+      <Segmented<Choice>
         aria-label="用哪個身體"
-        fullWidth
+        columns={3}
         value={want}
         onValueChange={(v) =>
           tool.edit((d) => {
-            d.now.loaded.on = v !== 'plain';
-            if (v !== 'plain') d.now.loaded.kind = v;
+            const { loaded } = d.now;
+            loaded.on = v !== 'plain';
+            if (v === 'plain') return;
+            loaded.kind = v === 'siroino' ? 'vroid' : v;
+            if (v === 'siroino') setSex(loaded.vroid, 'siroino');
+            else if (v === 'vroid' && want === 'siroino') setSex(loaded.vroid, 'female');
           })
         }
         options={[
           { value: 'plain', label: '內建' },
           { value: 'vroid', label: 'VRoid 素體' },
+          { value: 'siroino', label: 'Siroino 素體' },
           { value: 'anime', label: '動漫人體' },
           { value: 'real', label: '寫實人體' },
         ]}
       />
-      {want === 'vroid' ? <VroidState /> : null}
+      {want === 'vroid' || want === 'siroino' ? <VroidState /> : null}
       {want === 'real' ? <RealState /> : null}
       {on && state !== 'ready' ? <Steps /> : null}
       {on && state === 'ready' ? (

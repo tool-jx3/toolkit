@@ -272,7 +272,11 @@ export function dressUp(order: Order, coarse = false): Wardrobe {
       garment: makeSuit(
         tailor('suit'),
         bare ? own?.body.geo : undefined,
-        own?.arms && { arms: own.arms, bind: rideOn(own.body.geo, own.body.skin) },
+        own?.arms && {
+          arms: own.arms,
+          strap: own.strap ?? 0,
+          bind: rideOn(own.body.geo, own.body.skin),
+        },
       ),
     });
   list.push({ slot: 'socks', garment: makeSocks(tailor('socks'), o.socks) });

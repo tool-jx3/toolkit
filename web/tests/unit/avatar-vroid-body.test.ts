@@ -1,4 +1,4 @@
-/** 立體捏角色的 VRoid 素體：資料檔、身材、穿衣服、表情、存檔。 */
+/** 立體捏角色的 VRoid 素體與 Siroino 素體：資料檔、身材、穿衣服、表情、存檔。 */
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { amountsOf, faceWith } from '@/tools/avatar-studio/anime/face';
@@ -8,11 +8,13 @@ import { dressUp } from '@/tools/avatar-studio/dress';
 import { NEUTRAL } from '@/tools/avatar-studio/face';
 import { finer, type Geo, keep } from '@/tools/avatar-studio/mesh';
 import { MOODS } from '@/tools/avatar-studio/moods';
-import { setVroidFile, vroidBody } from '@/tools/avatar-studio/vroid/person';
+import { setVroidFile, shaped, vroidBody } from '@/tools/avatar-studio/vroid/person';
 import {
+  fits,
   plainVroid,
   SEXES,
   type Sex,
+  SHAPE_OF,
   VROID_KEYS,
   VROID_LIMITS,
   type VroidBody,
@@ -82,19 +84,71 @@ describe('身材', () => {
       expect(names).not.toContain('body');
     }
   });
-  it('每一支滑桿都有變化；男性沒有胸部的點', () => {
+  it.each(['female', 'siroino'] as const)('%s：用得到的滑桿都有變化，用不到的沒有', (sex) => {
+    const plain = plainVroid(sex);
     for (const k of VROID_KEYS)
       for (const side of [1, 2] as const) {
-        const a = made(plainVroid()).body.geo.position;
-        const b = made({ ...plainVroid(), [k]: VROID_LIMITS[k][side] });
+        const a = made(plain).body.geo.position;
+        const b = made({ ...plain, [k]: VROID_LIMITS[k][side] });
         const far = a.reduce(
           (m, v, i) => Math.max(m, Math.abs(v - (b.body.geo.position[i] as number))),
           0,
         );
         /* 身高只換比例尺，畫面上的單位都一樣高 */
-        if (k === 'height') expect(b.figure).not.toEqual(made(plainVroid()).figure);
+        if (k === 'height') expect(b.figure).not.toEqual(made(plain).figure);
+        else if (!fits(k, sex)) expect(far, `${k} ${side}`).toBe(0);
         else expect(far, `${k} ${side}`).toBeGreaterThan(0.5);
       }
+  });
+});
+
+describe('Siroino 素體', () => {
+  const t = new VroidTable(bytes('siroino'));
+  const body = t.parts.find((p) => p.name === 'body')?.index as Uint32Array;
+  const spot = (i: number) =>
+    [...t.points.subarray(i * 3, i * 3 + 3)].map((v) => Math.round(v * 5000)).join();
+  it('脖子接起來沒有洞：每一條邊都有兩個三角形，只有臉和手腳以外的邊界例外', () => {
+    const edges = new Map<string, { n: number; y: number }>();
+    const all = [...body, ...t.parts.slice(1, 3).flatMap((p) => [...p.index])];
+    for (let i = 0; i < all.length; i += 3)
+      for (let k = 0; k < 3; k++) {
+        const [a, b] = [all[i + k] as number, all[i + ((k + 1) % 3)] as number];
+        const id = [spot(a), spot(b)].sort().join('|');
+        const y = ((t.points[a * 3 + 1] as number) + (t.points[b * 3 + 1] as number)) / 2;
+        edges.set(id, { n: (edges.get(id)?.n ?? 0) + 1, y });
+      }
+    /* 脖子這一段 */
+    const open = [...edges.values()].filter((e) => e.n === 1 && e.y > 1.28 && e.y < 1.35);
+    expect(open).toEqual([]);
+  });
+  it('接縫的面朝外', () => {
+    const at = (i: number) => [...t.points.subarray(i * 3, i * 3 + 3)] as [number, number, number];
+    let count = 0;
+    for (let i = 0; i < body.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => at(body[i + k] as number)) as [
+        [number, number, number],
+        [number, number, number],
+        [number, number, number],
+      ];
+      const y = (a[1] + b[1] + c[1]) / 3;
+      if (y < 1.325 || y > 1.345) continue;
+      count++;
+      const [u, v] = [b.map((q, k) => q - (a[k] as number)), c.map((q, k) => q - (a[k] as number))];
+      const [ux, uy, uz] = u as [number, number, number];
+      const [vx, vy, vz] = v as [number, number, number];
+      const out = (uy * vz - uz * vy) * a[0] + (ux * vy - uy * vx) * (a[2] + 0.01);
+      if (out < -1e-9) throw new Error(`面朝裡 ${a}`);
+    }
+    expect(count).toBeGreaterThan(20);
+  });
+  it('每一種體型變形都在，法線還是單位長', () => {
+    for (const n of Object.values(SHAPE_OF))
+      for (const end of ['Less', 'More']) expect(t.shapes.map((s) => s.name)).toContain(n + end);
+    const { normal } = shaped(t, edge('siroino', 2));
+    for (const i of new Set(body)) {
+      const l = Math.hypot(...normal.subarray(i * 3, i * 3 + 3));
+      if (Math.abs(l - 1) > 0.03) throw new Error(`法線 ${l}`);
+    }
   });
 });
 
@@ -144,7 +198,7 @@ describe('做成這個工具的人', () => {
       /* 每一套都看過，這裡只留幾套，不然要跑很久 */
       if (seen.has(key) || seen.size > 5) continue;
       seen.add(key);
-      const vroid = plainVroid(SEXES[seen.size % 2]);
+      const vroid = plainVroid(SEXES[seen.size % 3]);
       const w = dressUp({ body: a.body, outfit: a.outfit, anime: null, vroid }, true);
       expect(w.face).toBeTruthy();
       expect(w.clothes.some((p) => p.slot === 'suit')).toBe(true);
@@ -157,7 +211,7 @@ describe('做成這個工具的人', () => {
     outfit.top.on = false;
     outfit.bottom.kind = 'none';
     outfit.outer.kind = 'none';
-    for (const s of [plainVroid('female'), plainVroid('male'), edge('female', 2)]) {
+    for (const s of [...SEXES.map((x) => plainVroid(x)), edge('female', 2), edge('siroino', 2)]) {
       const w = dressUp({ body: a.body, outfit, anime: null, vroid: s }, true);
       const suit = w.clothes.find((p) => p.slot === 'suit')?.parts[0]?.geo.position;
       if (!suit) throw new Error('沒有打底的衣服');

@@ -18,6 +18,8 @@ export interface AnimeBody {
   face: AnimeFace;
   /** 每一點原本有多少跟著手臂（點很少的模型，打底的衣服照它決定袖口） */
   arms?: Float32Array;
+  /** 打底背心的肩帶往脖子加寬（每往外 1 公分，領口多高幾公分） */
+  strap?: number;
 }
 
 let library: Library | null = null;

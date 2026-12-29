@@ -1,12 +1,12 @@
 /** VRoid 素體 → 這個工具穿衣服、做表情要的東西（和載入的人體同一種格式）。在背景做。 */
-import { Matrix4, Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { AnimeFace, FaceMove } from '../anime/face';
 import { crestOf, type Measurable, moldOf } from '../anime/mold';
 import { type AnimeBody, figureFrom, handsOf, settle, weigh } from '../anime/person';
 import type { Geo } from '../mesh';
 import { blendBind } from '../real/person';
 import { binder, rigOf, tMatrices } from '../rig';
-import type { Sex, VroidBody } from './sizes';
+import { fits, type Sex, SHAPE_OF, type VroidBody } from './sizes';
 import { VroidTable } from './table';
 
 const tables = new Map<Sex, VroidTable>();
@@ -57,7 +57,7 @@ export function shaper(t: VroidTable, s: VroidBody) {
     'head',
     'chest',
   ].map(joint) as [V3, V3, V3, V3, V3, V3, V3, V3];
-  const pct = (k: Exclude<keyof VroidBody, 'sex'>) => s[k] / 100;
+  const pct = (k: Exclude<keyof VroidBody, 'sex'>) => (fits(k, s.sex) ? s[k] / 100 : 1);
   const [leg, long, wide, thick, big] = [
     pct('leg'),
     pct('arm'),
@@ -142,9 +142,85 @@ export function vroidBody(s: VroidBody): AnimeBody | null {
   return out;
 }
 
+/** 加上體型的變形；動到的地方法線跟著轉 */
+export function shaped(
+  t: VroidTable,
+  s: VroidBody,
+): { points: Float32Array; normal: Float32Array } {
+  const points = t.points.slice();
+  const normal = t.normal.slice();
+  const moved = new Set<number>();
+  for (const [k, name] of Object.entries(SHAPE_OF) as [keyof typeof SHAPE_OF, string][]) {
+    const v = fits(k, s.sex) ? s[k] / 100 : 0;
+    const shape = v && t.shapes.find((m) => m.name === `${name}${v < 0 ? 'Less' : 'More'}`);
+    if (!shape) continue;
+    shape.point.forEach((i, q) => {
+      moved.add(i);
+      for (let j = 0; j < 3; j++)
+        points[i * 3 + j] =
+          (points[i * 3 + j] as number) + (shape.move[q * 3 + j] as number) * Math.abs(v);
+    });
+  }
+  if (!moved.size) return { points, normal };
+  const body = t.parts.find((p) => p.name === 'body')?.index ?? new Uint32Array();
+  const was = smoothNormals(t.points, t.points, body);
+  const now = smoothNormals(points, t.points, body);
+  const turn = new Quaternion();
+  const [a, b] = [new Vector3(), new Vector3()];
+  for (const i of moved) {
+    a.fromArray(was, i * 3);
+    b.fromArray(now, i * 3);
+    if (!a.lengthSq() || !b.lengthSq()) continue;
+    turn.setFromUnitVectors(a, b);
+    a.fromArray(normal, i * 3)
+      .applyQuaternion(turn)
+      .toArray(normal, i * 3);
+  }
+  return { points, normal };
+}
+/** 照三角形算的法線；same 裡位置一樣的點當成同一點，貼圖的接縫才不會有折線 */
+function smoothNormals(at: Float32Array, same: Float32Array, index: Uint32Array): Float32Array {
+  const first = new Map<string, number>();
+  const one = new Map<number, number>();
+  for (const i of index) {
+    if (one.has(i)) continue;
+    const id = same.subarray(i * 3, i * 3 + 3).join();
+    if (!first.has(id)) first.set(id, i);
+    one.set(i, first.get(id) as number);
+  }
+  const sum = new Float32Array(at.length);
+  const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
+  for (let t = 0; t < index.length; t += 3) {
+    const tri = [index[t], index[t + 1], index[t + 2]] as [number, number, number];
+    a.fromArray(at, tri[0] * 3);
+    b.fromArray(at, tri[1] * 3).sub(a);
+    c.fromArray(at, tri[2] * 3).sub(a);
+    b.cross(c);
+    for (const i of tri) {
+      const k = (one.get(i) as number) * 3;
+      sum[k] = (sum[k] as number) + b.x;
+      sum[k + 1] = (sum[k + 1] as number) + b.y;
+      sum[k + 2] = (sum[k + 2] as number) + b.z;
+    }
+  }
+  const out = new Float32Array(at.length);
+  for (const [i, k] of one)
+    a.fromArray(sum, k * 3)
+      .normalize()
+      .toArray(out, i * 3);
+  return out;
+}
+
+/** 打底的背心在哪裡開袖口：T 字站姿時斜斜的一刀（超過 0.5 的地方不蓋） */
+const sleeve = ([x, y]: V3, arm: V3): number => {
+  const cut = arm[0] - 0.014 + Math.max(0, arm[1] - 0.05 - y) * 1.2;
+  return clamp(0.5 + (Math.abs(x) - cut) / 0.05, 0, 1);
+};
+
 function build(t: VroidTable, s: VroidBody, id: string): AnimeBody {
   const n = t.count;
   const shape = shaper(t, s);
+  const bare = shaped(t, s);
   const groups = t.bones.map(groupOf);
   const shares = Array.from({ length: n }, (_, i) => {
     const w = none();
@@ -158,7 +234,7 @@ function build(t: VroidTable, s: VroidBody, id: string): AnimeBody {
   let top = 0;
   for (let i = 0; i < n; i++) {
     const p = shape(
-      [...t.points.subarray(i * 3, i * 3 + 3)] as V3,
+      [...bare.points.subarray(i * 3, i * 3 + 3)] as V3,
       shares[i] as Share,
       t.bust[i] as number,
     );
@@ -218,7 +294,7 @@ function build(t: VroidTable, s: VroidBody, id: string): AnimeBody {
   const moves = rigOf(figure).matrices.map((m, i) =>
     m.clone().multiply((flat[i] as Matrix4).clone().invert()),
   );
-  const normal = t.normal.slice();
+  const { normal } = bare;
   const k = unit * 100 * tall;
   const rows = t.moves.map((m) => {
     const all = new Float32Array(n * 3);
@@ -252,12 +328,19 @@ function build(t: VroidTable, s: VroidBody, id: string): AnimeBody {
   const body = Uint32Array.from(listOf('body', 'scalp'));
   const geo: Geo = { position, normal, uv: t.uv, index: body };
   mold.crest = crestOf(position, [...body, ...listOf('head')], mold.metrics);
+  const armpit = t.joints.find((j) => j.name === 'leftUpperArm')?.at as V3;
   const out: AnimeBody = {
     figure,
     body: { geo, skin },
     hands: handsOf(geo, skin),
     face: faceOf(t, id, geo, skin, rows),
-    arms: Float32Array.from(shares, (w) => w.arm + w.hand),
+    arms:
+      s.sex === 'siroino'
+        ? Float32Array.from({ length: n }, (_, i) =>
+            sleeve([...t.points.subarray(i * 3, i * 3 + 3)] as V3, armpit),
+          )
+        : Float32Array.from(shares, (w) => w.arm + w.hand),
+    ...(s.sex === 'siroino' && { strap: 0.9 }),
   };
   return out;
 }
