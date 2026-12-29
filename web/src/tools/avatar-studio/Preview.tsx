@@ -17,6 +17,7 @@ import type { Camera3 } from './stage';
 import { S, SHOT_LABEL } from './strings';
 import { createStudio, SHOTS, type Shot, type Studio } from './studio';
 import { createTouch, type Touch } from './touch';
+import { openVroid, useVroid, vroidBytes } from './vroid/store';
 
 export const HOME = { yaw: 22, pitch: 4 };
 /** 鏡頭還是照取景按鈕擺的（沒有自己放大、移動過）：衣服、身高換好以後要重新取景 */
@@ -190,18 +191,28 @@ export function Preview() {
   /* 寫實人體：用到了才下載 */
   const wantReal = loaded.on && loaded.kind === 'real';
   const realState = useReal((s) => s.state);
-  const pictures = useReal((s) => s.pictures);
+  const pictures = useReal((s) => s.pictures) + useVroid((s) => s.pictures);
   useEffect(() => {
     if (wantReal && realState === 'none') void openReal();
     if (wantReal && realState === 'ready')
       dresser.current?.real(realBytes()).catch(() => undefined);
   }, [wantReal, realState]);
+  /* VRoid 素體：男女各自用到了才下載 */
+  const wantVroid = loaded.on && loaded.kind === 'vroid';
+  const { sex } = loaded.vroid;
+  const vroidState = useVroid((s) => s[sex]);
+  useEffect(() => {
+    if (wantVroid && vroidState === 'none') void openVroid(sex);
+    const bytes = wantVroid && vroidState === 'ready' && vroidBytes(sex);
+    if (bytes) dresser.current?.vroid(sex, bytes).catch(() => undefined);
+  }, [wantVroid, vroidState, sex]);
   useEffect(() => {
     if (state === 'ready' || state === 'none')
       dresser.current?.model(modelBytes()).catch(modelFailed);
   }, [state]);
   const anime = loaded.on && loaded.kind === 'anime' && state === 'ready' ? loaded.sizes : null;
   const real = wantReal && realState === 'ready' ? loaded.real : null;
+  const vroid = wantVroid && vroidState === 'ready' ? loaded.vroid : null;
   /* 載入的髮型與服裝：用到了才打開；打開好以前先照內建的 */
   const { hair: ownHair, wear: ownWear } = d.now.own;
   const files = useShelf((s) => s.state);
@@ -243,11 +254,11 @@ export function Preview() {
   useEffect(() => {
     patchView({ busy: true });
     const t = window.setTimeout(
-      () => dresser.current?.want({ body, anime, real, ...dressing }),
+      () => dresser.current?.want({ body, anime, real, vroid, ...dressing }),
       30,
     );
     return () => window.clearTimeout(t);
-  }, [body, anime, real, dressing]);
+  }, [body, anime, real, vroid, dressing]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 載入的髮型打開了也要重畫
   useEffect(() => {
     const s = getStudio();

@@ -21,16 +21,20 @@ import { tool } from './model';
 import { RealState } from './RealBody';
 import { useReal } from './real/store';
 import { SIZE_LABEL } from './strings';
+import { VroidState } from './VroidBody';
+import { useVroid } from './vroid/store';
 
 const F = createDocFields(tool);
 const K = (k: string) => `avatar-studio:${k}`;
 /** 現在畫面上是不是載入的人體 */
-export type BodyKind = 'plain' | 'anime' | 'real';
+export type BodyKind = 'plain' | 'anime' | 'real' | 'vroid';
 export function useBodyKind(): BodyKind {
   const want = tool.use((d): BodyKind => (d.now.loaded.on ? d.now.loaded.kind : 'plain'));
   const anime = useModel((s) => s.state === 'ready');
   const real = useReal((s) => s.state === 'ready');
-  return (want === 'anime' && anime) || (want === 'real' && real) ? want : 'plain';
+  const sex = tool.use((d) => d.now.loaded.vroid.sex);
+  const vroid = useVroid((s) => s[sex] === 'ready');
+  return { plain: false, anime, real, vroid }[want] ? want : 'plain';
 }
 export const useLoadedBody = (): boolean => useBodyKind() === 'anime';
 
@@ -193,10 +197,12 @@ export function BodySource() {
         }
         options={[
           { value: 'plain', label: '內建' },
+          { value: 'vroid', label: 'VRoid 素體' },
           { value: 'anime', label: '動漫人體' },
           { value: 'real', label: '寫實人體' },
         ]}
       />
+      {want === 'vroid' ? <VroidState /> : null}
       {want === 'real' ? <RealState /> : null}
       {on && state !== 'ready' ? <Steps /> : null}
       {on && state === 'ready' ? (

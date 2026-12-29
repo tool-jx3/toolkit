@@ -7,6 +7,8 @@ import { dressUp, type Order, type Wardrobe } from './dress';
 import type { DressApi } from './dress.worker';
 import type { Raw } from './pieces/raw';
 import { setRealFile } from './real/person';
+import { setVroidFile } from './vroid/person';
+import type { Sex } from './vroid/sizes';
 
 export type { Order };
 export interface Dresser {
@@ -15,6 +17,8 @@ export interface Dresser {
   model(bytes: Uint8Array | null): Promise<void>;
   /** 寫實人體的資料 */
   real(bytes: Uint8Array | null): Promise<void>;
+  /** VRoid 素體的資料 */
+  vroid(sex: Sex, bytes: Uint8Array): Promise<void>;
   /** 使用者載入的服裝檔；null＝拿掉 */
   piece(id: string, raw: Raw | null): Promise<void>;
   dispose(): void;
@@ -93,6 +97,11 @@ export function createDresser(
       last = null;
       if (worker) await worker.api.real(bytes);
       else setRealFile(bytes);
+    },
+    async vroid(sex, bytes) {
+      last = null;
+      if (worker) await worker.api.vroid(sex, bytes);
+      else setVroidFile(sex, bytes);
     },
     /* 沒有背景時用畫面這邊的同一份 */
     async piece(id, raw) {

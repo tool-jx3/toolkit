@@ -26,6 +26,7 @@ import { useReal } from './real/store';
 import { B, type Rig, rigOf, type Weights } from './rig';
 import { type AvatarStage, type Camera3, createStage } from './stage';
 import { trackNow } from './tracks';
+import { useVroid } from './vroid/store';
 
 export const SHOTS = ['full', 'half', 'bust', 'face'] as const;
 export type Shot = (typeof SHOTS)[number];
@@ -133,14 +134,14 @@ export function createStudio(canvas: HTMLCanvasElement) {
     const n = d.now;
     const { body, outfit } = worn.order;
     const w = worn.wardrobe;
-    /* 寫實人體的皮膚圖讀好了要重新上色 */
-    const real = n.loaded.on && n.loaded.kind === 'real' ? useReal.getState().pictures : 0;
-    once('wear', [w, n.cloth, n.hue, n.loaded, n.own.wear, real], () =>
+    /* 寫實人體、VRoid 素體的圖讀好了要重新上色 */
+    const ready = n.loaded.on ? useReal.getState().pictures + useVroid.getState().pictures : 0;
+    once('wear', [w, n.cloth, n.hue, n.loaded, n.own.wear, ready], () =>
       stage.set('wear', wearParts(a, w)),
     );
     once(
       'head',
-      [body, n.head, n.ear, n.face, n.iris, n.hue, n.loaded, n.gear.ears.kind, d.x, real],
+      [body, n.head, n.ear, n.face, n.iris, n.hue, n.loaded, n.gear.ears.kind, d.x, ready],
       () => face(a, rig, d.x),
     );
     once(

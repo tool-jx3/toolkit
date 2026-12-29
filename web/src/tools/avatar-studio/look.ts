@@ -9,7 +9,7 @@ import { type Avatar, type ClothSlot, type Fabric, plainAvatar } from './avatar'
 import { trunkHoops } from './body';
 import { hexOf, mixHex, shadeOf, tint } from './color';
 import type { Wardrobe } from './dress';
-import { type Expression, eyePlace, faceLayers, type Ink, mouthPlace } from './face';
+import { type Expression, eyePlace, faceLayers, type Ink, mouthPlace, NEUTRAL } from './face';
 import {
   beastEars,
   earringParts,
@@ -40,6 +40,7 @@ import type { Part } from './stage';
 import { capGeo, strandsOf } from './strands';
 import { fade, hairTexture, irisTexture, patternTexture, softDot } from './textures';
 import type { Paint } from './toon';
+import { VROID_HUE, vroidIris, vroidPicture, vroidSkin } from './vroid/store';
 import { isSkirt, OUTERS } from './wear';
 
 /** 頭往下移一點，脖子才不會太長（頭的座標） */
@@ -201,7 +202,75 @@ function realPaint(a: Avatar, name: string, x: Expression): Paint | null {
       return realSkin(a);
   }
 }
-export const isReal = (a: Avatar): boolean => a.loaded.kind === 'real';
+/** VRoid 素體：皮膚的圖還沒讀好時先用平均的顏色 */
+function vroidPaint(a: Avatar, name: string, x: Expression): Paint | null {
+  const { vroid, ownSkin, ownEyes } = a.loaded;
+  const { sex } = vroid;
+  const c = a.hue;
+  const own = VROID_HUE[sex];
+  /* 薄薄一片貼在臉上的：越大越前面 */
+  const card = (part: string, order: number, color = '#ffffff'): Paint | null => {
+    const map = vroidPicture(sex, part, true);
+    const flat = { stuff: 'skin', flat: true, shared: true, line: 0, cast: false } as const;
+    return map && paint({ ...flat, color, map, order, double: true });
+  };
+  const inside = (map: Texture | null, spare: string): Paint =>
+    paint({
+      color: map ? '#ffffff' : spare,
+      stuff: 'skin',
+      flat: true,
+      shared: true,
+      line: 0,
+      ...(map ? { map } : {}),
+    });
+  switch (name) {
+    case 'mouth':
+    case 'teeth':
+      return inside(vroidPicture(sex, 'mouth', false), '#a8434a');
+    case 'white':
+      return inside(vroidPicture(sex, 'white', false), '#ffffff');
+    case 'iris': {
+      if (ownEyes) return card('iris', 1);
+      const left = [c.eyeTop, c.eyeLow] as const;
+      const right = [c.oddTop || c.eyeTop, c.oddLow || c.eyeLow] as const;
+      return paint({
+        color: '#ffffff',
+        stuff: 'skin',
+        flat: true,
+        shared: true,
+        line: 0,
+        cast: false,
+        order: 1,
+        double: true,
+        map: vroidIris(sex, a.iris, right, left, x.pupil),
+      });
+    }
+    case 'glint':
+      return x.shine ? card('glint', 2) : null;
+    case 'lash':
+    case 'lower':
+      return card(name, 3, ownEyes ? own.lash : c.lash);
+    case 'brow':
+      return card(name, 4, ownEyes ? own.brow : c.brow);
+    default: {
+      const want = ownSkin ? '' : c.skin;
+      const map = vroidSkin(sex, name === 'head' ? 'face' : 'skin', want);
+      const plain = want || own.skin;
+      return paint({
+        color: map ? '#ffffff' : plain,
+        ink: plain,
+        stuff: 'skin',
+        shared: true,
+        ...(name === 'head' ? { solid: true, receive: false } : {}),
+        ...(map ? { map } : {}),
+      });
+    }
+  }
+}
+const kindOf = (kind: Avatar['loaded']['kind']) => (a: Avatar) => a.loaded.kind === kind;
+export const isReal = kindOf('real');
+export const isVroid = kindOf('vroid');
+export const isAnime = kindOf('anime');
 function loadedHead(a: Avatar, rig: Rig, x: Expression, f: AnimeFace): Part[] {
   const geo = faceWith(f, x);
   const c = a.hue;
@@ -222,9 +291,9 @@ function loadedHead(a: Avatar, rig: Rig, x: Expression, f: AnimeFace): Part[] {
           flat: true,
           anime: { part: 'eye', tint: '', dye: dyes[name] ?? null, level: LEVEL[name] ?? 0.5 },
         });
-  const real = isReal(a);
+  const paintFor = isReal(a) ? realPaint : isVroid(a) ? vroidPaint : null;
   const out: Part[] = f.parts.flatMap(({ name, index }) => {
-    const p = real ? realPaint(a, name, x) : animePaint(name);
+    const p = paintFor ? paintFor(a, name, x) : animePaint(name);
     return p ? [{ id: `own-${name}`, geo: { ...geo, index }, skin: f.skin, paint: p }] : [];
   });
   const head = headFor(a.head, rig.body.mold);
@@ -631,7 +700,9 @@ export function wearParts(a: Avatar, w: Wardrobe): Part[] {
   const skin = w.face
     ? isReal(a)
       ? realSkin(a)
-      : loadedSkin(a, 'body')
+      : isVroid(a)
+        ? (vroidPaint(a, 'skin', NEUTRAL) as Paint)
+        : loadedSkin(a, 'body')
     : paint({ color: a.hue.skin, stuff: 'skin' });
   const out: Part[] = w.skin.map((p) => ({ ...p, paint: skin }));
   const joined = a.outfit.bottom.joined && a.outfit.top.on;
