@@ -16,6 +16,7 @@ import {
   type Flesh,
   fleshOf,
   hidden,
+  shoed,
   type WearOrder,
   type WornPiece,
   wearPiece,
@@ -369,8 +370,28 @@ export function dressUp(order: Order, coarse = false): Wardrobe {
     }));
   });
   const tree = loaded.length ? coverTree(loaded) : null;
-  const under = (g: Geo) => tree && hidden(g, tree);
+  const { armL, armR } = rig.m.rest;
+  const arms = [armL, armR].map((p): [number, number, number] => [p.x, p.y, p.z]);
+  const under = (g: Geo) => tree && hidden(g, tree, undefined, undefined, undefined, arms);
   const foot = new Set([B.footL, B.footR, B.toeL, B.toeR]);
+  /* 載入的鞋子裡面的腳不畫 */
+  const inShoe = (order.own ?? []).flatMap((w) => {
+    const raw = rawOf(w.file);
+    return (raw && shoed(raw, rig, w)) || [];
+  });
+  const underShoe = ({ geo, skin }: { geo: Geo; skin: Skin }) => {
+    const out = under(geo);
+    if (!out || !inShoe.length) return out;
+    for (let i = 0; i < out.length; i++) {
+      let w = 0;
+      for (let k = i * 4; k < i * 4 + 4; k++)
+        if (foot.has(skin.bones[k] as number)) w += skin.weights[k] as number;
+      if (w < 0.4) continue;
+      const [x, y, z] = [0, 1, 2].map((k) => geo.position[i * 3 + k] as number);
+      if (inShoe.some((f) => f(x as number, y as number, z as number))) out[i] = 1;
+    }
+    return out;
+  };
   let sole = 0;
   for (const { piece } of loaded)
     for (let i = 0; i < piece.sway.length; i++)
@@ -387,7 +408,7 @@ export function dressUp(order: Order, coarse = false): Wardrobe {
 
   const all = list.flatMap((v) => v.garment.covers);
   const skin = pieces.flatMap((p) => {
-    const c = cull(p.geo, p.skin, all, undefined, under(p.geo));
+    const c = cull(p.geo, p.skin, all, undefined, underShoe(p));
     return c.geo.index.length ? [{ id: p.id, geo: c.geo, skin: c.skin }] : [];
   });
   const clothes = list.map(({ slot, garment }, i): Dressed => {

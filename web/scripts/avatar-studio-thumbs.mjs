@@ -294,6 +294,39 @@ async function setup() {
           ? ['face', 82, 6, 0.6, -5, 5]
           : ['face', 82, 6, 0.36, -3.4, 5.6],
     );
+  /* 內建的整頂髮型、整套服裝：穿在 VRoid 素體上拍 */
+  const [looks, shelf, now, pick, store, person] = await Promise.all(
+    [
+      'pieces/builtin',
+      'pieces/shelf',
+      'pieces/now',
+      'pieces/pick',
+      'vroid/store',
+      'vroid/person',
+    ].map(from),
+  );
+  for (const l of looks.LOOKS) {
+    const sex = l.id.startsWith('vroid-male') ? 'male' : 'female';
+    add(
+      'look',
+      l.id.replace('vroid-', ''),
+      (a) => {
+        Object.assign(a.loaded, { on: true, kind: 'vroid' });
+        Object.assign(a.loaded.vroid, { sex, height: sex === 'male' ? 172 : 160 });
+        a.hue.skin = plain.hue.skin;
+      },
+      l.use === 'hair' ? ['bust', 24, 4, 0.78, -13] : ['full', 20, 4, 0.92, 6],
+      {
+        ready: async (a) => {
+          await Promise.all([shelf.openPiece(l.id), store.openVroid(sex)]);
+          person.setVroidFile(sex, store.vroidBytes(sex));
+          const raw = now.rawOf(l.id);
+          if (l.use === 'hair') a.own.hair = pick.newHair(raw, l.name);
+          else a.own.wear = [{ ...pick.newWear(raw, l.name), off: [...avatar.CLOTH_SLOTS] }];
+        },
+      },
+    );
+  }
   window.shots = list.map((s, i) => ({ i, kind: s.kind, id: s.id }));
 
   const canvas = document.createElement('canvas');
@@ -313,8 +346,9 @@ async function setup() {
     x.drawImage(big, 0, 0, w, h);
     return c.toDataURL('image/webp', 0.84);
   };
-  window.shoot = (i) => {
+  window.shoot = async (i) => {
     const s = list[i];
+    await s.ready?.(s.a);
     const doc = model.initialDoc();
     doc.now = s.sample ? chars.sampleAvatar(s.id) : s.a;
     const mood = s.sample ? s.sample.mood : (s.mood ?? 'smile');
@@ -323,14 +357,21 @@ async function setup() {
     doc.scene = { ...doc.scene, aspect: s.sample ? '3:4' : '1:1', wind: s.sample ? 12 : 0 };
     /* 從背後看的，光也從背後來 */
     if (s.view && s.view[1] > 60) doc.scene.sun = s.view[1] - 30;
-    const { body, outfit } = doc.now;
-    const key = JSON.stringify([body, outfit]);
+    const { body } = doc.now;
+    const { own, loaded } = doc.now;
+    const order = {
+      body,
+      outfit: avatar.wornOutfit(doc.now, () => true),
+      own: own.wear,
+      vroid: loaded.on ? loaded.vroid : null,
+    };
+    const key = JSON.stringify(order);
     if (!worn.has(key)) {
       worn.clear();
-      worn.set(key, dress.dressUp({ body, outfit }));
+      worn.set(key, dress.dressUp(order));
     }
     studio.show(doc);
-    studio.dress({ body, outfit }, worn.get(key));
+    studio.dress(order, worn.get(key));
     studio.show(doc);
     if (s.sample) {
       studio.stage.setCamera(studio.frame('full', 22, 4));

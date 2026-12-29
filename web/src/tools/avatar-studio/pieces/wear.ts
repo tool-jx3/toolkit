@@ -11,7 +11,7 @@ import type { Joint } from '@/core/doll/skeleton';
 import { buildTree, cast, nearest, type Tree } from '@/tools/hair-strands/solve/bvh';
 import type { Geo } from '../mesh';
 import { B, best, binder, type Digit, fingerBase, type Rig, type Skin, type Weights } from '../rig';
-import type { Raw, RawPart, V3 } from './raw';
+import { type Raw, type RawPart, share, type V3 } from './raw';
 
 /** 要穿哪一個檔案的哪幾塊、怎麼調 */
 export interface WearOrder {
@@ -189,9 +189,10 @@ function planOf(raw: Raw, rig: Rig, order: WearOrder): Plan | null {
       const yaw = (a: Vector3, b: Vector3) => Math.atan2(b.x - a.x, b.z - a.z);
       const turn = end ? yaw(base, dst(to)) - yaw(at, end) : 0;
       const q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), turn);
-      const up = Math.min(1.4, Math.max(0.6, base.y / (at.y - floorOf(raw) || 1)));
       const long = end ? base.distanceTo(dst(to)) / at.distanceTo(end) : size;
       const k = ((long + size) / 2) * (0.4 + 0.6 * loose);
+      /* 高跟鞋的腳踝比較高，照高度壓會把鞋子壓扁、腳背穿出來：壓扁不超過整隻鞋縮小的比例，鞋底太低時人會站高 */
+      const up = Math.min(1.4, Math.max(0.6, k, base.y / (at.y - floorOf(raw) || 1)));
       const move: Move = (p, n) => {
         p.sub(at).applyQuaternion(q);
         p.set(p.x * k + base.x, p.y * up + base.y, p.z * k + base.z);
@@ -271,22 +272,27 @@ const floorOf = (raw: Raw): number => {
 export interface Flesh {
   tree: Tree;
   normal: Float32Array;
+  skin: Skin;
 }
 /** 身體（與穿在裡面的東西）合成一塊，衣服照它往外推 */
-export function fleshOf(list: readonly { geo: Geo }[]): Flesh {
+export function fleshOf(list: readonly { geo: Geo; skin: Skin }[]): Flesh {
   const size = (f: (g: Geo) => number) => list.reduce((s, p) => s + f(p.geo), 0);
   const pos = new Float32Array(size((g) => g.position.length));
   const normal = new Float32Array(pos.length);
   const idx = new Uint32Array(size((g) => g.index.length));
+  const many = (pos.length / 3) * 4;
+  const skin: Skin = { bones: new Uint8Array(many), weights: new Float32Array(many) };
   let [a, b] = [0, 0];
-  for (const { geo } of list) {
+  for (const { geo, skin: own } of list) {
+    skin.bones.set(own.bones, (a / 3) * 4);
+    skin.weights.set(own.weights, (a / 3) * 4);
     pos.set(geo.position, a);
     normal.set(geo.normal, a);
     for (let i = 0; i < geo.index.length; i++) idx[b + i] = (geo.index[i] as number) + a / 3;
     a += geo.position.length;
     b += geo.index.length;
   }
-  return { tree: buildTree(pos, idx), normal };
+  return { tree: buildTree(pos, idx), normal, skin };
 }
 const GAP = 0.45;
 /** 每一點離皮膚多遠（在裡面是負的）與往外的方向 */
@@ -310,6 +316,34 @@ function depthOf(position: Float32Array, flesh: Flesh) {
     depth[i] = s < 0 ? -hit.d : hit.d;
   }
   return { depth, out };
+}
+/** 貼著皮膚的衣服離皮膚多遠 */
+const SNUG = 0.2;
+/** 整片貼到皮膚上：凹的地方往裡收、凸的地方往外讓 */
+function cling(position: Float32Array, flesh: Flesh, foot: Float32Array | null): void {
+  const { depth, out } = depthOf(position, flesh);
+  for (let i = 0; i < depth.length; i++) {
+    const d = depth[i] as number;
+    if (d > 90) continue;
+    /* 到了腳踝慢慢放開：鞋子裡的那一段照鞋子的樣子 */
+    const k = foot ? Math.min(1, Math.max(0, 1.2 - (foot[i] as number) * 1.4)) : 1;
+    for (let j = i * 3; j < i * 3 + 3; j++)
+      position[j] = (position[j] as number) + (out[j] as number) * (SNUG - d) * k;
+  }
+}
+/** 這個地方的皮膚跟著哪幾根骨頭：貼著皮膚的衣服用一樣的，彎膝蓋時皮膚才不會穿出來 */
+function skinNear({ tree, skin }: Flesh, x: number, y: number, z: number): Weights | null {
+  const hit = nearest(tree, x, y, z, 3);
+  if (!hit) return null;
+  const out: Weights = [];
+  for (let k = hit.face * 3; k < hit.face * 3 + 3; k++) {
+    const v = tree.tri[k] as number;
+    const [a, b, c] = [0, 1, 2].map((j) => tree.pos[v * 3 + j]) as V3;
+    const near = 1 / (0.05 + Math.hypot(a - hit.x, b - hit.y, c - hit.z));
+    for (let j = v * 4; j < v * 4 + 4; j++)
+      if (skin.weights[j]) out.push([skin.bones[j] as number, (skin.weights[j] as number) * near]);
+  }
+  return out;
 }
 /** 附近的點：每 1.2 公分留一點（留分數最高的），範圍是 reach 公分 */
 function around(position: Float32Array, score: (i: number) => number, reach: number) {
@@ -541,6 +575,21 @@ export function wearPiece(
     }
     return { part, position, normal };
   });
+  /* 腳照鞋子原來的樣子放，不往外推：高跟鞋裡的腳是斜的，照現在平平的腳推會變形。蓋住的腳不畫（shoed） */
+  const feet = hasFeet(raw) && parts.some((v) => !v.snug && most(share(raw, v, FEET)) > 0.5);
+  for (const { part, position } of made) {
+    if (!part.snug) continue;
+    const foot = feet ? share(raw, part, FEET) : null;
+    cling(position, flesh, foot);
+    /* 布的面比皮膚粗的時候，小腿、手臂的圓弧會從兩點中間頂出來 */
+    liftOver(
+      position,
+      part.index,
+      flesh,
+      SNUG * 0.7,
+      foot?.map((w) => (w > 0.5 ? 1 : 0)),
+    );
+  }
   const facing = new Float32Array(total);
   at = 0;
   for (const m of made) {
@@ -552,8 +601,11 @@ export function wearPiece(
     return /Foot$|Toes$/.test(j) ? 0.35 : 0;
   });
   const near = Float32Array.from(
-    parts.flatMap((v) =>
-      Array.from(v.loose, (_, i) => {
+    parts.flatMap((v) => {
+      const foot = feet ? share(raw, v, FEET) : null;
+      return Array.from(v.loose, (_, i) => {
+        if (foot && (foot[i] as number) > 0.5) return LEAVE;
+        if (v.snug) return SNUG;
         let w = 0;
         let gap = 0;
         for (let k = i * 4; k < i * 4 + 4; k++) {
@@ -562,8 +614,8 @@ export function wearPiece(
           gap = Math.max(gap, g);
         }
         return w > 0.5 ? gap : 0;
-      }),
-    ),
+      });
+    }),
   );
   clear(all, facing, flesh, GAP + layer * 0.3, near);
   const faces = new Uint32Array(parts.reduce((c, v) => c + v.index.length, 0));
@@ -575,6 +627,7 @@ export function wearPiece(
   liftOver(all, faces, flesh, 0.25 + layer * 0.3, near);
   return made.map(({ part, position, normal }): WornPiece => {
     const count = position.length / 3;
+    const first = (position.byteOffset - all.byteOffset) / 12;
     const skin: Skin = { bones: new Uint8Array(count * 4), weights: new Float32Array(count * 4) };
     const sway = new Float32Array(count);
     let floor = crotch - 1;
@@ -594,7 +647,8 @@ export function wearPiece(
       }
       if (body > 0) for (const [b, v] of bind.trunk(x, y, z)) w.push([b, v * body]);
       if (hang > 0) for (const [b, v] of skirt(x, y, z)) w.push([b, v * hang]);
-      best(w).forEach(([b, v], k) => {
+      const tight = part.snug && (near[first + i] as number) > 0 ? skinNear(flesh, x, y, z) : null;
+      best(tight ?? w).forEach(([b, v], k) => {
         skin.bones[i * 4 + k] = b;
         skin.weights[i * 4 + k] = v;
       });
@@ -613,6 +667,73 @@ export function wearPiece(
       sway,
     };
   });
+}
+const FEET = /Foot$|Toes$/;
+/** 不用讓開身體的點 */
+const LEAVE = -99;
+const most = (list: Float32Array) => list.reduce((a, b) => Math.max(a, b), 0);
+const hasFeet = (raw: Raw) =>
+  raw.parts.some((p) => p.kind === 'body' && most(share(raw, p, FEET)) > 0.5);
+const coveredOf = new WeakMap<Raw, { key: string; spots: Float32Array[] }>();
+/**
+ * 檔案裡穿著鞋子的那雙腳，哪些地方被鞋子、襪子蓋住：現在的腳同一個地方就不畫。
+ * 回傳的函式：這一點離得最近的那一點是不是蓋住的；檔案裡沒有腳就是 null。
+ */
+export function shoed(
+  raw: Raw,
+  rig: Rig,
+  order: WearOrder,
+): ((x: number, y: number, z: number) => boolean) | null {
+  const worn = raw.parts.filter((p) => order.parts.includes(p.id));
+  if (!worn.some((v) => !v.snug && most(share(raw, v, FEET)) > 0.5) || !hasFeet(raw)) return null;
+  const plan = planOf(raw, rig, order);
+  if (!plan) return null;
+  const key = order.parts.join();
+  let spots = coveredOf.get(raw)?.spots;
+  if (!spots || coveredOf.get(raw)?.key !== key) {
+    const tree = coverTree(worn.map((r) => ({ piece: { geo: r }, raw: r })));
+    /* 每一點：x、y、z、哪根骨頭、蓋住了沒有 */
+    spots = raw.parts.flatMap((p) => {
+      if (p.kind !== 'body') return [];
+      const foot = share(raw, p, FEET);
+      return Array.from(foot).flatMap((w, i) => {
+        if (w <= 0.2) return [];
+        let at = i * 4;
+        for (let k = at + 1; k < i * 4 + 4; k++)
+          if ((p.weight[k] as number) > (p.weight[at] as number)) at = k;
+        const [x, y, z] = [0, 1, 2].map((k) => p.position[i * 3 + k]) as V3;
+        const [u, v, t] = [0, 1, 2].map((k) => p.normal[i * 3 + k]) as V3;
+        /* 腳底一定在鞋子裡；襪子和皮膚在同一個位置，射線會剛好從邊上漏過去，貼著的直接算 */
+        const on =
+          v < -0.4 ||
+          (tree &&
+            (nearest(tree, x, y, z, 0.25) ||
+              cast(tree, x - u * 0.6, y - v * 0.6, z - t * 0.6, u, v, t, 6)))
+            ? 1
+            : 0;
+        return [Float32Array.of(x, y, z, p.joint[at] as number, on)];
+      });
+    });
+    coveredOf.set(raw, { key, spots });
+  }
+  const n = new Vector3();
+  const list = spots.map(([x, y, z, joint, on]) => {
+    const p = new Vector3(x, y, z);
+    (plan.moves[joint as number] as Move)(p, n);
+    return { p, on: on === 1 };
+  });
+  return (x, y, z) => {
+    let best = 200;
+    let on = false;
+    for (const v of list) {
+      const d = (v.p.x - x) ** 2 + (v.p.y - y) ** 2 + (v.p.z - z) ** 2;
+      if (d < best) {
+        best = d;
+        on = v.on;
+      }
+    }
+    return on;
+  };
 }
 /** 沒有骨架的檔案：整個固定在一個地方 */
 function pinned(raw: Raw, parts: readonly RawPart[], rig: Rig, pin: Pin): WornPiece[] {
@@ -718,17 +839,23 @@ function shown(parts: readonly RawPart[], part: RawPart, hips: number): Uint32Ar
   shownOf.set(part, { key, index });
   return index;
 }
-/** also＝另外再看的方向。back＝稍微頂出布外面多少也算被蓋住（公分）。往外看出去有布擋著的點；旁邊一圈也都被擋著才算，領口、袖口才不會缺一塊 */
+/** 離肩關節多近算腋下（公分） */
+const ARMPIT = 27;
+/** also＝另外再看的方向。arms＝兩邊的肩關節：腋下朝身體裡面，照正面看不到布，改看前、後、外側是不是都有布。back＝稍微頂出布外面多少也算被蓋住（公分）。往外看出去有布擋著的點；旁邊一圈也都被擋著才算，領口、袖口才不會缺一塊 */
 export function hidden(
   geo: Geo,
   tree: Tree,
   reach = 4,
   back = 0.5,
   also?: Float32Array,
+  arms: readonly V3[] = [],
 ): Uint8Array {
   const n = geo.position.length / 3;
   const out = new Uint8Array(n);
   const { position: p, normal: m } = geo;
+  /* 剛好從兩塊布的縫漏過去時，低一點再看一次 */
+  const side = (x: number, y: number, z: number, to: number) =>
+    cast(tree, x, y, z, 0, 0, to, 22) ?? cast(tree, x, y - 2, z, 0, 0, to, 22);
   for (let i = 0; i < n; i++) {
     const [x, y, z, u, v, w] = [
       p[i * 3],
@@ -741,6 +868,13 @@ export function hidden(
     /* 鞋子照原來的形狀，不撐大：腳趾、腳跟頂出去多一點也算在鞋子裡 */
     const b = back > 0 && y < 12 ? 2.5 : back;
     if (cast(tree, x - u * b, y - v * b, z - w * b, u, v, w, reach + b)) out[i] = 1;
+    else if (
+      arms.some((a) => Math.hypot(x - a[0], y - a[1], z - a[2]) < ARMPIT) &&
+      side(x, y, z, 1) &&
+      side(x, y, z, -1) &&
+      cast(tree, x, y, z, Math.sign(x), 0, 0, 30)
+    )
+      out[i] = 1;
     else if (also) {
       const [r, s, t] = [also[i * 3], also[i * 3 + 1], also[i * 3 + 2]] as V3;
       if ((r || t) && cast(tree, x, y, z, r, s, t, 25)) out[i] = 1;

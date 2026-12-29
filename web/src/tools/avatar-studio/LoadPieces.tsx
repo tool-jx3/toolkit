@@ -1,6 +1,6 @@
 /** 載入自己下載的髮型與服裝：讀進來、挑哪幾塊、調大小與顏色；附可以下載的地方。 */
 import { ExternalLink, Trash2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import {
   Button,
   buttonClass,
@@ -14,6 +14,7 @@ import {
   useConfirm,
 } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
+import { ImageChoice } from '@/ui/ImageChoice';
 import {
   type Avatar,
   CLOTH_SLOTS,
@@ -24,6 +25,7 @@ import {
   type OwnWear,
 } from './avatar';
 import { type AvatarDoc, tool } from './model';
+import { LOOKS, type Look, lookOf, type Use } from './pieces/builtin';
 import { SOURCES } from './pieces/links';
 import { rawOf } from './pieces/now';
 import { newHair, newWear, partsFor } from './pieces/pick';
@@ -38,9 +40,9 @@ import {
 } from './pieces/shelf';
 import { PIN_AT, type PinAt } from './pieces/wear';
 import { SLOT_LABEL } from './strings';
+import { thumbUrl } from './thumbs';
 
 const F = createDocFields(tool);
-type Use = 'hair' | 'wear';
 const ACCEPT = '.vrm,.glb,.gltf,.fbx,.obj';
 const PIN_LABEL: Record<PinAt, string> = {
   head: '頭',
@@ -54,23 +56,34 @@ const PIN_LABEL: Record<PinAt, string> = {
 const isOn = (a: Avatar, use: Use, id: string) =>
   use === 'hair' ? a.own.hair?.file === id : a.own.wear.some((w) => w.file === id);
 
+/** 最後按的是哪一個：連按兩個時，先按的那個比較晚下載完也不要蓋掉後按的 */
+const latest: Record<Use, string> = { hair: '', wear: '' };
 /** 戴上、穿上；檔案還沒打開就先打開 */
-async function putOn(use: Use, piece: Piece): Promise<void> {
-  await openPiece(piece.id);
+async function putOn(use: Use, piece: Pick<Piece, 'id' | 'name'>): Promise<void> {
+  latest[use] = piece.id;
+  await openPiece(piece.id, true);
+  if (latest[use] !== piece.id) return;
   const raw = rawOf(piece.id);
   if (!raw) return;
   tool.edit((d) => {
     const { own } = d.now;
+    /* 內建的整套服裝一次穿一套：換一套時前一套脫掉 */
+    if (use === 'wear' && lookOf(piece.id))
+      own.wear = own.wear.filter((w) => w.file === piece.id || !lookOf(w.file));
     if (use === 'hair') own.hair = newHair(raw, piece.name);
-    else if (!isOn(d.now, 'wear', piece.id) && own.wear.length < MAX_OWN)
-      own.wear.push(newWear(raw, piece.name));
+    else if (!isOn(d.now, 'wear', piece.id) && own.wear.length < MAX_OWN) {
+      const made = newWear(raw, piece.name);
+      own.wear.push(lookOf(piece.id) ? { ...made, off: [...CLOTH_SLOTS] } : made);
+    }
   });
 }
-const takeOff = (use: Use, id: string) =>
+const takeOff = (use: Use, id: string) => {
+  latest[use] = '';
   tool.edit((d) => {
     if (use === 'hair') d.now.own.hair = null;
     else d.now.own.wear = d.now.own.wear.filter((w) => w.file !== id);
   });
+};
 
 /** 檔案自己寫的作者與條件 */
 export function TermsLine({ piece }: { piece: Piece }) {
@@ -339,11 +352,93 @@ const WORDS: Record<Use, { title: string; button: string; none: string; tip: Rea
     tip: '可以放整個角色的 VRM，只會拿它的衣服，再照現在的身材改大小。',
   },
 };
-/** 頭髮、衣服分頁最上面 */
-export function OwnPieces({ use }: { use: Use }) {
-  const { list, reading, note } = useShelf();
+const NONE = 'none';
+const LOOK_WORDS: Record<Use, { title: string; none: string; tip: string }> = {
+  hair: {
+    title: '整頂髮型',
+    none: '不用',
+    tip: '戴上以後，下面自己搭的髮型先收起來。',
+  },
+  wear: {
+    title: '整套服裝',
+    none: '不穿',
+    tip: '穿上以後，蓋到的內建衣服先脫掉；鞋子、襪子可以單獨拿掉。',
+  },
+};
+/** 內建的整頂髮型、整套服裝：頭髮、衣服分頁最上面 */
+export function LookPick({ use }: { use: Use }) {
   const hair = tool.use((d) => d.now.own.hair);
   const wear = tool.use((d) => d.now.own.wear);
+  const state = useShelf((s) => s.state);
+  const [want, setWant] = useState<Look | null>(null);
+  const on = use === 'hair' ? hair : wear.find((w) => lookOf(w.file));
+  const now = on ? lookOf(on.file) : undefined;
+  const full = use === 'wear' && !now && wear.length >= MAX_OWN;
+  const w = LOOK_WORDS[use];
+  const look = want ?? now;
+  const status = look && state[look.id];
+  return (
+    <Section title={w.title} persistKey={`avatar-studio:look-${use}`} summary={now?.name}>
+      <ImageChoice
+        label={w.title}
+        value={(want ?? now)?.id ?? NONE}
+        options={[
+          { value: NONE, label: w.none },
+          ...LOOKS.filter((l) => l.use === use).map((l) => ({
+            value: l.id,
+            label: l.name,
+            image: thumbUrl('look', l.id.replace('vroid-', '')),
+          })),
+        ]}
+        onChange={async (id) => {
+          const pick = lookOf(id);
+          if (pick && full) return;
+          setWant(pick ?? null);
+          if (pick) await putOn(use, pick);
+          else {
+            latest[use] = '';
+            if (now) takeOff(use, now.id);
+          }
+          /* 下載不了就留著選的那一個，才看得到是哪一個失敗 */
+          if (shelfNow().state[id] !== 'failed') setWant((v) => (v === pick ? null : v));
+        }}
+      />
+      {full ? (
+        <Notice tone="info">已經穿了 {MAX_OWN} 個載入的檔案，先脫掉一個才能換整套服裝。</Notice>
+      ) : null}
+      {status === 'busy' ? <ProgressBar label={`正在下載「${look?.name}」`} value={null} /> : null}
+      {look && status === 'failed' ? (
+        <Notice
+          tone="warning"
+          action={
+            <Button
+              size="sm"
+              onClick={async () => {
+                await putOn(use, look);
+                if (shelfNow().state[look.id] === 'ready') setWant(null);
+              }}
+            >
+              再試一次
+            </Button>
+          }
+        >
+          「{look.name}」下載不了，請看看網路有沒有連上。
+        </Notice>
+      ) : null}
+      <p className="m-0 text-xs text-muted">{w.tip}</p>
+      {use === 'hair' && now && hair && status === 'ready' ? <HairFit hair={hair} /> : null}
+      {use === 'wear' && now && status === 'ready'
+        ? wear.filter((v) => v.file === now.id).map((v) => <WearFit key={v.file} wear={v} />)
+        : null}
+    </Section>
+  );
+}
+/** 自己下載的檔案 */
+export function OwnPieces({ use }: { use: Use }) {
+  const { list, reading, note } = useShelf();
+  const ownHair = tool.use((d) => d.now.own.hair);
+  const hair = ownHair && !lookOf(ownHair.file) ? ownHair : null;
+  const wear = tool.use((d) => d.now.own.wear).filter((w) => !lookOf(w.file));
   const state = useShelf((s) => s.state);
   const known = useShelf((s) => s.known);
   const w = WORDS[use];

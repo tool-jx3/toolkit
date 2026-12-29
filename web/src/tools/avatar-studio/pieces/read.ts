@@ -19,7 +19,16 @@ import { facing, findBones, missingBones } from '@/tools/sheet-model/bones';
 import { openGlb, toGlb } from '@/tools/sheet-model/reader';
 import { hexOf, rgb } from '../color';
 import type { Look } from './looks';
-import { type HeadSpot, kindOf, labelOf, markSkirts, type Raw, type RawPart, type V3 } from './raw';
+import {
+  type HeadSpot,
+  isSnug,
+  kindOf,
+  labelOf,
+  markSkirts,
+  type Raw,
+  type RawPart,
+  type V3,
+} from './raw';
 import { refine } from './refine';
 
 export { ModelFileError } from '@/tools/sheet-model/reader';
@@ -319,6 +328,7 @@ export async function openPieces(bytes: Uint8Array, id: string): Promise<Opened>
     if (map && !pictures.has(map)) pictures.set(map, pictureOf(map, `${id}:${pictures.size}`));
     const pic = map ? pictures.get(map) : null;
     const pid = `p${n}`;
+    const snug = isSnug(o.names[0]);
     const name = labelOf(...o.names, kind);
     const nth = (count.get(name) ?? 0) + 1;
     count.set(name, nth);
@@ -362,8 +372,10 @@ export async function openPieces(bytes: Uint8Array, id: string): Promise<Opened>
         index: Uint32Array.from(o.ix),
         joint: Uint8Array.from(o.j),
         weight: Float32Array.from(o.w),
-        loose: Float32Array.from(o.loose),
+        /* 貼著皮膚的不會飄（VRoid 的腿有一點點跟著裙子的骨頭） */
+        loose: snug ? new Float32Array(o.loose.length) : Float32Array.from(o.loose),
         hole,
+        ...(snug ? { snug } : {}),
       },
     ];
   });
@@ -371,7 +383,8 @@ export async function openPieces(bytes: Uint8Array, id: string): Promise<Opened>
   /* 沒有骨架、只有一塊的檔案多半就是頭髮或一件東西，名稱看不出來時照形狀看 */
   raw.head = headSpot(raw);
   markSkirts(raw);
-  if (joints.length) raw.parts = raw.parts.map((p) => (p.kind === 'wear' ? refine(p, 3) : p));
+  if (joints.length)
+    raw.parts = raw.parts.map((p) => (p.kind === 'wear' ? refine(p, p.snug ? 2 : 3) : p));
   let json: Rec = {};
   try {
     json = parseGlb(bytes).json as Rec;

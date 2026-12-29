@@ -4,6 +4,7 @@ import { asArray, asNumber, asRecord, asText } from '@/core/storage';
 import { hasIndexedDb, idbDel, idbGet, idbSet, toolDb } from '@/core/storage/idb';
 import type { Avatar } from '../avatar';
 import { TOOL_ID } from '../model';
+import { LOOKS, lookBytes, lookOf } from './builtin';
 import { setLooks, setRaw } from './now';
 import type { Raw } from './raw';
 import type { Opened, Terms } from './read';
@@ -30,13 +31,14 @@ interface Shelf {
 }
 export const useShelf = create<Shelf>(() => ({
   list: [],
-  state: {},
+  /* 內建的一直都在，不列在 list 裡 */
+  state: Object.fromEntries(LOOKS.map((l) => [l.id, 'saved'])),
   known: false,
   reading: '',
   note: '',
 }));
 export const shelfNow = (): Shelf => useShelf.getState();
-/** 這個角色身上正在用的檔案（打開了的才算） */
+/** 這個角色身上正在用的、使用者自己載入的檔案（打開了的才算） */
 export const wornPieces = (a: Pick<Avatar, 'own'>): Piece[] => {
   const ids = new Set([a.own.hair?.file, ...a.own.wear.map((w) => w.file)]);
   const { list, state } = shelfNow();
@@ -92,12 +94,13 @@ function open(id: string, o: Opened): void {
   setLooks(id, o.looks);
   mark(id, 'ready');
 }
-/** 用到了才打開 */
-export async function openPiece(id: string): Promise<void> {
-  if (shelfNow().state[id] !== 'saved') return;
+/** 用到了才打開；again＝上次失敗的再試一次 */
+export async function openPiece(id: string, again = false): Promise<void> {
+  const now = shelfNow().state[id];
+  if (now !== 'saved' && !(again && now === 'failed')) return;
   mark(id, 'busy');
   try {
-    const bytes = await idbGet<Uint8Array>(key(id), db());
+    const bytes = lookOf(id) ? await lookBytes(id) : await idbGet<Uint8Array>(key(id), db());
     if (!bytes) throw new Error('missing');
     const { openPieces } = await import('./read');
     open(id, await openPieces(bytes, id));

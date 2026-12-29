@@ -22,6 +22,8 @@ export interface RawPart {
   loose: Float32Array;
   /** 貼圖在這一點是透明的（蕾絲、下襬的鋸齒）：1＝透明 */
   hole: Uint8Array;
+  /** 貼著皮膚的（襪子、手套、緊身衣）：不管身材差多少都貼緊 */
+  snug?: boolean;
 }
 /** 頭在哪裡：wide＝眼睛那麼高的地方頭有多寬 */
 export type HeadSpot =
@@ -71,6 +73,8 @@ export function kindOf(material: string, mesh: string): PartKind {
   }
   return 'wear';
 }
+/** 內建的整套服裝裡，本來畫在皮膚上的那幾塊 */
+export const isSnug = (material: string): boolean => material.endsWith('_SKIN_CLOTH');
 const WORDS: readonly (readonly [RegExp, string])[] = [
   [/onepiece|one_piece|dress/i, '連身裙'],
   [/tops?(?![a-z])|shirt|blouse|jacket|hoodie|parka/i, '上衣'],
@@ -86,6 +90,9 @@ const WORDS: readonly (readonly [RegExp, string])[] = [
 export function labelOf(material: string, mesh: string, kind: PartKind): string {
   const own = ownSlot(material);
   if (own) return OWN_LABEL[own] as string;
+  /* 內建的整套服裝裡貼著皮膚的：材質的前半就是中文名稱 */
+  const plain = /^(\p{Script=Han}+)_SKIN_CLOTH$/u.exec(material)?.[1];
+  if (plain) return plain;
   for (const n of [material, mesh]) {
     const hit = WORDS.find(([re, w]) => re.test(n) && w.startsWith('頭髮') === (kind === 'hair'));
     if (hit) return hit[1];
@@ -154,7 +161,7 @@ export function markSkirts(raw: Raw): void {
   const leg = crotch - knee[1];
   const wide = Math.abs(l[0] - r[0]);
   for (const p of raw.parts) {
-    if (p.kind !== 'wear') continue;
+    if (p.kind !== 'wear' || p.snug) continue;
     const legs = share(raw, p, LEGS);
     const root = islands(p.position, p.index);
     /* 褲子的內側也靠近中間，但它前前後後都有；裙子只有最前面和最後面 */

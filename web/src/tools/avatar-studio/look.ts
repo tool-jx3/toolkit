@@ -696,6 +696,16 @@ export function gearParts(a: Avatar, rig: Rig): Part[] {
 }
 
 /* ---------- 衣服 ---------- */
+/** 內建整套服裝的緊身衣（貼著皮膚、包到胸口）是什麼顏色；沒有穿是空的 */
+function bodysuit(a: Avatar, w: Wardrobe): string {
+  const p = w.own.find(
+    (v) =>
+      rawOf(v.file)?.parts.find((r) => r.id === v.part)?.snug &&
+      v.skin.bones.some((b, i) => i % 4 === 0 && b === B.chest),
+  );
+  if (!p) return '';
+  return a.own.wear.find((v) => v.file === p.file)?.dye || looksOf(p.file)?.[p.part]?.mean || '';
+}
 export function wearParts(a: Avatar, w: Wardrobe): Part[] {
   const skin = w.face
     ? isReal(a)
@@ -706,9 +716,12 @@ export function wearParts(a: Avatar, w: Wardrobe): Part[] {
     : paint({ color: a.hue.skin, stuff: 'skin' });
   const out: Part[] = w.skin.map((p) => ({ ...p, paint: skin }));
   const joined = a.outfit.bottom.joined && a.outfit.top.on;
-  /* 穿裙子而且沒有自己選過顏色：打底的當安全褲，和裙子同一個深色 */
-  const under =
-    isSkirt(a.outfit.bottom.kind) && a.hue.suit === plainAvatar().hue.suit
+  /* 沒有自己選過顏色時：穿緊身衣的跟著緊身衣；穿裙子的當安全褲，和裙子同一個深色 */
+  const auto = a.hue.suit === plainAvatar().hue.suit;
+  const tight = auto ? bodysuit(a, w) : '';
+  const under = tight
+    ? tight
+    : auto && isSkirt(a.outfit.bottom.kind)
       ? mixHex(a.cloth[joined ? 'top' : 'bottom'].main, '#23242c', 0.6)
       : a.hue.suit;
   for (const { slot, parts } of w.clothes) {
