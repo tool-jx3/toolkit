@@ -1,4 +1,4 @@
-這個檔案有五份授權（各自的適用範圍寫在每一段的開頭）：azakhary/humanoit（MIT）、aigamedev916/anime-body 的程式（Apache-2.0）、MakeHuman 的資料（CC0）、VRoid Studio β 版的基本模型（CC0，全文和 MakeHuman 同一份）、andrewtdiz/anime-pilot（MIT）。
+這個檔案有六份授權（各自的適用範圍寫在每一段的開頭）：azakhary/humanoit（MIT）、aigamedev916/anime-body 的程式（Apache-2.0）、MakeHuman 的資料（CC0）、VRoid Studio β 版的基本模型（CC0，全文和 MakeHuman 同一份）、SiroinoSotai（CC0，全文和 MakeHuman 同一份）、andrewtdiz/anime-pilot（MIT）。
 
 ----------------------------------------------------------------------
 
@@ -300,6 +300,12 @@ For these and/or other purposes and motivations, and without any expectation of 
 VRoid Studio β 版的基本模型 Base_Female.vrm、Base_Male.vrm（作者：VRoidプロジェクト／pixiv，https://opengameart.org/content/vroid-studio-cc0-models）
 
 適用於 VRoid 素體的網格、骨架、表情、皮膚與五官的圖（web/src/tools/avatar-studio/vroid/data/）。檔案裡的授權欄位寫的是 CC0（VRoidStudio-0.14.0），全文就是上面那一份 Creative Commons CC0 1.0 Universal。資料整理過：制服、鞋子、頭皮上的短髮、法線貼圖、用不到的表情都拿掉，皮膚上畫的襪子與細肩帶換成膚色，圖縮小。現在的 VRoid Studio（正式版）附的模型不是 CC0，沒有使用。
+
+----------------------------------------------------------------------
+
+SiroinoSotai（しろいの素体）v1.0（企画・制作：しろいの，協力：ちゃかぽ，ウェイト制作：せらすずな，https://booth.pm/ja/items/8268676）
+
+適用於 Siroino 素體脖子以下的網格、骨架、權重與體型變形（web/src/tools/avatar-studio/vroid/data/siroino.bin）。商品頁寫明 PC 版與 Mobile 版的 FBX、Blender 檔、貼圖、Unity 設定都適用 CC0，全文就是上面那一份 Creative Commons CC0 1.0 Universal。資料整理過：只用 PC 版的 FBX；指甲形狀、藏起身體、高跟鞋的變形與法線貼圖都拿掉；頭接的是上面那一份 VRoid 女性素體的，皮膚的顏色是自己算的。SiroinoSotai 的標誌不在 CC0 範圍，沒有使用。
 
 ----------------------------------------------------------------------
 

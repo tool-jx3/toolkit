@@ -668,6 +668,8 @@ function collarOf(t: Tailor, kind: Collar, b: Bodice, neck: Neck, tone: Tone, li
           lerp(inner[1], outer[1], v),
           lerp(inner[2], outer[2], v),
         ];
+        /* 載入的人體胸口比較高：從裡面開始的先往前移到外面，才不會往旁邊擠 */
+        if (t.fig.mold?.crest && u < 0.3) for (let i = 0; i < 80 && f(...p) < 0.4; i++) p[2] += 0.2;
         return t.snap(f, p, 0.42 + 0.12 * v);
       };
       const g = sheet(12, half, point);
@@ -2126,7 +2128,7 @@ const puffed = (g: Geo, by: number): Geo => ({
 export function makeSuit(
   t: Tailor,
   skin?: Geo,
-  ride?: { arms: ArrayLike<number>; bind: Bind },
+  ride?: { arms: ArrayLike<number>; strap: number; bind: Bind },
 ): Garment {
   const arms = ride?.arms;
   const shapes = bodyShapes(t.rig, t.fig).map(
@@ -2151,7 +2153,8 @@ export function makeSuit(
       ny -
       (z > 0 ? 12 : 8) +
       Math.max(0, ax - 2) ** 2 * (z > 0 ? 0.16 : 0.1) +
-      Math.max(0, ax - 6) * 1.6;
+      Math.max(0, ax - 6) * 1.6 +
+      Math.max(0, ax - 4) * (ride?.strap ?? 0);
     /* 照手臂的份量決定袖口時，腋下以下整個包起來 */
     const side = armL.x * 0.72 + Math.max(0, armL.y - (arms ? 3 : 6) - y) * (arms ? 3 : 1.2);
     return Math.max(low - y, y - neck, ax - side);
@@ -2174,7 +2177,14 @@ export function makeSuit(
     double: false,
     ...(ride && { bind: ride.bind }),
   });
-  t.covers(skin ? (x, y, z) => vest(x, y, z) < -0.8 : under({ field: f, clip }, 0.8, 0.1));
+  /* 袖口是照份量切的時候，附近的皮膚留著，才不會露出洞 */
+  const near = (x: number, y: number) =>
+    arms && y > armL.y - 14 ? Math.abs(x) - (armL.x - 4) : never;
+  t.covers(
+    skin
+      ? (x, y, z) => Math.max(vest(x, y, z), near(x, y)) < -0.8
+      : under({ field: f, clip }, 0.8, 0.1),
+  );
   return t.out;
 }
 export function makeSocks(t: Tailor, kind: Sock): Garment {

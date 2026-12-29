@@ -22,7 +22,14 @@ interface Head {
   bones: string[];
   joints: { name: string; at: [number, number, number] }[];
   moves: { name: string; size: number }[];
+  shapes?: { name: string; size: number }[];
   sections: [string, number][];
+}
+/** 哪些點、移動多少（公尺） */
+export interface Shift {
+  name: string;
+  point: Uint16Array;
+  move: Float32Array;
 }
 export class VroidTable {
   readonly count: number;
@@ -36,8 +43,10 @@ export class VroidTable {
   readonly parts: { name: VroidPart; index: Uint32Array }[];
   readonly bones: string[];
   readonly joints: Head['joints'];
-  /** 表情：哪些點、移動多少（公尺） */
-  readonly moves: { name: string; point: Uint16Array; move: Float32Array }[];
+  /** 表情 */
+  readonly moves: Shift[];
+  /** 體型的變形（Siroino 素體才有） */
+  readonly shapes: Shift[];
   constructor(file: Uint8Array) {
     const b = gunzipSync(file);
     const n = new DataView(b.buffer, b.byteOffset).getUint32(0, true);
@@ -69,17 +78,21 @@ export class VroidTable {
       from += size;
       return { name, index: list };
     });
-    const point = new Uint16Array(s.point as ArrayBuffer);
-    const move = long('move');
-    let k = 0;
-    this.moves = h.moves.map(({ name, size }) => {
-      const one = {
-        name,
-        point: point.slice(k, k + size),
-        move: move.slice(k * 3, (k + size) * 3),
-      };
-      k += size;
-      return one;
-    });
+    const shifts = (list: Head['moves'], points: string, move: string): Shift[] => {
+      const point = new Uint16Array(s[points] as ArrayBuffer);
+      const all = long(move);
+      let k = 0;
+      return list.map(({ name, size }) => {
+        const one = {
+          name,
+          point: point.slice(k, k + size),
+          move: all.slice(k * 3, (k + size) * 3),
+        };
+        k += size;
+        return one;
+      });
+    };
+    this.moves = shifts(h.moves, 'point', 'move');
+    this.shapes = h.shapes ? shifts(h.shapes, 'shapePoint', 'shapeMove') : [];
   }
 }
