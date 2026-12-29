@@ -52,6 +52,8 @@ export interface Paint {
   cast?: boolean;
   /** 寫實的皮膚：明暗慢慢變，交界偏紅，有一點油光；點和別的零件共用 */
   soft?: boolean;
+  /** 點和別的零件共用：存檔時各自只留用得到的 */
+  shared?: boolean;
   /** 影子用正反兩面一起投：緊貼在一起的地方（下巴和脖子）才不會漏光 */
   solid?: boolean;
   receive?: boolean;

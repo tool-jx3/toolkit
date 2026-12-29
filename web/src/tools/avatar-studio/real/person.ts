@@ -498,7 +498,7 @@ function build(t: RealTable, g: Grown, o: RealOrder, id: string): AnimeBody {
   return { figure, body: { geo, skin: weights }, hands: handsOf(geo, weights), face };
 }
 /** 身體與手腳用和衣服同一套權重，擺姿勢時衣服才不會被身體戳破；頭頸、手掌、腳照資料檔的 */
-function blendBind(p: Float32Array, skin: Skin, bind: Binder): void {
+export function blendBind(p: Float32Array, skin: Skin, bind: Binder): void {
   const keep = new Uint8Array(256);
   for (const n of ['neck', 'head']) keep[boneOf(n)] = 1;
   for (const s of ['L', 'R']) {

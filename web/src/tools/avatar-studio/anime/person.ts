@@ -16,6 +16,8 @@ export interface AnimeBody {
   body: { geo: Geo; skin: Skin };
   hands: Record<Side, Geo>;
   face: AnimeFace;
+  /** 每一點原本有多少跟著手臂（點很少的模型，打底的衣服照它決定袖口） */
+  arms?: Float32Array;
 }
 
 let library: Library | null = null;
@@ -28,7 +30,7 @@ export function setModelFile(bytes: Uint8Array | null): void {
 export const hasModelFile = (): boolean => !!library;
 
 /** T 字 → 做衣服的姿勢：照骨頭的份量帶過去 */
-function settle(
+export function settle(
   moves: readonly Matrix4[],
   skin: Skin,
   list: readonly { data: Float32Array; width: 3 | 4; point: boolean }[],
@@ -60,7 +62,7 @@ function settle(
   }
 }
 /** 換成 rig.ts 的骨頭編號，同一根的加在一起 */
-function weigh(c: Common): Skin {
+export function weigh(c: Pick<Common, 'count' | 'boneName' | 'boneIndex' | 'boneWeight'>): Skin {
   const to = c.boneName.map((n) => {
     const b = studioBone(n);
     return Math.max(0, b ? boneOf(b) : 0);

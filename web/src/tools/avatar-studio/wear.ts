@@ -14,6 +14,7 @@ import {
   yokeShape,
 } from './body';
 import {
+  type Bind,
   Builder,
   type Cloth,
   disc,
@@ -31,7 +32,7 @@ import {
   type V3,
 } from './cloth';
 import type { Kit } from './kit';
-import { type Geo, mirrorGeo, outside, puff, turned, withNormals } from './mesh';
+import { type Fn, finer, type Geo, mirrorGeo, outside, puff, turned, withNormals } from './mesh';
 import { bowGeo, put } from './shapes';
 
 /* ---------- 選項 ---------- */
@@ -2118,8 +2119,16 @@ const puffed = (g: Geo, by: number): Geo => ({
   ...g,
   position: g.position.map((v, i) => v + (g.normal[i] as number) * by),
 });
-/** 打底的衣服。skin：直接貼著這個皮膚做（寫實人體），不然照身體的形狀做 */
-export function makeSuit(t: Tailor, skin?: Geo): Garment {
+/**
+ * 打底的衣服。skin：直接貼著這個皮膚做（寫實人體、VRoid 素體），不然照身體的形狀做。
+ * ride：點很少的模型。每一點有多少跟著手臂（照它決定袖口，邊緣也先切細），和怎麼跟著皮膚動。
+ */
+export function makeSuit(
+  t: Tailor,
+  skin?: Geo,
+  ride?: { arms: ArrayLike<number>; bind: Bind },
+): Garment {
+  const arms = ride?.arms;
   const shapes = bodyShapes(t.rig, t.fig).map(
     (s): Shape => ({ ...s, f: (x, y, z) => s.f(x, y, z) - 0.22, r: s.r + 0.3 }),
   );
@@ -2136,20 +2145,35 @@ export function makeSuit(t: Tailor, skin?: Geo): Garment {
     );
   /* 貼著皮膚做的是背心：領口往下彎，肩帶搭在肩膀中間 */
   const { armL } = t.rig.m.rest;
-  const vest: Field = (x, y, z) => {
+  const trunk: Field = (x, y, z) => {
     const ax = Math.abs(x);
     const neck =
       ny -
       (z > 0 ? 12 : 8) +
       Math.max(0, ax - 2) ** 2 * (z > 0 ? 0.16 : 0.1) +
       Math.max(0, ax - 6) * 1.6;
-    const side = armL.x * 0.72 + Math.max(0, armL.y - 6 - y) * 1.2;
-    return Math.max(low - y, cuff(x, y, z), y - neck, ax - side);
+    /* 照手臂的份量決定袖口時，腋下以下整個包起來 */
+    const side = armL.x * 0.72 + Math.max(0, armL.y - (arms ? 3 : 6) - y) * (arms ? 3 : 1.2);
+    return Math.max(low - y, y - neck, ax - side);
   };
+  const vest: Field = (x, y, z) => Math.max(trunk(x, y, z), cuff(x, y, z));
+  /* 跟著手臂的份量借放在貼圖的位置 */
+  const bare: Fn = (x, y, z, u) => Math.max(trunk(x, y, z), (u - 0.5) * 12);
+  const share = (g: Geo, list: ArrayLike<number>): Geo => ({
+    ...g,
+    uv: Float32Array.from({ length: list.length * 2 }, (_, i) => (i % 2 ? 0 : Number(list[i / 2]))),
+  });
   const g = skin
-    ? keep(puffed(skin, 0.3), vest)
+    ? arms
+      ? keep(finer(share(puffed(skin, 0.3), arms), bare), bare)
+      : keep(puffed(skin, 0.3), vest)
     : keep(t.mesh(shapes.map((s) => t.solid(s, 3))), clip);
-  t.add('suit', g, { tone: 'inner', print: false, double: false });
+  t.add('suit', g, {
+    tone: 'inner',
+    print: false,
+    double: false,
+    ...(ride && { bind: ride.bind }),
+  });
   t.covers(skin ? (x, y, z) => vest(x, y, z) < -0.8 : under({ field: f, clip }, 0.8, 0.1));
   return t.out;
 }
@@ -2187,7 +2211,9 @@ export function makeSocks(t: Tailor, kind: Sock): Garment {
     t.add('band', band, { tone: 'sub', thick: 0.25 });
   }
   t.add('sock', g, { thick: 0.2, print: true });
-  t.covers((x, y, z) => y < lim - 0.8 && f(x, y, z) < -0.08);
+  /* 載入的人體腳背、腳踝比襪子的形狀高一點：貼近襪子的皮膚也收起來才不會露出來 */
+  const near = fig.mold ? 1 : -0.08;
+  t.covers((x, y, z) => y < lim - 0.8 && f(x, y, z) < near);
   return t.out;
 }
 /** 腳踮起來幾度 */

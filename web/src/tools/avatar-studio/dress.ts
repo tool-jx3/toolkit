@@ -1,5 +1,7 @@
 /** 穿衣服：照順序做好每一件，被蓋住的皮膚與裡面的布拿掉，才不會穿出來。 */
+import { Triangle, Vector3 } from 'three';
 import type { Side } from '@/core/doll/skeleton';
+import { buildTree, nearest } from '@/tools/hair-strands/solve/bvh';
 import type { AnimeFace } from './anime/face';
 import { type AnimeBody, animeBody } from './anime/person';
 import type { Sizes } from './anime/sizes';
@@ -19,7 +21,9 @@ import {
   wearPiece,
 } from './pieces/wear';
 import { type RealOrder, realBody } from './real/person';
-import { B, binder, type Rig, rigOf, type Skin, skinOf } from './rig';
+import { B, best, binder, only, type Rig, rigOf, type Skin, skinOf, type Weights } from './rig';
+import { vroidBody } from './vroid/person';
+import type { VroidBody } from './vroid/sizes';
 import {
   bootTop,
   isSkirt,
@@ -63,6 +67,8 @@ export interface Order {
   anime?: Sizes | null;
   /** 寫實人體 */
   real?: RealOrder | null;
+  /** VRoid 素體 */
+  vroid?: VroidBody | null;
   /** 載入的服裝檔 */
   own?: readonly WearOrder[];
 }
@@ -216,20 +222,58 @@ function thighFront(pieces: readonly SkinPiece[]): (y: number) => number {
     return at(k) + (at(k + 1) - at(k)) * (s - k);
   };
 }
+/** 貼在皮膚上的東西：照最近的那一片皮膚動。切得比皮膚細時，彎起來才不會被皮膚戳破 */
+function rideOn(geo: Geo, skin: Skin): (x: number, y: number, z: number) => Weights {
+  const tree = buildTree(geo.position, geo.index);
+  return (x, y, z) => {
+    const hit = nearest(tree, x, y, z, 6);
+    if (!hit) return only(B.chest);
+    const three = [0, 1, 2].map((k) => tree.tri[hit.face * 3 + k] as number);
+    const [a, b, c] = three.map((v) => new Vector3().fromArray(geo.position, v * 3));
+    const part = Triangle.getBarycoord(
+      new Vector3(hit.x, hit.y, hit.z),
+      a as Vector3,
+      b as Vector3,
+      c as Vector3,
+      new Vector3(),
+    );
+    const share = part?.toArray() ?? [1, 0, 0];
+    return best(
+      three.flatMap((v, i) =>
+        [0, 1, 2, 3].map((k): Weights[number] => [
+          skin.bones[v * 4 + k] as number,
+          (skin.weights[v * 4 + k] as number) * (share[i] as number),
+        ]),
+      ),
+    );
+  };
+}
 const LEGS = new Set([B.thighL, B.thighR, B.shinL, B.shinR]);
 export function dressUp(order: Order, coarse = false): Wardrobe {
   const o = order.outfit;
-  const own = order.real ? realBody(order.real) : order.anime ? animeBody(order.anime) : null;
+  const own = order.real
+    ? realBody(order.real)
+    : order.vroid
+      ? vroidBody(order.vroid)
+      : order.anime
+        ? animeBody(order.anime)
+        : null;
+  /* 打底的衣服貼著它的皮膚做 */
+  const bare = !!own && (!!order.real || !!order.vroid);
   const fig = own?.figure ?? order.body;
   const { rig, mesh, pieces } = own ? loadedBody(own) : bodyOf(fig, coarse);
   const tailor = (slot: Slot) => new Tailor(rig, fig, slot, coarse);
   const joined = o.bottom.joined && o.top.on;
   const list: { slot: Slot; garment: Garment }[] = [];
   /* 動漫人體身上已經畫了內衣 */
-  if (!own || order.real)
+  if (!own || bare)
     list.push({
       slot: 'suit',
-      garment: makeSuit(tailor('suit'), order.real ? own?.body.geo : undefined),
+      garment: makeSuit(
+        tailor('suit'),
+        bare ? own?.body.geo : undefined,
+        own?.arms && { arms: own.arms, bind: rideOn(own.body.geo, own.body.skin) },
+      ),
     });
   list.push({ slot: 'socks', garment: makeSocks(tailor('socks'), o.socks) });
   list.push({ slot: 'shoes', garment: makeShoes(tailor('shoes'), o.shoes) });

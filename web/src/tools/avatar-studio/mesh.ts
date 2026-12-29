@@ -10,7 +10,8 @@ export interface Geo {
   tangent?: Float32Array;
   shade?: Float32Array;
 }
-export type Fn = (x: number, y: number, z: number) => number;
+/** u：貼圖的位置（可以借來帶每一點自己的數字） */
+export type Fn = (x: number, y: number, z: number, u: number) => number;
 export type UvFn = (
   x: number,
   y: number,
@@ -120,7 +121,12 @@ export function split(g: Geo, f: Fn): [Geo, Geo] {
   const P = g.position;
   let neg = 0;
   for (let i = 0; i < n; i++) {
-    const v = f(P[i * 3] as number, P[i * 3 + 1] as number, P[i * 3 + 2] as number);
+    const v = f(
+      P[i * 3] as number,
+      P[i * 3 + 1] as number,
+      P[i * 3 + 2] as number,
+      g.uv[i * 2] as number,
+    );
     d[i] = Math.abs(v) < 1e-4 ? 1e-4 : v;
     if (v < 0) neg++;
   }
@@ -188,6 +194,61 @@ export function split(g: Geo, f: Fn): [Geo, Geo] {
     sides[r].quad(cut(r, a, b), take(r, b), take(r, c), cut(r, a, c));
   }
   return [sides[0].done(), sides[1].done()];
+}
+/** 三角形很大、又靠近 f＝0 的地方切成四個：之後切出來的邊才會順 */
+export function finer(g: Geo, f: Fn, times = 2): Geo {
+  const b = new Builder();
+  b.add(g);
+  const num = (list: readonly number[], i: number) => list[i] as number;
+  for (let round = 0; round < times; round++) {
+    const old = b.ix.splice(0);
+    const n = b.count;
+    const value = Array.from({ length: n }, (_, i) =>
+      f(num(b.p, i * 3), num(b.p, i * 3 + 1), num(b.p, i * 3 + 2), num(b.t, i * 2)),
+    );
+    const mids = new Map<number, number>();
+    const mid = (i: number, j: number): number => {
+      const key = Math.min(i, j) * n + Math.max(i, j);
+      const hit = mids.get(key);
+      if (hit !== undefined) return hit;
+      const half = (list: readonly number[], w: number, c: number) =>
+        (num(list, i * w + c) + num(list, j * w + c)) / 2;
+      const [x, y, z] = [half(b.n, 3, 0), half(b.n, 3, 1), half(b.n, 3, 2)];
+      const l = Math.hypot(x, y, z) || 1;
+      const id = b.vertex(
+        half(b.p, 3, 0),
+        half(b.p, 3, 1),
+        half(b.p, 3, 2),
+        x / l,
+        y / l,
+        z / l,
+        half(b.t, 2, 0),
+        half(b.t, 2, 1),
+      );
+      mids.set(key, id);
+      return id;
+    };
+    const far = (i: number, j: number) =>
+      Math.hypot(
+        num(b.p, i * 3) - num(b.p, j * 3),
+        num(b.p, i * 3 + 1) - num(b.p, j * 3 + 1),
+        num(b.p, i * 3 + 2) - num(b.p, j * 3 + 2),
+      );
+    for (let i = 0; i < old.length; i += 3) {
+      const [x, y, z] = [num(old, i), num(old, i + 1), num(old, i + 2)];
+      const near = Math.min(...[x, y, z].map((v) => Math.abs(num(value, v))));
+      if (near > Math.max(far(x, y), far(y, z), far(z, x))) {
+        b.tri(x, y, z);
+        continue;
+      }
+      const [xy, yz, zx] = [mid(x, y), mid(y, z), mid(z, x)];
+      b.tri(x, xy, zx);
+      b.tri(xy, y, yz);
+      b.tri(zx, yz, z);
+      b.tri(xy, yz, zx);
+    }
+  }
+  return b.done();
 }
 /** 只留 f < 0 的地方 */
 export const keep = (g: Geo, f: Fn): Geo => split(g, f)[0];

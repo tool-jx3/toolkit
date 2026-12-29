@@ -1,13 +1,8 @@
 /** 寫實人體的資料與圖：用到了才下載（本站自己的檔案，MakeHuman 的 CC0 資料）。 */
-import {
-  CanvasTexture,
-  LinearFilter,
-  LinearMipmapLinearFilter,
-  NoColorSpace,
-  type Texture,
-} from 'three';
+import type { Texture } from 'three';
 import { create } from 'zustand';
 import { rgb } from '../color';
+import { board, keep, pictures, recolour } from '../pictures';
 import binUrl from './data/body.bin?url';
 import { ancestry, type RealSizes } from './sizes';
 
@@ -40,53 +35,8 @@ export async function openReal(): Promise<void> {
 }
 
 /* ---------- 圖 ---------- */
-const images = new Map<string, ImageBitmap | 'busy' | 'failed'>();
 /** 讀好了就回傳；還沒讀就開始讀，讀好會通知畫面 */
-function picture(name: string): ImageBitmap | null {
-  const hit = images.get(name);
-  if (hit && typeof hit !== 'string') return hit;
-  if (!hit) {
-    images.set(name, 'busy');
-    const url = FILES[`./data/${name}.webp`];
-    void (url ? fetch(url) : Promise.reject())
-      .then((r) => r.blob())
-      .then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
-      .then(
-        (i) => images.set(name, i),
-        () => images.set(name, 'failed'),
-      )
-      .then(() => useReal.setState((s) => ({ pictures: s.pictures + 1 })));
-  }
-  return null;
-}
-const textures = new Map<string, Texture>();
-function keep(key: string, make: () => HTMLCanvasElement, clear = false, most = 14): Texture {
-  const hit = textures.get(key);
-  if (hit) return hit;
-  const t = new CanvasTexture(make());
-  t.colorSpace = NoColorSpace;
-  t.minFilter = LinearMipmapLinearFilter;
-  t.magFilter = LinearFilter;
-  t.generateMipmaps = true;
-  t.anisotropy = 8;
-  t.userData.clear = clear;
-  t.userData.key = key;
-  textures.set(key, t);
-  if (textures.size > most) {
-    const [old, gone] = textures.entries().next().value as [string, Texture];
-    textures.delete(old);
-    gone.dispose();
-  }
-  return t;
-}
-const board = (n: number) => {
-  const c = document.createElement('canvas');
-  c.width = n;
-  c.height = n;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  if (!g) throw new Error('這個瀏覽器沒辦法建立畫布。');
-  return [c, g] as const;
-};
+const picture = pictures(FILES, () => useReal.setState((s) => ({ pictures: s.pictures + 1 })));
 
 /** 每張皮膚平均的顏色（scripts/avatar-real/pictures.mjs 印出來的） */
 const AVERAGE: Record<string, readonly [number, number, number]> = {
@@ -152,18 +102,7 @@ export function skinTexture(s: RealSizes, want: string): Texture | null {
     );
     const by = aim.map((v, k) => v / Math.max(1, now[k] as number));
     if (by.some((v) => Math.abs(v - 1) > 0.02)) {
-      const d = g.getImageData(0, 0, 2048, 2048);
-      /* 亮的地方不會爆掉：照比例靠近白色 */
-      const table = by.map((k) =>
-        Uint8ClampedArray.from({ length: 256 }, (_, v) => {
-          const x = v / 255;
-          return 255 * (k <= 1 ? x * k : 1 - (1 - x) ** k);
-        }),
-      );
-      for (let i = 0; i < d.data.length; i += 4)
-        for (let k = 0; k < 3; k++)
-          d.data[i + k] = (table[k] as Uint8ClampedArray)[d.data[i + k] as number] as number;
-      g.putImageData(d, 0, 0);
+      recolour(g, 2048, by);
     }
     return c;
   });

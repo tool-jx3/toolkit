@@ -20,7 +20,7 @@ import type { Wardrobe } from './dress';
 import { type Expression, eyePlace, NEUTRAL } from './face';
 import { GltfWriter, type Json } from './gltf';
 import { headFor } from './head';
-import { gearParts, hairParts, headParts, isReal, seatOf, wearParts } from './look';
+import { gearParts, hairParts, headParts, isAnime, seatOf, wearParts } from './look';
 import { type Scene, stanceOf } from './model';
 import { MOODS } from './moods';
 import { matricesOf, standFor } from './posing';
@@ -58,8 +58,8 @@ interface Baked {
 /** 載入的人體的五官共用同一組點：各自只留用得到的 */
 const slim = new WeakMap<Part, Part>();
 function lean(part: Part): Part {
-  const { anime, soft } = part.paint;
-  if (!soft && (!anime || anime.part === 'body')) return part;
+  const { anime, soft, shared } = part.paint;
+  if (!soft && !shared && (!anime || anime.part === 'body')) return part;
   const hit = slim.get(part);
   if (hit) return hit;
   const { geo, skin } = part;
@@ -958,8 +958,8 @@ export async function makeVrm(
   );
   const look = { inputMaxValue: 60, outputScale: 1 };
   const sources = info.sources ?? [];
-  /* 寫實人體是 CC0，不用寫出處 */
-  const anime = !!own && !isReal(a);
+  /* 寫實人體、VRoid 素體是 CC0，不用寫出處 */
+  const anime = !!own && isAnime(a);
   const credits = creditsOf(anime, sources);
   /* 裡面有別人做的東西 */
   const borrowed = credits.length > 0;

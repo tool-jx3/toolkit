@@ -58,6 +58,7 @@ import {
 } from './strands';
 import { IRISES, type IrisKind, PATTERNS, type PatternKind } from './textures';
 import { GLEAMS, type Gleam } from './toon';
+import { plainVroid, type VroidBody, vroidOf } from './vroid/sizes';
 import {
   BOTTOMS,
   COLLARS,
@@ -149,11 +150,12 @@ export interface RealBody {
   brow: string;
   lash: string;
 }
-/** 不用內建的身體：動漫人體（模型檔在使用者的瀏覽器裡，這裡只記尺寸）或寫實人體 */
+/** 不用內建的身體：動漫人體（模型檔在使用者的瀏覽器裡，這裡只記尺寸）、寫實人體、VRoid 素體 */
 export interface LoadedBody {
   on: boolean;
-  kind: 'anime' | 'real';
+  kind: 'anime' | 'real' | 'vroid';
   real: RealBody;
+  vroid: VroidBody;
   sizes: Sizes;
   /** 皮膚、眼睛用模型原本的顏色 */
   ownSkin: boolean;
@@ -163,6 +165,7 @@ export const plainLoaded = (): LoadedBody => ({
   on: false,
   kind: 'anime',
   real: { sizes: plainReal(), brow: 'brow1', lash: 'lash1' },
+  vroid: plainVroid(),
   sizes: plainSizes(),
   ownSkin: true,
   ownEyes: false,
@@ -580,7 +583,8 @@ export function avatarOf(raw: unknown): Avatar {
     name: asText(d.name, '', 24),
     loaded: {
       on: asBool(own.on, false),
-      kind: own.kind === 'real' ? 'real' : 'anime',
+      kind: asOneOf(own.kind, ['anime', 'real', 'vroid'] as const, 'anime'),
+      vroid: vroidOf(own.vroid),
       real: {
         sizes: realOf(real.sizes),
         brow: asOneOf(real.brow, ['none', ...REAL_BROWS], 'brow1'),

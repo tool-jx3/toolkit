@@ -73,6 +73,7 @@ import { IRISES, PATTERNS } from './textures';
 import { EntryThumb, thumbUrl } from './thumbs';
 import { GLEAMS } from './toon';
 import { assets, takeTrack } from './tracks';
+import { VroidBodyPart } from './VroidBody';
 import {
   BOTTOMS,
   COLLARS,
@@ -283,6 +284,7 @@ function BodyTab() {
       <BodySource />
       {kind === 'anime' ? <BodySizes /> : null}
       {kind === 'real' ? <RealBodyPart /> : null}
+      {kind === 'vroid' ? <VroidBodyPart /> : null}
       {own ? null : (
         <Section title="體型" persistKey={K('build')}>
           <Chips
@@ -425,6 +427,8 @@ function FaceTab() {
   const kind = useBodyKind();
   const own = kind !== 'plain';
   const ownEyes = tool.use((d) => d.now.loaded.ownEyes);
+  /* 瞳孔的樣子、兩眼不同色：內建的，和自己選眼睛顏色的 VRoid 素體 */
+  const drawn = !own || (kind === 'vroid' && !ownEyes);
   return (
     <Col>
       <MoodPart />
@@ -488,7 +492,7 @@ function FaceTab() {
             }}
           />
         ) : null}
-        {own ? null : (
+        {drawn ? (
           <ImageChoice
             label="瞳孔"
             value={iris}
@@ -499,7 +503,7 @@ function FaceTab() {
               })
             }
           />
-        )}
+        ) : null}
         {own ? null : (
           <F.Seg
             label="眼神光"
@@ -530,7 +534,7 @@ function FaceTab() {
             <F.Color label={L.HUE_LABEL.brow as string} {...hue('brow')} />
           </>
         ) : null}
-        {own ? null : (
+        {drawn ? (
           <F.Switch
             label="兩隻眼睛不同顏色"
             get={(d) => d.now.hue.oddTop !== ''}
@@ -540,8 +544,8 @@ function FaceTab() {
               h.oddLow = v ? '#ffdf8f' : '';
             }}
           />
-        )}
-        {odd && !own ? (
+        ) : null}
+        {odd && drawn ? (
           <>
             <F.Color label={L.HUE_LABEL.oddTop as string} {...hue('oddTop')} />
             <F.Color label={L.HUE_LABEL.oddLow as string} {...hue('oddLow')} />

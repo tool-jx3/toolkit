@@ -752,6 +752,52 @@ test('寫實人體：現成的樣子、滑桿、隨機的臉、從照片對臉�
   expect(errors).toEqual([]);
 });
 
+test('VRoid 素體：男女、身材、膚色、眼睛、存成 VRM', async ({ page }) => {
+  const errors = await open(page);
+  await tab(page, '身體');
+  await radio(page, 'VRoid 素體');
+  const height = page.getByRole('slider', { name: '身高' });
+  await expect(height).toHaveAttribute('aria-valuenow', '160');
+  await expect(page.getByRole('slider', { name: '胸部' })).toBeVisible();
+  await ready(page);
+  await radio(page, '男性');
+  await expect(height).toHaveAttribute('aria-valuenow', '175');
+  await expect(page.getByRole('slider', { name: '胸部' })).toHaveCount(0);
+  const shoulder = page.getByRole('slider', { name: '肩寬' });
+  await shoulder.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(shoulder).toHaveAttribute('aria-valuenow', '101');
+  await button(page, '身材回到原本的樣子').click();
+  await expect(shoulder).toHaveAttribute('aria-valuenow', '100');
+  await ready(page);
+
+  await tab(page, '臉');
+  const own = page.getByRole('switch', { name: '用模型原本的顏色' });
+  if ((await own.getAttribute('aria-checked')) === 'true') await own.click();
+  await page.getByRole('switch', { name: '兩隻眼睛不同顏色' }).click();
+  await expect(page.getByText('右眼（上）')).toBeVisible();
+  await own.click();
+  await expect(page.getByRole('switch', { name: '兩隻眼睛不同顏色' })).toHaveCount(0);
+  await ready(page);
+
+  await output(page, '3D 檔');
+  const { bytes } = await save(page, '匯出 VRM');
+  const j = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+  /* CC0 的資料，不用附出處 */
+  expect(j.extensions.VRMC_vrm.meta.copyrightInformation ?? '').not.toContain('anime-body');
+  for (const n of ['happy', 'blinkLeft', 'aa', 'lookUp'])
+    expect(j.extensions.VRMC_vrm.expressions.preset[n].morphTargetBinds.length, n).toBeGreaterThan(
+      0,
+    );
+
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await ready(page);
+  await tab(page, '身體');
+  await expect(page.getByRole('radio', { name: '男性' })).toBeChecked();
+  expect(errors).toEqual([]);
+});
+
 visualTests(ID, async (page) => {
   await ready(page);
   await page.waitForTimeout(500);
