@@ -160,6 +160,7 @@
 [Hero Forge](https://www.heroforge.com/) 與
 [kevintngo](https://github.com/kevintngo) 與
 [cihataykas](https://github.com/cihataykas) 與
+[genneel](https://github.com/genneel) 與
 [baitouwuya](https://github.com/baitouwuya) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
@@ -490,7 +491,7 @@
 | `hero-mini` | 立體冒險者棋子 | [Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `slime-squish` | 史萊姆捏捏樂 | （本站原創） | —（新收錄，沒有舊版） |
 | `hand-motion` | 手部動作參考 | [kevintngo/handcraft](https://github.com/kevintngo/handcraft)（MIT，64 個手部動作與機械手的模型轉換自它的資料，中文名稱與說明重寫；播放、改彎、畫法、匯出是本站自己寫的。人手的模型、69 個跑團手勢、手上的東西都是本站自己做的） | —（新收錄，沒有舊版） |
-| `gym-motion` | 健身與運動動作 | [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，680 個動作、常見的錯誤、男女身體與肌肉的範圍轉換自它的資料，壓成約十七分之一；中文名稱是本站翻譯，播放、畫法、篩選、匯出是本站自己寫的；沒有使用它的名稱與標誌）、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT，機器與長椅的模型，隨 TalktoFit 3D Exercises 一起取得） | —（新收錄，沒有舊版） |
+| `gym-motion` | 健身與運動動作 | 動作：[cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，680 個動作、常見的錯誤、男女身體與肌肉的範圍轉換自它的資料，壓成約十七分之一；中文名稱是本站翻譯，播放、畫法、篩選、匯出是本站自己寫的；沒有使用它的名稱與標誌）、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT，機器與長椅的模型，隨 TalktoFit 3D Exercises 一起取得）；訓練表與紀錄：[genneel/free-trainer](https://github.com/genneel/free-trainer)（沒有寫授權，只參考有哪些功能；課表的分法、挑的動作、份量、啞鈴重量的比例、做法的文字與圖都是本站自己做的，沒有使用它的程式、資料、圖片與影片連結） | —（新收錄，沒有舊版） |
 | `hair-strands` | 頭髮模型轉髮絲 | [baitouwuya/any-hair](https://github.com/baitouwuya/any-hair)（Apache-2.0，找髮流、長髮絲、分束與髮絲檔屬性的做法參考它改寫，程式用 TypeScript 重新寫；原作附的 27 個 GLB 範例是 AI 產生的、沒有寫來源，沒有使用。造型、髮色、畫法、晃動、髮片、動圖與內建的頭髮都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
 | `sewing-pattern` | 服裝紙型產生器 | [sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975)（開發中、還沒公開的工具；只看過貼文的說明與截圖，參考「選部位、看立體、出紙型」的功能，沒有使用它的紙型、圖片與文字，版型、算式、圖都是本站自己做的） | —（新收錄，沒有舊版） |

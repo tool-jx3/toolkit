@@ -69,7 +69,8 @@ test('找動作、篩選、播放、停在一格', async ({ page }) => {
   const errors = await open(page);
   await expect(page.getByTestId('gym-count')).toHaveText('一共 680 個動作。');
   await page.getByRole('switch', { name: '換動作時馬上播放' }).click();
-  await radio(page, '全部');
+  /* 第一個「全部」是什麼時候做，第二個是分類 */
+  await page.getByRole('radio', { name: '全部', exact: true }).nth(1).click();
   await page.getByRole('searchbox', { name: '找動作' }).fill('push-up 伏地');
   await page
     .getByRole('button', { name: /^伏地挺身/ })
@@ -105,7 +106,7 @@ test('找動作、篩選、播放、停在一格', async ({ page }) => {
 test('肌肉、常見的錯誤、點身體', async ({ page }) => {
   const errors = await open(page);
   const plain = await shot(page);
-  await tab(page, '肌肉與錯誤');
+  await tab(page, '做法與錯誤');
   await page.getByTestId('gym-muscles').getByRole('button', { name: /^臀肌/ }).click();
   expect(await doc(page)).toMatchObject({ paint: 'one', muscle: 1 });
   expect(await shot(page)).not.toBe(plain);
@@ -235,7 +236,7 @@ test('姿勢送到人物姿勢參考', async ({ page, context }) => {
 
 test('會動的圖：正確與錯誤並排的 GIF @serial', async ({ page }) => {
   const errors = await open(page);
-  await tab(page, '肌肉與錯誤');
+  await tab(page, '做法與錯誤');
   await chip(page, '常見的錯誤', '膝蓋往內夾').click();
   await button(page, '暫停').first().click();
   await tab(page, '匯出');
@@ -256,6 +257,47 @@ test('會動的圖：正確與錯誤並排的 GIF @serial', async ({ page }) => 
   for (let i = 0; i < gif.bytes.length - 3; i++)
     if (gif.bytes[i] === 0x21 && gif.bytes[i + 1] === 0xf9 && gif.bytes[i + 2] === 4) frames++;
   expect(frames).toBeGreaterThan(20);
+  expect(errors).toEqual([]);
+});
+
+test('點肌肉列出動作、暖身與伸展、做法、腿的粗細', async ({ page }) => {
+  const errors = await open(page);
+  await page.waitForTimeout(500);
+  const box = (await page.getByTestId('gym-canvas').boundingBox())!;
+  for (const [u, v] of [
+    [0.55, 0.53],
+    [0.45, 0.53],
+    [0.5, 0.42],
+    [0.57, 0.48],
+  ] as const) {
+    await page.mouse.click(box.x + box.width * u, box.y + box.height * v);
+    if (await page.getByTestId('gym-touched').isVisible()) break;
+  }
+  const touched = page.getByTestId('gym-touched');
+  await expect(touched).toContainText('清單只列出練這裡的動作');
+  const name = (await touched.locator('b').textContent())!;
+  await expect(page.getByRole('combobox', { name: '練哪裡' })).toContainText(name);
+  await expect(page.getByTestId('gym-count')).toHaveText(/^符合的有 \d+ 個動作。$/);
+  await button(page, '列出全部').click();
+  await expect(page.getByTestId('gym-count')).toHaveText('一共 680 個動作。');
+
+  await page.getByRole('radio', { name: '收操伸展' }).click();
+  await expect(page.getByTestId('gym-count')).toHaveText(/^符合的有 \d\d 個動作。$/);
+  await page.getByRole('button', { name: /^靠牆開肩伸展/ }).click();
+  await expect.poll(async () => (await doc(page)).clip).toContain('standing-wall');
+  await expect(page.getByTestId('gym-amount')).toHaveText('30 秒。');
+  await tab(page, '做法與錯誤');
+  await expect(page.getByTestId('gym-steps').getByRole('listitem')).toHaveCount(4);
+  await expect(page.getByTestId('gym-needs')).toHaveText('一面牆');
+
+  await tab(page, '畫面');
+  await ready(page);
+  await button(page, '暫停').first().click();
+  const before = await shot(page);
+  const legs = page.getByRole('spinbutton', { name: '腿的粗細' });
+  await legs.fill('40');
+  await legs.press('Enter');
+  expect(await shot(page)).not.toBe(before);
   expect(errors).toEqual([]);
 });
 

@@ -28,7 +28,7 @@ import {
   type Shape,
   type Tagged,
 } from '@/core/doll/stage';
-import type { Aim, Body, Gear } from './codec';
+import type { Aim, Body, Gear, Take } from './codec';
 import { flip, type Marks, marksOf, openPose } from './figure';
 import { gearGeometries, hexOf, roughOf, stickGeometry, stretch } from './gear';
 import { FRAME, type Kit, PIVOTS } from './library';
@@ -77,7 +77,7 @@ interface Piece {
 }
 /** 這個動作的器材：換動作才重做 */
 interface Things {
-  key: Kit;
+  key: Take;
   /** 固定的機器與長椅 */
   still: Piece;
   /** 跟著手、跟著槓的 */
@@ -98,6 +98,9 @@ export class GymStage extends DollStage {
   private live: Shot | null = null;
   private pose: Pose | null = null;
   private inkOnly = false;
+  /** 滑鼠指著的肌肉；只有預覽看得到，存出去的圖沒有 */
+  private spot: number | null = null;
+  private painting = false;
 
   constructor(canvas: HTMLCanvasElement) {
     super(canvas);
@@ -121,9 +124,16 @@ export class GymStage extends DollStage {
     this.live = shot;
     this.setScene(doc, kind, null);
   }
+  /** 指著哪一塊肌肉（null＝沒有），傳回有沒有換 */
+  point(muscle: number | null): boolean {
+    if (this.spot === muscle) return false;
+    this.spot = muscle;
+    return true;
+  }
   override paint(o: GymPaint): void {
     const shot = o.shot ?? this.live;
     if (!shot) return;
+    this.painting = !!o.shot;
     this.place(shot);
     this.inkOnly = o.kind === 'depth';
     this.ground.position.y = shot.kit.take.water === null ? -0.15 : -1e5;
@@ -168,11 +178,12 @@ export class GymStage extends DollStage {
     }
     const { mesh } = this.body;
     dress(body, skin, pose, FRAME.joints, mesh.geometry);
-    const tint = JSON.stringify([s.colors, s.muscles, s.mark]);
+    const spot = this.painting ? null : this.spot;
+    const tint = JSON.stringify([s.colors, s.muscles, s.mark, spot]);
     if (this.body.tint === tint) return;
     this.body.tint = tint;
     const { color } = mesh.geometry.attributes;
-    tintBody(body, s, color!.array as Float32Array);
+    tintBody(body, s, color!.array as Float32Array, spot);
     color!.needsUpdate = true;
   }
   private photoOf(img: HTMLImageElement): Texture {
@@ -189,7 +200,7 @@ export class GymStage extends DollStage {
   }
   private syncGear(s: Shot, pose: Pose): void {
     const { take } = s.kit;
-    if (this.things?.key !== s.kit) {
+    if (this.things?.key !== take) {
       this.clearThings();
       this.things = this.buildThings(s.kit);
     }
@@ -266,7 +277,7 @@ export class GymStage extends DollStage {
       return mesh;
     });
     if (take.water !== null) this.water.position.y = take.water;
-    return { key: kit, still, props, rigid, parts, partsGroup };
+    return { key: take, still, props, rigid, parts, partsGroup };
   }
   private solid(geometry: BufferGeometry, color: number, id: number, group: number): Tagged {
     const mesh = this.tagged(geometry, id, Math.min(group, 249), 'thing');
@@ -376,6 +387,7 @@ export class GymStage extends DollStage {
 
   /** 這一刻的模型（公尺） */
   model(shot: Shot): Group {
+    this.painting = true;
     this.place(shot);
     this.view.scene.updateMatrixWorld(true);
     const out = new Group();

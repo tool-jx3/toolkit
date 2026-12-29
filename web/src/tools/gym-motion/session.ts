@@ -4,6 +4,7 @@ import type { AngleId as PlainAngle } from '@/core/doll/angles';
 import type { Look, MapKind } from '@/core/doll/stage';
 import { createPreviewStore } from '@/core/storage';
 import { TOOL_ID } from './model';
+import type { Phase } from './routine';
 import type { GymStage } from './stage';
 
 export type TabId = 'clips' | 'study' | 'look' | 'output';
@@ -21,6 +22,8 @@ interface View {
   /** 只列出練這塊肌肉、用這種器材的；-1＝不限 */
   muscle: number;
   gear: number;
+  /** 暖身、訓練、收操伸展 */
+  phase: Phase;
   output: 'image' | 'movie' | 'model' | 'send';
   kinds: MapKind[];
   angles: AngleId[];
@@ -46,6 +49,7 @@ export const useView = createPreviewStore<View>(TOOL_ID, {
   auto: true,
   muscle: -1,
   gear: -1,
+  phase: 'all',
   output: 'image',
   kinds: ['doll'],
   angles: ['now'],

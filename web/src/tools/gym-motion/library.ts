@@ -12,6 +12,7 @@ import {
 } from './codec';
 import { LIST_TEXT } from './data/list';
 import type { Frame } from './pose';
+import { sizedLegs } from './skin';
 
 export const SEXES = ['male', 'female'] as const;
 export type Sex = (typeof SEXES)[number];
@@ -135,5 +136,18 @@ const kits = shelf(async (key): Promise<Kit> => {
   ]);
   return { sex, take, body, skin, photo, gear: new Map(names.map((n, i) => [n, list[i]!])) };
 });
+/** 腿換成另一種粗細的同一份（同樣的粗細只算一次，才不會每一格都重做） */
+const sized = new WeakMap<Kit, { legs: number; kit: Kit }>();
+export function withLegs(kit: Kit, legs: number): Kit {
+  if (legs === 100) return kit;
+  const last = sized.get(kit);
+  if (last?.legs === legs) return last.kit;
+  const next = {
+    ...kit,
+    skin: sizedLegs(kit.skin, legs / 100, FRAME.joints, PIVOTS[kit.sex]),
+  };
+  sized.set(kit, { legs, kit: next });
+  return next;
+}
 export const kitOf = (id: string, sex: Sex): Kit | undefined => kits.get(`${id}/${sex}`);
 export const loadKit = (id: string, sex: Sex): Promise<Kit> => kits.load(`${id}/${sex}`);

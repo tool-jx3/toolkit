@@ -1,13 +1,24 @@
 /** 健身與運動動作的資料。規格 docs/refactor/specs/gym-motion.md */
 import { ASPECTS, type Aspect, type DollDoc, initialDoc as dollInitial } from '@/core/doll/doc';
-import { asBool, asHex, asNumber, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import {
+  asBool,
+  asHex,
+  asInt,
+  asNumber,
+  asOneOf,
+  asRecord,
+  asText,
+  createDocTool,
+} from '@/core/storage';
 import { type Clip, clipOf, FAST, FIRST, type Mistake } from './catalog';
-import { type Kit, SEXES, type Sex } from './library';
+import { type Kit, SEXES, type Sex, withLegs } from './library';
 import { GEARS, type Shot } from './stage';
 
 export { ASPECTS, aspectOf, frameSize } from '@/core/doll/doc';
 export const TOOL_ID = 'gym-motion';
 export const SHADES = ['clay', 'flat', 'paper'] as const;
+/** 腿的粗細最細、最粗（百分比） */
+export const LEGS = [35, 140] as const;
 /** 身體上的顏色：這個動作用到的肌肉、只看一塊、不上色 */
 export const PAINTS = ['all', 'one', 'none'] as const;
 
@@ -17,6 +28,8 @@ export interface GymDoc {
   /** 停在第幾秒 */
   at: number;
   sex: Sex;
+  /** 腿的粗細（百分比） */
+  legs: number;
   /** 左右相反 */
   mirror: boolean;
   /** 正在看哪一種錯誤；'' ＝沒有 */
@@ -54,6 +67,7 @@ export const initialDoc = (): GymDoc => ({
   clip: FIRST,
   at: clipOf(FIRST)!.peak,
   sex: 'male',
+  legs: 100,
   mirror: false,
   mistake: '',
   wrong: true,
@@ -91,6 +105,7 @@ export function normalize(raw: unknown): GymDoc {
     clip: clip.id,
     at: asNumber(r.at, clip.peak, 0, clip.seconds),
     sex: asOneOf(r.sex, SEXES, d.sex),
+    legs: asInt(r.legs, d.legs, LEGS[0], LEGS[1]),
     mirror: asBool(r.mirror, d.mirror),
     mistake: clip.mistakes.find((m) => m.id === r.mistake)?.id ?? '',
     wrong: asBool(r.wrong, d.wrong),
@@ -172,7 +187,7 @@ export function shotAt(
 ): Shot {
   const m = mistakeNow(d);
   return {
-    kit,
+    kit: withLegs(kit, d.legs),
     phase: phaseAt(d, seconds),
     form: m?.id ?? null,
     wrong: m ? wrong : 0,
