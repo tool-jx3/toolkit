@@ -237,6 +237,7 @@ const CASES: Case[] = [
   { id: 'hero-mini', label: '名字' },
   { id: 'hand-motion', tab: '匯出', label: '檔名' },
   { id: 'gym-motion', tab: '匯出', label: '檔名' },
+  { id: 'gym-plan', tab: '匯出', label: '標題', canvas: 'plan-canvas' },
   { id: 'hair-strands', tab: '匯出', label: '檔名' },
   { id: 'cloth-folds', tab: '匯出', label: '檔名' },
   { id: 'sewing-pattern', label: '名字' },

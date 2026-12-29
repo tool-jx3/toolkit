@@ -74,6 +74,44 @@ function twistOf(skin: Skin, joints: readonly string[]): Uint8Array {
   return out;
 }
 
+/* ---------- 腿的粗細 ---------- */
+
+/** 大腿、小腿各自往骨頭的軸靠近或遠離；腳掌與骨盆不變，中間照比重接起來 */
+export function sizedLegs(
+  skin: Skin,
+  size: number,
+  joints: readonly string[],
+  pivots: readonly Vector3[],
+): Skin {
+  const parts = (['L', 'R'] as const).flatMap((side) => {
+    const at = (name: string) => joints.indexOf(name + side);
+    const [thigh, shin, foot] = [at('thigh'), at('shin'), at('foot')];
+    return [
+      { bone: thigh, a: pivots[thigh]!, b: pivots[shin]! },
+      { bone: shin, a: pivots[shin]!, b: pivots[foot]! },
+    ];
+  });
+  const { bone, weight } = skin;
+  const rest = Float32Array.from(skin.rest);
+  const p = new Vector3();
+  const near = new Vector3();
+  const move = new Vector3();
+  for (let i = 0, n = rest.length / 3; i < n; i++) {
+    p.fromArray(skin.rest, i * 3);
+    move.set(0, 0, 0);
+    for (let k = i * PULLS; k < (i + 1) * PULLS; k++) {
+      const part = weight[k] ? parts.find((v) => v.bone === bone[k]) : undefined;
+      if (!part) continue;
+      near.copy(part.b).sub(part.a);
+      const t = near.dot(p.clone().sub(part.a)) / near.lengthSq();
+      near.multiplyScalar(t).add(part.a);
+      move.addScaledVector(near.sub(p), weight[k]! / 255);
+    }
+    p.addScaledVector(move, 1 - size).toArray(rest, i * 3);
+  }
+  return { ...skin, rest };
+}
+
 /** 皮上每一點現在在哪裡 */
 export function bend(skin: Skin, pose: Pose, joints: readonly string[], out: Float32Array): void {
   carry(pose, skin);

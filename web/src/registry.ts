@@ -2385,6 +2385,14 @@ export const TOOLS: readonly ToolEntry[] = [
       name: 'TalktoFit 3D Exercises',
       url: 'https://github.com/cihataykas/talktofit-3d-exercises',
     },
+    parts: [
+      { id: 'gym-motion', name: '動作' },
+      {
+        id: 'gym-plan',
+        name: '訓練表與紀錄',
+        inspiration: { name: 'Free Trainer', url: 'https://github.com/genneel/free-trainer' },
+      },
+    ],
   },
   {
     id: 'hair-strands',

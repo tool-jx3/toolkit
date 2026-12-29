@@ -39,8 +39,9 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** 正確與錯誤互換要多久（毫秒） */
 const SWAP = 420;
 
-/** 點到的那塊肌肉：叫什麼、這個動作用多少、找別的動作 */
+/** 點到的那塊肌肉：叫什麼、這個動作用多少、找別的動作（在「動作」分頁點，清單已經換好了） */
 function Touched() {
+  const listed = useView((s) => (s.data.tab === 'clips' ? s.data.muscle : -1));
   const at = touchedBox.use();
   const clip = tool.use(clipNow);
   if (at === null) return null;
@@ -54,14 +55,21 @@ function Touched() {
       <span>
         <b>{MUSCLES[at]}</b>：
         {share ? `這個動作用到 ${Math.round(share * 100)}%。` : '這個動作幾乎用不到。'}
+        {listed === at && '清單只列出練這裡的動作。'}
       </span>
-      <Button
-        size="sm"
-        icon={<Search />}
-        onClick={() => patchView({ tab: 'clips', muscle: at, gear: -1 })}
-      >
-        找練這裡的動作
-      </Button>
+      {listed === at ? (
+        <Button size="sm" onClick={() => patchView({ muscle: -1 })}>
+          列出全部
+        </Button>
+      ) : (
+        <Button
+          size="sm"
+          icon={<Search />}
+          onClick={() => patchView({ tab: 'clips', muscle: at, gear: -1 })}
+        >
+          找練這裡的動作
+        </Button>
+      )}
     </div>
   );
 }
@@ -135,6 +143,7 @@ export function Preview() {
 
   /* ---------- 畫面 ---------- */
 
+  const first = useRef(true);
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -169,6 +178,8 @@ export function Preview() {
       watch.disconnect();
       stageBox.set(null);
       stage.dispose();
+      /* 切到「訓練表與紀錄」再回來會重建畫面：鏡頭要重新放好 */
+      first.current = true;
     };
   }, []);
   useEffect(() => {
@@ -210,7 +221,6 @@ export function Preview() {
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
   }, [doc.mistake, doc.wrong, clock]);
-  const first = useRef(true);
   useEffect(() => {
     if (data !== 'ready' || !first.current) return;
     first.current = false;
@@ -228,6 +238,10 @@ export function Preview() {
 
   /* ---------- 點肌肉 ---------- */
 
+  const muscleAt = (e: { clientX: number; clientY: number }): number | null => {
+    const at = getStage()?.muscleAt(e.clientX, e.clientY) ?? null;
+    return at === null || at < 0 ? null : at;
+  };
   const pressed = useRef<{ x: number; y: number } | null>(null);
   const down = (e: PointerEvent<HTMLCanvasElement>) => {
     pressed.current = e.button === 0 && e.isPrimary ? { x: e.clientX, y: e.clientY } : null;
@@ -237,8 +251,29 @@ export function Preview() {
     pressed.current = null;
     /* 拖著轉鏡頭不算點 */
     if (!p || view.kind === 'bones' || Math.hypot(p.x - e.clientX, p.y - e.clientY) > 5) return;
-    const at = getStage()?.muscleAt(e.clientX, e.clientY) ?? null;
-    touchedBox.set(at === null || at < 0 ? null : at);
+    const at = muscleAt(e);
+    touchedBox.set(at);
+    /* 正在找動作：點哪一塊就列哪一塊的 */
+    if (at !== null && view.tab === 'clips') patchView({ muscle: at });
+  };
+  /* 滑鼠指到的肌肉亮起來 */
+  const hover = useRef(0);
+  const glow = (muscle: number | null) => {
+    const s = getStage();
+    if (!s?.point(muscle)) return;
+    if (canvas.current) canvas.current.style.cursor = muscle === null ? '' : 'pointer';
+    s.view.invalidate();
+  };
+  const over = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    cancelAnimationFrame(hover.current);
+    const at = { clientX: e.clientX, clientY: e.clientY };
+    const idle = e.buttons === 0 && view.kind === 'doll';
+    hover.current = requestAnimationFrame(() => glow(idle ? muscleAt(at) : null));
+  };
+  const leave = () => {
+    cancelAnimationFrame(hover.current);
+    glow(null);
   };
 
   /* ---------- 鏡頭 ---------- */
@@ -296,6 +331,8 @@ export function Preview() {
           onKeyDown: keys,
           onPointerDown: down,
           onPointerUp: up,
+          onPointerMove: over,
+          onPointerLeave: leave,
           onPointerCancel: () => {
             pressed.current = null;
           },
@@ -352,7 +389,9 @@ export function Preview() {
             <Touched />
             <p className="m-0 text-xs text-muted" data-testid="gym-status">
               {view.kind === 'doll'
-                ? '拖曳轉鏡頭，滾輪縮放，右鍵拖曳平移；點一下肌肉看它叫什麼。'
+                ? view.tab === 'clips'
+                  ? '拖曳轉鏡頭，滾輪縮放，右鍵拖曳平移；點一塊肌肉，清單就只列出練那裡的動作。'
+                  : '拖曳轉鏡頭，滾輪縮放，右鍵拖曳平移；點一下肌肉看它叫什麼。'
                 : KIND_HINT[view.kind]}
             </p>
           </div>

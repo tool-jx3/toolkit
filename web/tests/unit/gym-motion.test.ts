@@ -28,11 +28,13 @@ import {
   timesOf,
 } from '@/tools/gym-motion/exporting';
 import { flip, openPose, personOf } from '@/tools/gym-motion/figure';
+import { isHold, needsOf, oneSide, stepsOf, WAYS, wayOf } from '@/tools/gym-motion/howto';
 import {
   FRAME,
   gearsOf,
   type Kit,
   LIST,
+  PIVOTS,
   packOf,
   SEXES,
   type Sex,
@@ -50,8 +52,9 @@ import { tintBody } from '@/tools/gym-motion/paint';
 import { sample } from '@/tools/gym-motion/pose';
 import { promptOf } from '@/tools/gym-motion/prompt';
 import { BONE_NAMES, localBones, restBones, toBvh } from '@/tools/gym-motion/rigfile';
+import { amountOf, picksFor, STRETCH, suits, WARM } from '@/tools/gym-motion/routine';
 import { figureFrom, trackFrom } from '@/tools/gym-motion/send';
-import { bend } from '@/tools/gym-motion/skin';
+import { bend, sizedLegs } from '@/tools/gym-motion/skin';
 import { aimLook, poseOf, shotMarks } from '@/tools/gym-motion/stage';
 import { thumbUrl } from '@/tools/gym-motion/thumbs';
 
@@ -474,5 +477,62 @@ describe('設定、匯出、提示詞', () => {
     expect(
       promptOf(doc(FIRST, { mistake: 'knees' }), 'doll', { yaw: 0, pitch: 0 }, false, ''),
     ).toContain('故意做錯（膝蓋往內夾）');
+  });
+});
+
+describe('怎麼做、什麼時候做', () => {
+  it('每個動作都有做法，沒有留下記號；每一種做法都用得到', () => {
+    const used = new Set(CLIPS.map((c) => wayOf(c)));
+    expect(used.has(null)).toBe(false);
+    expect(used.size).toBe(WAYS.length);
+    for (const c of CLIPS) {
+      const steps = stepsOf(c);
+      expect(steps.length, c.id).toBeGreaterThanOrEqual(3);
+      for (const s of steps) {
+        expect(s, c.id).toMatch(/。$/);
+        expect(s, c.id).not.toMatch(/[[\]{}]|undefined|，。|，，|。。/);
+      }
+      const needs = needsOf(c);
+      expect(new Set(needs).size, c.id).toBe(needs.length);
+    }
+  });
+  it('要準備的東西、單邊、停住不動', () => {
+    const at = (id: string) => clipOf(id)!;
+    expect(needsOf(at('bodyweight-squat'))).toEqual([]);
+    expect(needsOf(at('barbell-squat'))).toEqual(['槓鈴', '槓鈴架']);
+    expect(needsOf(at('dumbbell-bench-press'))).toEqual(['啞鈴', '訓練椅或長凳']);
+    expect(oneSide(at('dumbbell-single-arm-row'))).toBe(true);
+    expect(oneSide(at('barbell-squat'))).toBe(false);
+    expect(isHold(at('front-plank-on-elbows'))).toBe(true);
+    expect(isHold(at('push-up'))).toBe(false);
+  });
+  it('每塊肌肉都有兩個以上的暖身、訓練、伸展；都有寫做多少', () => {
+    for (const id of [...Object.keys(WARM), ...Object.keys(STRETCH)])
+      expect(clipOf(id), id).toBeTruthy();
+    MUSCLES.forEach((name, m) => {
+      expect(picksFor('warm', m).length, name).toBeGreaterThanOrEqual(2);
+      expect(picksFor('stretch', m).length, name).toBeGreaterThanOrEqual(2);
+      expect(CLIPS.filter((c) => suits(c, 'train', m)).length, name).toBeGreaterThanOrEqual(2);
+    });
+    for (const c of CLIPS) expect(amountOf(c, 'all'), c.id).toMatch(/\d/);
+    expect(suits(clipOf(FIRST)!, 'stretch')).toBe(false);
+  });
+});
+
+describe('腿的粗細', () => {
+  it('只有腿變細，上半身與腳掌不動；設定會夾在範圍裡', () => {
+    const skin = kitFor(FIRST).skin;
+    const thin = sizedLegs(skin, 0.5, FRAME.joints, PIVOTS.male);
+    const of = (i: number) => FRAME.joints[skin.bone[i * PULLS]!]!;
+    let legs = 0;
+    for (let i = 0; i < skin.rest.length / 3; i++) {
+      const same = [0, 1, 2].every((k) => thin.rest[i * 3 + k] === skin.rest[i * 3 + k]);
+      if (skin.weight[i * PULLS]! < 255) continue;
+      if (/^(thigh|shin)/.test(of(i))) legs += same ? 0 : 1;
+      else expect(same, of(i)).toBe(true);
+    }
+    expect(legs).toBeGreaterThan(200);
+    expect(doc(FIRST, { legs: 1 }).legs).toBe(35);
+    expect(doc(FIRST, { legs: 'x' }).legs).toBe(100);
   });
 });

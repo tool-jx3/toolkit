@@ -4,6 +4,7 @@ import type { Body } from './codec';
 
 const GOOD = new Color('#03d173');
 const BAD = new Color('#ff2417');
+const SPOT = new Color('#ffc933');
 export interface Tint {
   /** 上色的肌肉：第幾塊、多用力 */
   muscles: readonly (readonly [index: number, share: number])[];
@@ -12,10 +13,17 @@ export interface Tint {
   colors: { body: string; muscle: string };
 }
 /** 用到越多的肌肉越紅；標出來的部位再蓋上紅或綠 */
-export function tintBody(body: Body, s: Tint, out: Float32Array): void {
+export function tintBody(
+  body: Body,
+  s: Tint,
+  out: Float32Array,
+  /** 滑鼠指著的那一塊：再亮一點 */
+  spot: number | null = null,
+): void {
   const mark = s.mark && s.mark.power > 0 ? s.mark : null;
   const base = new Color(s.colors.body);
   const hot = new Color(s.colors.muscle);
+  const glow = spot === null ? undefined : body.muscles[spot];
   const flag = mark ? (mark.good ? GOOD : BAD) : null;
   const area = mark ? body.regions[mark.region] : undefined;
   const tint = new Float32Array(body.points * 3);
@@ -30,6 +38,7 @@ export function tintBody(body: Body, s: Tint, out: Float32Array): void {
     }
     c.copy(base).lerp(hot, sum / Math.max(1, all));
     if (flag && area) c.lerp(flag, (area[i]! / 255) * mark!.power * 0.85);
+    if (glow) c.lerp(SPOT, (glow[i]! / 255) * 0.6);
     c.toArray(tint, i * 3);
   }
   for (let i = 0; i < body.drawn; i++) {
