@@ -55,6 +55,13 @@ export interface PlanDoc {
   /** 印出來的表有沒有動作的圖 */
   pictures: boolean;
   log: Entry[];
+  /** 這裡沒有的動作（gym-toolkit 的瑜珈、皮拉提斯、伸展）：同一個網域共用這份存檔，原樣留著 */
+  kept?: Kept;
+}
+/** 看不懂的紀錄與訓練表裡的動作；day 是那一天的 id */
+export interface Kept {
+  log: unknown[];
+  items: { day: string; item: unknown }[];
 }
 export const uid = (): string => Math.random().toString(36).slice(2, 10);
 
@@ -108,8 +115,30 @@ function tidyDay(raw: unknown, used: Set<string>): Day {
       }),
   };
 }
+const strange = (v: unknown): boolean => {
+  const id = asText(asRecord(v).clip, '', 80);
+  return id !== '' && !clipOf(id);
+};
+function keptOf(r: Record<string, unknown>): Kept | undefined {
+  const old = asRecord(r.kept);
+  const log = [...asArray(old.log), ...asArray(r.log).filter(strange)].slice(-MAX_LOG);
+  const items = [
+    ...asArray(old.items).flatMap((v) => {
+      const x = asRecord(v);
+      return strange(x.item) ? [{ day: asText(x.day, '', 20), item: x.item }] : [];
+    }),
+    ...asArray(r.plan).flatMap((v) => {
+      const day = asRecord(v);
+      return asArray(day.items)
+        .filter(strange)
+        .map((item) => ({ day: asText(day.id, '', 20), item }));
+    }),
+  ].slice(0, MAX_DAYS * MAX_ITEMS);
+  return log.length || items.length ? { log, items } : undefined;
+}
 export function normalize(raw: unknown): PlanDoc {
   const r = asRecord(raw);
+  const kept = keptOf(r);
   const d = initialDoc();
   const me = asRecord(r.me);
   const used = new Set<string>();
@@ -146,6 +175,7 @@ export function normalize(raw: unknown): PlanDoc {
           { id: idOf(x.id, used), clip: c.id, date: x.date, kg: asNumber(x.kg, 0, 0, 1000), n },
         ];
       }),
+    ...(kept ? { kept } : {}),
   };
 }
 export const tool = createDocTool<PlanDoc>({ id: TOOL_ID, initial: initialDoc, normalize });

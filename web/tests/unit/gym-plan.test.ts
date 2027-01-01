@@ -201,6 +201,22 @@ describe('專案檔', () => {
     expect(d.log[0]).toMatchObject({ clip: 'push-up', kg: 0, n: 5 });
     expect(normalize(JSON.parse(JSON.stringify(d)))).toEqual(d);
   });
+  it('gym-toolkit 才有的動作：這裡不顯示，原樣留在 kept，再存讀也不會不見', () => {
+    const yoga = { id: 'a', clip: 'yoga-tree', date: '2027-01-02', kg: 0, n: 30 };
+    const item = { id: 'b', clip: 'yoga-tree', pick: true, own: '' };
+    const base = initialDoc();
+    const day = base.plan[0]!;
+    const d = normalize({
+      ...base,
+      log: [yoga],
+      plan: [{ ...day, items: [...day.items, item] }, ...base.plan.slice(1)],
+    });
+    expect(d.log).toEqual([]);
+    expect(d.plan).toEqual(base.plan);
+    expect(d.kept).toEqual({ log: [yoga], items: [{ day: day.id, item }] });
+    expect(normalize(JSON.parse(JSON.stringify(d)))).toEqual(d);
+    expect(normalize(base)).not.toHaveProperty('kept');
+  });
 });
 
 describe('圖與文字', () => {
