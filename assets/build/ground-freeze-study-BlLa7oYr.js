@@ -1,0 +1,1 @@
+import{t as e}from"./ice-BHfdQj8c.js";var t={size:1,speed:1,bloom:1.1,shiny:1,color:`#d4e8ed`};function n(n={}){return e(`ground-freeze-study`,{...t,...n})}export{n as default,t as defaultOptions};

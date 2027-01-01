@@ -1,0 +1,3 @@
+var e=[/^ {0,3}(`{3,}|~{3,})/,/^ {0,3}#{1,6}(?=[ \t]|$)/,/^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/,/^ {0,3}!\[/,/^ {0,3}[:：]{2,}/],t=/^[「『※＊]|^【?(技能判定|判定|技能檢定|檢定|特殊ルール|特殊規則)】?|^[（(【[]?(シーン|場面|場景)/,n=[/[〈《]\S+[〉》].*(成功|失敗|ロール|判定|檢定)/,/(へ|に)(移行|移動|続く)[。．]?$/];function r(t){return t.replace(/\r\n?/g,`
+`).split(`
+`).filter(e=>e.trim()).map(t=>e.some(e=>e.test(t))?`​${t}`:t)}function i(e,i){let a=r(i);if(!a.length)return[];let o=`${e}${a[0]}`.trim();return n.some(e=>e.test(o))?[e.trim()||`​`,...a,``]:(!e&&t.test(o)&&(a[0]=`​${a[0]}`),[`${e}${a[0]}`,...a.slice(1),``])}var a=e=>e.replace(/[\]］\n\r]/g,` `).trim(),o=e=>e.replace(/[|｜]/g,`／`).replace(/\r?\n/g,` `).trim(),s=e=>e.replace(/\r?\n/g,` `).trim();export{i as a,r as i,s as n,a as r,o as t};

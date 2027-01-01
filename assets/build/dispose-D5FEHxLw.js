@@ -1,0 +1,1 @@
+function e(e){return!!e&&typeof e==`object`&&e.isTexture===!0}function t(t){let n=new Set,r=new Set;t.traverse(e=>{let t=e;t.geometry?.dispose();let r=Array.isArray(t.material)?t.material:t.material?[t.material]:[];for(let e of r)n.add(e)});for(let t of n){for(let n of Object.values(t))e(n)&&r.add(n);t.dispose()}for(let e of r)e.dispose()}export{t};

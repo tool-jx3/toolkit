@@ -1,0 +1,33 @@
+import{s as e}from"./three.module-SHafY_Uf.js";var t=(function(e){Object.defineProperty(e,Symbol.toStringTag,{value:`Module`});let t=[[`inkStyle`,`墨線款式`,0,7,0,1,``],[`inkArcCount`,`弧線數量`,0,32,9,1,`條`],[`inkArcWidth`,`弧線粗細`,.25,3,.25,.05,`×`],[`inkArcLength`,`弧線長度`,.25,2,.9,.05,`×`],[`inkRadius`,`墨線外擴範圍`,.5,2,.7,.05,`×`],[`inkSpeed`,`墨線外擴速度`,.25,2,1,.05,`×`],[`inkIrregularity`,`筆觸不規則程度`,0,1,0,.01,`%`],[`inkDryness`,`乾筆斷筆程度`,0,1,.46,.01,`%`],[`inkOpacity`,`墨色不透明度`,.1,1,.9,.01,`%`],[`inkArcDuration`,`弧線持續時間`,.2,1.5,.75,.01,`秒`],[`inkFadeStart`,`消散開始位置`,.2,.8,.45,.01,`%`]];function n(e={},n={}){let r={};for(let[i,,a,o,s]of t){let t=Number.isFinite(e[i])?e[i]:Number.isFinite(n[i])?n[i]:s;r[i]=Math.min(o,Math.max(a,i.endsWith(`Count`)||i===`inkStyle`?Math.round(t):t))}return r}function r(e,n){let r={style:{value:0},age:{value:0},arcCount:{value:9},arcWidth:{value:.25},arcLength:{value:.9},radius:{value:.7},speed:{value:1},irregularity:{value:0},dryness:{value:.46},opacity:{value:.9},arcDuration:{value:.75},fadeStart:{value:.45},inkColor:{value:new e.Color(`#241D1A`)}},i=[],a=[],o=[],s=[];for(let e=0;e<2;e++){let t=i.length/3;for(let t=0;t<=48;t++)for(let n=0;n<=6;n++){let r=t/48;i.push(r,n/6,0),a.push(r,n/6),o.push(e,0)}for(let e=0;e<48;e++)for(let n=0;n<6;n++){let r=t+e*7+n,i=r+6+1;s.push(r,r+1,i,i,r+1,i+1)}}let c=new e.InstancedBufferGeometry;c.setAttribute(`position`,new e.Float32BufferAttribute(i,3)),c.setAttribute(`uv`,new e.Float32BufferAttribute(a,2)),c.setAttribute(`inkPart`,new e.Float32BufferAttribute(o,2)),c.setIndex(s),c.instanceCount=32;let l=(n??829661)>>>0;c.setAttribute(`inkSeed`,new e.InstancedBufferAttribute(Float32Array.from({length:128},()=>(l=Math.imul(l,1664525)+0x3c6ef35f>>>0)/4294967296),4)),c.setAttribute(`inkId`,new e.InstancedBufferAttribute(Float32Array.from({length:32},(e,t)=>t),1));let u=`uniform float style,age,arcCount,arcWidth,arcLength,radius,speed,irregularity,dryness,opacity,arcDuration,fadeStart;float sat(float x){return clamp(x,0.,1.);}float sm(float a,float b,float x){float q=sat((x-a)/(b-a));return q*q*(3.-2.*q);}`,d=new e.ShaderMaterial({uniforms:r,transparent:!0,depthTest:!0,depthWrite:!1,side:e.FrontSide,toneMapped:!1,vertexShader:u+`attribute vec2 inkPart;attribute vec4 inkSeed;attribute float inkId;varying vec2 vInkUV;varying float vLife,vAlive,vSeed;
+ vec3 path(float u,float t){float a,rad,y;
+  float band=mod(inkId,3.),ring=floor(inkId/3.),spread=1.25,offset=ring*.17,spacing=ring*.14;
+   if(style>2.5&&style<3.5){spread=1.65;offset=ring*.06;spacing=ring*.22;}
+   if(style>3.5&&style<4.5){spread=5.53;offset=0.;spacing=ring*.12;}
+   if(style>4.5&&style<5.5){offset=ring*.05;spacing=ring*.065;}
+   if(style>5.5&&style<6.5){offset=0.;spacing=0.;}
+   if(style>6.5){spread=.32;offset=(ring-1.)*.48;spacing=0.;}
+   a=band*2.094395+offset+(u-.5)*spread*arcLength+t*.16;rad=(.70+1.95*(1.-exp(-10.*t*speed))+t*.72*speed+spacing)*radius;y=.25+(style>5.5?0.:ring*.045)+t*.08;
+  return vec3(cos(a)*rad,y,sin(a)*rad);
+ }
+ void main(){float id=inkId,start=.03,duration=arcDuration,t=max(0.,age-start);vLife=sat(t/duration);vAlive=step(start,age)*(1.-step(duration,t))*(1.-step(arcCount,id));vSeed=inkSeed.z;vInkUV=uv;if(vAlive<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
+  if(dryness<=0.&&inkPart.x>.5){gl_Position=vec4(2.,2.,2.,1.);return;}
+  float strokeU=uv.x;
+  float drawU=mix(sm(fadeStart,1.,vLife)*.65,1.,strokeU);vec3 p=path(drawU,t),tangent=normalize(path(drawU+.002,t)-path(drawU-.002,t));vec3 across=normalize(cross(vec3(0.,1.,0.),tangent)),up=cross(tangent,across);
+  float taper=max(0.,min(min(uv.x/.28,1.),(1.-uv.x)/.38))*mix(1.25,.35,uv.x),grain=1.+irregularity*.30*sin(uv.x*28.+inkSeed.x*31.);float width=.13*arcWidth*taper*grain*(1.-.60*sm(fadeStart,1.,vLife));
+  if(style>.5&&style<1.5){width*=1.55*(.85+.25*sin(uv.x*9.+inkSeed.x*2.));}
+  if(style>1.5&&style<2.5){width*=1.75;}
+  if(style>2.5&&style<3.5){width*=1.2*(1.-.12*mod(inkId,3.));}
+  if(style>5.5&&style<6.5){float ring=floor(inkId/3.);width*=ring<.5?1.3:ring<1.5?1.:.65;vAlive*=ring<.5?.14:ring<1.5?.28:.8;}
+  // Separate along stroke width, never cut across its length. Independent tips
+  // keep a nonzero separation even where their tapered width reaches zero.
+  if(dryness>0.){
+   float baseWidth=.13*arcWidth*(1.-.60*sm(fadeStart,1.,vLife));
+   float lane=inkPart.x<.5?-1.:1.;
+   p+=across*lane*baseWidth*(.70+dryness*.85);
+   width*=.48;
+  }
+  float theta=uv.y*6.283185;p+=(across*cos(theta)+up*sin(theta))*width;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+ }`,fragmentShader:u+`uniform vec3 inkColor;varying vec2 vInkUV;varying float vLife,vAlive,vSeed;
+ void main(){float u=vInkUV.x;float dry=1.;if(style>1.5&&style<2.5){float stripe=abs(sin(vInkUV.y*25.13274+.4*sin(vInkUV.x*7.+vSeed)));dry=sm(.18,.42,stripe);}float fade=sm(fadeStart,1.,vLife);float breakup=1.;float alpha=vAlive*opacity*dry*breakup*(1.-fade);if(alpha<.003)discard;gl_FragColor=vec4(inkColor,alpha);
+#include <colorspace_fragment>
+ }`}),f=new e.Mesh(c,d);return f.name=`rolling-ground-burst-smoke-arcs`,f.frustumCulled=!1,f.userData={role:`smoke-arcs`,groundBurstWindow:[0,1.53],particlesPerEvent:32},{mesh:f,sync(e,n){c.instanceCount=n.inkArcCount,r.age.value=e;for(let[e]of t)r[e.slice(3,4).toLowerCase()+e.slice(4)].value=n[e]},dispose(){c.dispose(),d.dispose()}}}let i=`comic-ink-arcs`;return e.createComicInkArcs=function(e,t={}){let a=new e.Group,o=r(e,20261108);a.name=i,o.mesh.name=`comic-ink-arcs-strokes`,a.add(o.mesh);let s=0,c=!1,l={size:1,speed:1,...n()},u=()=>.03+l.inkArcDuration;function d(){c||(a.scale.setScalar(l.size),a.visible=s<u(),o.sync(s,l))}function f(e={}){if(!c){for(let t of[`size`,`speed`])Number.isFinite(e[t])&&(l[t]=Math.max(.25,Math.min(2,e[t])));Object.assign(l,n(e,l)),d()}}return f(t),{group:a,update(e){c||!Number.isFinite(e)||e<0||s>=u()||(s=Math.min(u(),s+e*l.speed),d())},reset(){c||(s=0,d())},setOptions:f,dispose(){c||(c=!0,a.visible=!1,o.dispose(),a.removeFromParent(),a.clear())},get particleCount(){return l.inkArcCount},get lifecycle(){return{start:.03,end:u()}},get settings(){return{...l}},get elapsed(){return s},get duration(){return u()},get phase(){return c||s>=u()?`finished`:s<.03?`starting`:`active`},get finished(){return c||s>=u()}}},e.id=i,e.styleNames=[`A・乾淨漫畫圓弧`,`B・毛筆掃圓弧`,`C・飛白乾筆圓弧`,`D・多重漫畫衝擊弧`,`E・書法墨圈`,`F・纖細速度圓弧`,`G・墨暈圓弧`,`H・斷筆圓弧`],e})({}),n=t.createComicInkArcs;t.id,t.styleNames;var r={size:1,speed:1,inkStyle:0,inkArcCount:9,inkArcWidth:.25,inkArcLength:.9,inkRadius:.7,inkSpeed:1,inkIrregularity:0,inkDryness:.46,inkOpacity:.9,inkArcDuration:.75,inkFadeStart:.45};function i(t={}){return n(e,{...r,...t})}export{i as default,r as defaultOptions};

@@ -1,0 +1,1 @@
+var e=new URL(`hanzi-BILdwOCj.bin`,import.meta.url).href;export{e as default};

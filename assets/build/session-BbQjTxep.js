@@ -1,0 +1,1 @@
+import{d as e}from"./shared-B45_2SZm.js";import{TOOL_ID as t}from"./model-xcpenwir.js";var n=e(t,{tab:`plan`,view:`week`,clip:``}),r=e=>n.getState().patch(e);export{r as patchView,n as useView};

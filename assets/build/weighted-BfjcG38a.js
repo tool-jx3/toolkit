@@ -1,0 +1,2 @@
+function e(e,t=200){return e.split(`
+`).map(e=>e.trim()).filter(Boolean).slice(0,t).map(e=>{let t=/^(.*\S)\s*[*＊×]\s*([\d０-９]+(?:[.．][\d０-９]+)?)$/.exec(e);return t?{text:t[1],weight:Math.min(1e3,Number(t[2].normalize(`NFKC`)))}:{text:e,weight:1}})}var t=e=>e.reduce((e,t)=>e+Math.max(0,t.weight),0);function n(e,n){let r=t(e);if(r<=0)return-1;let i=n*r;for(let t=0;t<e.length;t++){let n=Math.max(0,e[t].weight);if(n&&i<n)return t;i-=n}return e.findLastIndex(e=>e.weight>0)}export{n,t as r,e as t};
