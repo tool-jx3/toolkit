@@ -84,3 +84,8 @@ free-trainer 只讀了原始碼與說明，沒有打開它的網站操作比對�
 | F07 | ✅ | 單元：沒有、一天、28 天；手動 |
 | F08 | ✅ | e2e：PDF、文字、四種圖檔；手動：PDF 轉成圖看過 |
 | F09 | ✅ | 單元；e2e：`docTools.spec.ts` |
+
+## 和 gym-toolkit 共用存檔
+
+`tool-jx3.github.io/gym-toolkit/` 在同一個網域，存檔的鍵也是 `trpg-toolkit:gym-plan`，兩邊讀寫同一份。那邊多了瑜珈、皮拉提斯、伸展的動作；
+這裡不認得，`normalize` 把它們原樣收在 `kept`（不顯示），那邊打開時再放回紀錄與訓練表。不可以改成直接丟掉，使用者的紀錄會不見。
